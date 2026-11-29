@@ -5,6 +5,7 @@ import { readFile, writeFile } from 'node:fs/promises';
 import { fileURLToPath } from 'node:url';
 import path from 'node:path';
 import { updateHistory } from './history.mjs';
+import { addEspnResults } from './espn.mjs';
 
 export const LEAGUES = [
   { code: 'SP1', name: 'La Liga', flag: '🇪🇸' },
@@ -161,10 +162,11 @@ if (process.argv[1] && fileURLToPath(import.meta.url) === path.resolve(process.a
   let previous = null;
   try { previous = JSON.parse(await readFile(file, 'utf8')); } catch {}
   const data = await build({ previous });
-  await writeFile(file, JSON.stringify(data));
   const hfile = path.resolve(path.dirname(file), 'history.json');
   let hist = null;
   try { hist = JSON.parse(await readFile(hfile, 'utf8')); } catch {}
+  for (const line of await addEspnResults(data, hist, { fetcher: fetchText })) console.log(line);
+  await writeFile(file, JSON.stringify(data));
   const newHist = updateHistory(hist, data);
   await writeFile(hfile, JSON.stringify(newHist, null, 1));
   console.log(`Ιστορικό: ${newHist.entries.length} εγγραφές, ${newHist.entries.filter((e) => e.result).length} με αποτέλεσμα`);

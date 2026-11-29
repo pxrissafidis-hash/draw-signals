@@ -21,6 +21,7 @@ const state = {
   data: null,
   history: null,
   bets: store.get('ds.bets', []),
+  manual: store.get('ds.manual', {}),
   view: store.get('ds.view', 'matches'),
   lastFetch: 0,
   offline: false,
@@ -30,6 +31,13 @@ const state = {
   onlySignals: store.get('ds.onlySignals', false),
   theme: store.get('ds.theme', 'auto'),
 };
+
+// Μεταφορά παλιών «Ήρθε Χ / Δεν ήρθε» στις δηλώσεις σκορ
+for (const b of state.bets) {
+  if (b.manual && !state.manual[b.key]) state.manual[b.key] = { draw: b.manual === 'won' };
+  delete b.manual;
+}
+store.set('ds.manual', state.manual); store.set('ds.bets', state.bets);
 
 // ---------- Ημερομηνίες (ώρα Ελλάδας) ----------
 function athensParts(d) {
@@ -295,16 +303,22 @@ function betButton(m) {
     : `<button type="button" class="btn bet" data-bet="${data}">＋ Το έπαιξα</button>`;
 }
 /** Αποτέλεσμα: αυτόματο από ιστορικό / αποτελέσματα, αλλιώς χειροκίνητο του χρήστη. */
-function betResult(b) {
-  const e = state.history?.entries?.find((x) => x.key === b.key);
+function officialResult(m) {
+  const e = state.history?.entries?.find((x) => x.key === m.key);
   if (e?.result && resultIsDraw(e.result) != null) return { ...e.result, src: 'auto' };
-  const L = state.data?.leagues?.find((l) => l.code === b.league);
-  const r = L?.results?.find((x) => x.home === b.home && x.away === b.away && String(x.kickoff).slice(0, 10) === String(b.kickoff).slice(0, 10));
-  if (r) return { hg: r.hg, ag: r.ag, src: 'auto' };
-  if (b.manual) return { won: b.manual === 'won', src: 'manual' };
+  const L = state.data?.leagues?.find((l) => l.code === m.league);
+  const r = L?.results?.find((x) => x.home === m.home && x.away === m.away && String(x.kickoff).slice(0, 10) === String(m.kickoff).slice(0, 10));
+  return r ? { hg: r.hg, ag: r.ag, src: 'auto' } : null;
+}
+/** Επίσημο σκορ (ESPN / football-data / history.json), αλλιώς η δική σου δήλωση σε αυτό το κινητό. */
+function betResult(b) {
+  const o = officialResult(b); if (o) return o;
+  const m = state.manual[b.key]; if (m) return { ...m, src: 'manual' };
+  if (b.manual) return { draw: b.manual === 'won', src: 'manual' };
   return null;
 }
-const betWon = (r) => (r == null ? null : r.src === 'manual' ? r.won : resultIsDraw(r));
+const scoreBtn = (m) => `<button type="button" class="btn mini" data-score="${esc(JSON.stringify({ key: m.key, home: m.home, away: m.away }))}">✎ Δήλωσε σκορ</button>`;
+const betWon = (r) => (r == null ? null : resultIsDraw(r));
 function myBetsHtml() {
   if (!state.bets.length) return `<section class="summary mine"><h2>Τα στοιχήματά μου</h2><p class="muted small">Πάτα «＋ Το έπαιξα» στην ανάλυση ενός αγώνα για να τον καταγράψεις. Μένει μόνο σε αυτό το κινητό.</p>${backupHtml()}</section>`;
   let settled = 0, won = 0, staked = 0, net = 0;
@@ -313,8 +327,8 @@ function myBetsHtml() {
     if (w != null) { settled++; staked += stake; if (w) { won++; net += stake * (b.odds - 1); } else net -= stake; }
     const started = Date.parse(b.kickoff) < Date.now();
     const res = w == null
-      ? (started ? `<span class="res pend">${finishedLabel(b.kickoff)}</span><span class="manual"><button type="button" class="btn mini" data-manual="won" data-key="${esc(b.key)}">Ήρθε Χ</button><button type="button" class="btn mini" data-manual="lost" data-key="${esc(b.key)}">Δεν ήρθε</button></span>` : '<span class="res pend">δεν έχει παιχτεί</span>')
-      : `<span class="res ${w ? 'win' : 'loss'}">${typeof r.hg === 'number' ? `${r.hg}–${r.ag} ` : ''}${w ? '✓ κέρδος' : '✗ χάθηκε'}</span><span class="muted small">${w ? '+' + (stake * (b.odds - 1)).toFixed(2) : '−' + stake.toFixed(2)}${unit}${r.src === 'manual' ? ' · χειροκίνητα' : ''}</span>`;
+      ? (started ? `<span class="res pend">${finishedLabel(b.kickoff)}</span>${scoreBtn(b)}` : '<span class="res pend">δεν έχει παιχτεί</span>')
+      : `<span class="res ${w ? 'win' : 'loss'}">${typeof r.hg === 'number' ? `${r.hg}–${r.ag} ` : ''}${w ? '✓ κέρδος' : '✗ χάθηκε'}</span><span class="muted small">${w ? '+' + (stake * (b.odds - 1)).toFixed(2) : '−' + stake.toFixed(2)}${unit}${r.src === 'manual' ? ' · δική σου δήλωση' : ''}</span>${r.src === 'manual' ? scoreBtn(b) : ''}`;
     return `<li class="hist-row"><div><div class="teams">${esc(b.flag || '')} ${esc(b.home)} – ${esc(b.away)}</div><div class="muted small">${esc(fmtKick(b.kickoff))} · Χ @ ${esc(fmtNum(b.odds))} · ${b.stake ? esc(fmtNum(b.stake)) + '€' : '1 μονάδα'}</div></div><div class="hist-res">${res}</div></li>`;
   }).join('');
   return `<section class="summary mine"><h2>Τα στοιχήματά μου</h2>
@@ -345,10 +359,10 @@ let deleteArmed = null;
 document.addEventListener('click', (e) => {
   const bb = e.target.closest('[data-bet]');
   if (bb) { e.preventDefault(); openBetDialog(JSON.parse(bb.dataset.bet)); return; }
-  const mb = e.target.closest('[data-manual]');
-  if (mb) { const b = betOf(mb.dataset.key); if (b) { b.manual = mb.dataset.manual; saveBets(); render(); } return; }
+  const sb = e.target.closest('[data-score]');
+  if (sb) { e.preventDefault(); openScoreDialog(JSON.parse(sb.dataset.score)); return; }
   if (e.target.closest('#btn-export')) {
-    const blob = new Blob([JSON.stringify({ app: 'draw-signals', exportedAt: new Date().toISOString(), bets: state.bets }, null, 1)], { type: 'application/json' });
+    const blob = new Blob([JSON.stringify({ app: 'draw-signals', exportedAt: new Date().toISOString(), bets: state.bets, manual: state.manual }, null, 1)], { type: 'application/json' });
     const a = document.createElement('a'); a.href = URL.createObjectURL(blob); a.download = `draw-signals-stoixhmata-${new Date().toISOString().slice(0, 10)}.json`; a.click();
     setTimeout(() => URL.revokeObjectURL(a.href), 1000);
   }
@@ -361,7 +375,9 @@ document.addEventListener('change', async (e) => {
     if (!Array.isArray(incoming)) throw new Error('format');
     const map = new Map(state.bets.map((b) => [b.key, b]));
     for (const b of incoming) if (b && b.key && b.odds) map.set(b.key, b); // συγχώνευση, όχι αντικατάσταση
-    state.bets = [...map.values()]; saveBets(); render();
+    state.bets = [...map.values()]; saveBets();
+    if (j.manual && typeof j.manual === 'object') { state.manual = { ...j.manual, ...state.manual }; saveManual(); }
+    render();
   } catch { alert('Το αρχείο δεν είναι έγκυρο αντίγραφο του Draw Signals.'); }
 });
 $('#bet-form').addEventListener('submit', (e) => {
@@ -387,6 +403,33 @@ $('#btn-bet-delete').addEventListener('click', (e) => {
   $('#bet').close(); render();
 });
 
+// ---------- Δήλωση σκορ (τοπικά) ----------
+const saveManual = () => store.set('ds.manual', state.manual);
+function openScoreDialog(m) {
+  const dlg = $('#score'), cur = state.manual[m.key];
+  dlg.dataset.key = m.key;
+  $('#score-title').textContent = `${m.home} – ${m.away}`;
+  $('#score-home-label').textContent = m.home; $('#score-away-label').textContent = m.away;
+  $('#score-hg').value = typeof cur?.hg === 'number' ? cur.hg : '';
+  $('#score-ag').value = typeof cur?.ag === 'number' ? cur.ag : '';
+  $('#btn-score-clear').hidden = !cur;
+  dlg.showModal();
+}
+$('#score-form').addEventListener('submit', (e) => {
+  const key = $('#score').dataset.key, v = e.submitter?.value;
+  if (v === 'save') {
+    const hg = parseInt($('#score-hg').value, 10), ag = parseInt($('#score-ag').value, 10);
+    if (!(hg >= 0) || !(ag >= 0)) { e.preventDefault(); $('#score-hg').focus(); return; }
+    state.manual[key] = { hg, ag };
+  } else if (v === 'draw') state.manual[key] = { draw: true };
+  else if (v === 'nodraw') state.manual[key] = { draw: false };
+  else if (v === 'clear') delete state.manual[key];
+  else return;
+  // παλιό πεδίο από την προηγούμενη έκδοση
+  const b = betOf(key); if (b && b.manual) { delete b.manual; saveBets(); }
+  saveManual(); render();
+});
+
 // ---------- Ιστορικό ----------
 function statBox(title, st) {
   const small = st.settled < MIN_SAMPLE;
@@ -404,28 +447,34 @@ function renderHistory() {
   const box = $('#view-history');
   const h = state.history;
   if (!h || !h.entries?.length) { box.innerHTML = myBetsHtml() + '<div class="empty">Δεν υπάρχει ακόμα ιστορικό μοντέλου. Καταγράφεται αυτόματα από κάθε λήψη.</div>'; return; }
-  const sig = historyStats(h.entries, ['FULL', 'STRONG']);
-  const near = historyStats(h.entries, ['NEAR']);
+  // Τοπικές δηλώσεις μετράνε μόνο όσο δεν υπάρχει επίσημο σκορ
+  const entries = h.entries.map((e) => (resultIsDraw(e.result) == null && state.manual[e.key] ? { ...e, result: { ...state.manual[e.key], source: 'local' } } : e));
+  const localCount = entries.filter((e) => e.result?.source === 'local').length;
+  const sig = historyStats(entries, ['FULL', 'STRONG']);
+  const near = historyStats(entries, ['NEAR']);
+  const srcLabel = (r) => (!r?.source || r.source === 'auto' ? '' : r.source === 'espn' ? ' · σκορ ESPN' : r.source === 'local' ? ' · δική σου δήλωση' : ` · χειροκίνητα (${r.source})`);
   const row = (e) => {
     const p = entryProfit(e);
     const score = typeof e.result?.hg === 'number' ? `${e.result.hg}–${e.result.ag} ` : '';
     const res = p == null ? `<span class="res pend">${finishedLabel(e.kickoff)}</span>`
       : `<span class="res ${p > 0 ? 'win' : 'loss'}">${score}${p > 0 ? '✓ Χ' : '✗ όχι Χ'}</span>`;
+    const canDeclare = Date.parse(e.kickoff) < Date.now() && (p == null || e.result?.source === 'local');
     const kind = e.kind === 'NEAR' ? `<span class="badge NEAR">ΠΑΡΑ ΛΙΓΟ · ${esc(CRIT_LABEL[e.near] || '')}</span>` : `<span class="badge ${e.kind}">${SIGNAL_LABEL[e.kind]}</span>`;
     return `<li class="hist-row"><div><div class="teams">${esc(e.flag || '')} ${esc(e.home)} – ${esc(e.away)}</div>
-      <div class="muted small">${esc(fmtKick(e.kickoff))} · Χ @ ${esc(fmtNum(e.odds.d))}${e.result?.source && e.result.source !== 'auto' ? ' · αποτέλεσμα από χρήστη' + (score ? '' : ' (χωρίς σκορ)') : ''}</div>${kind}
+      <div class="muted small">${esc(fmtKick(e.kickoff))} · Χ @ ${esc(fmtNum(e.odds.d))}${esc(srcLabel(e.result))}${e.result && !score ? ' (χωρίς σκορ)' : ''}</div>${kind}
       ${betButton({ key: e.key, league: e.league, leagueName: e.leagueName, flag: e.flag, home: e.home, away: e.away, kickoff: e.kickoff, odds: e.odds.d })}</div>
-      <div class="hist-res">${res}<span class="muted small">${p == null ? '' : (p >= 0 ? '+' : '') + p.toFixed(2) + ' μον.'}</span></div></li>`;
+      <div class="hist-res">${res}<span class="muted small">${p == null ? '' : (p >= 0 ? '+' : '') + p.toFixed(2) + ' μον.'}</span>${canDeclare ? scoreBtn(e) : ''}</div></li>`;
   };
   box.innerHTML = myBetsHtml() + `
     <section class="summary"><h2>Πώς πάει το μοντέλο</h2>
       <p class="muted small">1 μονάδα στο Χ σε κάθε αγώνα, με την απόδοση πριν τη σέντρα. Μετράει πάντα με τα προεπιλεγμένα όρια, ανεξάρτητα από τις δικές σου ρυθμίσεις.</p>
       ${statBox('Σήματα (FULL + STRONG)', sig)}
       ${statBox('Παρά λίγο', near)}
+      ${localCount ? `<p class="muted small">Περιλαμβάνει ${localCount} δικές σου δηλώσεις σκορ (μόνο σε αυτό το κινητό). Το επίσημο σκορ τις αντικαθιστά όταν έρθει.</p>` : ''}
     </section>
     <section class="league"><div class="league-head"><h2>Αγώνες</h2><span class="muted small">${h.entries.length}</span></div>
-      <ul class="hist-list">${h.entries.map(row).join('')}</ul></section>
-    <p class="muted small">Αργεί κάποιο αποτέλεσμα; Συμπληρώνεται αυτόματα στην επόμενη λήψη. Για άμεση ενημέρωση: <a href="${esc(UPDATE_URL)}" target="_blank" rel="noopener">Run workflow</a>, ή πέρασέ το με το χέρι στο <a href="${esc(HISTORY_EDIT_URL)}" target="_blank" rel="noopener">history.json</a> ως <code>"result": {"hg": 1, "ag": 1, "source": "χρήστης"}</code> (ή <code>{"draw": true, "source": "χρήστης"}</code> αν δεν ξέρεις το σκορ). Το επίσημο σκορ αντικαθιστά αυτόματα το χειροκίνητο όταν βγει.</p>`;
+      <ul class="hist-list">${entries.map(row).join('')}</ul></section>
+    <p class="muted small">Τα σκορ έρχονται αυτόματα από το ESPN λίγο μετά τη λήξη (ανά 2 ώρες τα Σαββατοκύριακα) και επιβεβαιώνονται από το football-data.co.uk. Αργεί κάποιο; Πάτα «✎ Δήλωσε σκορ» (μόνο για το κινητό σου). Για άμεση ενημέρωση: <a href="${esc(UPDATE_URL)}" target="_blank" rel="noopener">Run workflow</a>, ή πέρασέ το με το χέρι στο <a href="${esc(HISTORY_EDIT_URL)}" target="_blank" rel="noopener">history.json</a> ως <code>"result": {"hg": 1, "ag": 1, "source": "χρήστης"}</code> (ή <code>{"draw": true, "source": "χρήστης"}</code> αν δεν ξέρεις το σκορ). Το επίσημο σκορ αντικαθιστά αυτόματα το χειροκίνητο όταν βγει.</p>`;
 }
 
 // ---------- Ρυθμίσεις ----------

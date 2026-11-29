@@ -77,6 +77,28 @@
     </form>
   </dialog>
 
+  <dialog id="score" class="sheet">
+    <form method="dialog" id="score-form">
+      <header class="sheet-head">
+        <h2 id="score-title">Δήλωσε σκορ</h2>
+        <button value="close" class="btn icon" aria-label="Κλείσιμο">✕</button>
+      </header>
+      <p class="muted small">Μένει μόνο σε αυτό το κινητό. Όταν έρθει το επίσημο σκορ, αντικαθιστά τη δήλωσή σου.</p>
+      <div class="score-row">
+        <label><span id="score-home-label">Γηπεδούχος</span><input id="score-hg" type="number" inputmode="numeric" min="0" max="20"></label>
+        <span class="dash">–</span>
+        <label><span id="score-away-label">Φιλοξενούμενος</span><input id="score-ag" type="number" inputmode="numeric" min="0" max="20"></label>
+      </div>
+      <button value="save" class="btn primary wide">Αποθήκευση σκορ</button>
+      <p class="muted small">Δεν ξέρεις το σκορ;</p>
+      <div class="sheet-actions">
+        <button value="draw" class="btn">Ήρθε Χ</button>
+        <button value="nodraw" class="btn">Δεν ήρθε Χ</button>
+        <button value="clear" id="btn-score-clear" class="btn ghost" hidden>Καθαρισμός</button>
+      </div>
+    </form>
+  </dialog>
+
   <dialog id="bet" class="sheet">
     <form method="dialog" id="bet-form">
       <header class="sheet-head">

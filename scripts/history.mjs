@@ -32,9 +32,12 @@ export function updateHistory(history, data) {
     }
     // 2. Αποτελέσματα
     for (const e of byKey.values()) {
+      // football-data (auto) είναι το τελικό· ESPN αντικαθιστά χειροκίνητα, το football-data αντικαθιστά όλα
       if (e.league !== L.code || e.result?.source === 'auto') continue;
       const r = (L.results || []).find((x) => x.home === e.home && x.away === e.away && dayOf(x.kickoff) === dayOf(e.kickoff));
-      if (r) e.result = { hg: r.hg, ag: r.ag, source: 'auto' };
+      if (!r) continue;
+      if (r.source === 'espn') { if (e.result?.source !== 'espn') e.result = { hg: r.hg, ag: r.ag, source: 'espn' }; }
+      else e.result = { hg: r.hg, ag: r.ag, source: 'auto' };
     }
   }
   const entries = [...byKey.values()].sort((a, b) => String(b.kickoff).localeCompare(String(a.kickoff)));
