@@ -142,7 +142,11 @@
    "pX": 0.2539664894412223,
    "ev": 0.23653287928678624,
    "recordedAt": "2026-11-27T23:07:43.913Z",
-   "result": null
+   "result": {
+    "hg": 0,
+    "ag": 4,
+    "source": "ESPN/NBC Sports (χειροκίνητα)"
+   }
   },
   {
    "key": "G1|Volos NFC|Asteras Tripolis|2026-11-28",
