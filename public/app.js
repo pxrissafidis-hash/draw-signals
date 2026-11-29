@@ -1,7 +1,9 @@
-import { DEFAULT_SETTINGS, evaluateMatch, formatProfile, fmtPct, fmtNum, fmtSigned, SIGNAL_LABEL } from './logic.js';
+import { DEFAULT_SETTINGS, evaluateMatch, formatProfile, fmtPct, fmtNum, fmtSigned, SIGNAL_LABEL, CRIT_LABEL, historyStats, entryProfit, matchKey } from './logic.js';
 
 // Σύνδεσμος για χειροκίνητη λήψη νέων δεδομένων στο GitHub (μόνο για τον ιδιοκτήτη). Συμπληρώνεται στο deploy.
 const UPDATE_URL = 'https://github.com/pxrissafidis-hash/draw-signals/actions/workflows/update.yml';
+const HISTORY_EDIT_URL = 'https://github.com/pxrissafidis-hash/draw-signals/edit/main/public/history.json';
+const MIN_SAMPLE = 50;
 const TZ = 'Europe/Athens';
 const AUTO_REFRESH_MIN = 30;
 const STALE_DAYS = 8;
@@ -17,6 +19,9 @@ const store = {
 
 const state = {
   data: null,
+  history: null,
+  bets: store.get('ds.bets', []),
+  view: store.get('ds.view', 'matches'),
   lastFetch: 0,
   offline: false,
   settings: { ...DEFAULT_SETTINGS, ...store.get('ds.settings', {}) },
@@ -66,11 +71,13 @@ async function loadData({ manual = false } = {}) {
     if (!res.ok) throw new Error(`HTTP ${res.status}`);
     state.data = await res.json();
     state.offline = false;
+    try { const hr = await fetch(`history.json?t=${Date.now()}`, { cache: 'no-store' }); if (hr.ok) state.history = await hr.json(); } catch {}
     state.lastFetch = Date.now();
   } catch (e) {
     state.offline = true;
     if (!state.data) {
       try { const c = await caches.match('data.json'); if (c) state.data = await c.json(); } catch {}
+      try { const c = await caches.match('history.json'); if (c) state.history = await c.json(); } catch {}
     }
   } finally {
     btn.disabled = false; btn.textContent = manual ? '✓ Ενημερώθηκε' : '↻ Ανανέωση';
@@ -86,6 +93,10 @@ function render() {
   renderChips();
   document.querySelectorAll('.seg button').forEach((b) => b.classList.toggle('on', b.dataset.range === state.range));
   $('#only-signals').checked = state.onlySignals;
+  document.querySelectorAll('.tabs button').forEach((b) => b.classList.toggle('on', b.dataset.view === state.view));
+  $('#view-matches').hidden = state.view !== 'matches';
+  $('#view-history').hidden = state.view !== 'history';
+  renderHistory();
 
   const d = state.data;
   renderStatus(d);
@@ -175,9 +186,11 @@ function renderChips() {
   $('#league-chips').innerHTML = items.map((l) => `<button class="chip ${state.league === l.code ? 'on' : ''}" data-league="${esc(l.code)}">${l.flag ? esc(l.flag) + ' ' : ''}${esc(l.name)}</button>`).join('');
 }
 
+const nearLine = (x) => `<li><a href="#${x.id}"><span class="badge NEAR">ΠΑΡΑ ΛΙΓΟ · κόπηκε: ${esc(CRIT_LABEL[x.ev.near])}</span><span class="teams">${esc(x.f.home)} – ${esc(x.f.away)}</span><span class="muted small">${esc(x.league.name)} · ${esc(fmtKick(x.f.kickoff, x.f.hasTime))}</span></a></li>`;
 function renderSummary(all) {
   const full = all.filter((x) => x.ev.signal === 'FULL');
   const strong = all.filter((x) => x.ev.signal === 'STRONG');
+  const near = all.filter((x) => x.ev.signal === 'NONE' && x.ev.near);
   const none = all.length - full.length - strong.length;
   const line = (x) => `<li><a href="#${x.id}"><span class="badge ${x.ev.signal}">${SIGNAL_LABEL[x.ev.signal]}</span>${x.relaxed ? '<span class="badge RELAXED">⚠ χαλαρωμένο όριο</span>' : ''}<span class="teams">${esc(x.f.home)} – ${esc(x.f.away)}</span><span class="muted small">${esc(x.league.name)} · ${esc(fmtKick(x.f.kickoff, x.f.hasTime))}</span></a></li>`;
   const sorted = [...full, ...strong].sort((a, b) => SIGNAL_ORDER[a.ev.signal] - SIGNAL_ORDER[b.ev.signal] || String(a.f.kickoff).localeCompare(String(b.f.kickoff)));
@@ -187,15 +200,17 @@ function renderSummary(all) {
       <span class="badge FULL">FULL: ${full.length}</span>
       <span class="badge STRONG">STRONG: ${strong.length}</span>
       <span class="badge NONE">NO SIGNAL: ${none}</span>
+      <span class="badge NEAR">ΠΑΡΑ ΛΙΓΟ: ${near.length}</span>
     </div>
     ${sorted.length ? `<ul>${sorted.map(line).join('')}</ul>` : `<p class="muted small">${all.length ? 'Κανένα FULL ή STRONG σήμα σε αυτή την περίοδο.' : 'Δεν υπάρχουν αγώνες με πρόγραμμα σε αυτή την περίοδο.'}</p>`}
+    ${near.length ? `<h3 class="sub">Παρά λίγο <span class="muted small">(κόβονται σε ένα μόνο κριτήριο, δεν είναι σήμα)</span></h3><ul>${near.map(nearLine).join('')}</ul>` : ''}
     <p class="muted small">Ενημέρωση δεδομένων: ${esc(fmtStamp(state.data.generatedAt))}</p>`;
 }
 
 function renderLeagues(all) {
   const groups = new Map();
   for (const x of all) {
-    if (state.onlySignals && x.ev.signal === 'NONE') continue;
+    if (state.onlySignals && x.ev.signal === 'NONE' && !x.ev.near) continue;
     if (!groups.has(x.league.code)) groups.set(x.league.code, { league: x.league, items: [] });
     groups.get(x.league.code).items.push(x);
   }
@@ -221,6 +236,7 @@ function card(x) {
         <div><div class="teams">${esc(f.home)} – ${esc(f.away)}</div><div class="when">${esc(fmtKick(f.kickoff, f.hasTime))}${x.started ? ' · ξεκίνησε, αναμένεται αποτέλεσμα' : ''}</div></div>
         <span class="badge ${ev.signal}">${SIGNAL_LABEL[ev.signal]}</span>
       </div>
+      ${ev.near ? `<div class="near-note">Παρά λίγο: θα ήταν σήμα, αλλά κόπηκε σε ένα κριτήριο: <b>${esc(CRIT_LABEL[ev.near])}</b></div>` : ''}
       ${x.relaxed ? `<div class="relaxed-note">⚠ Σήμα μόνο χάρη σε χαλαρωμένο όριο. Με τα προεπιλεγμένα όρια θα ήταν <b>${SIGNAL_LABEL[x.relaxed.baseSignal]}</b>.<br>Πατάει σε: ${x.relaxed.reasons.map(esc).join(' · ') || 'συνδυασμό αλλαγμένων ορίων'}</div>` : ''}
       <div class="kpis">
         ${kpi('Απόδοση Χ', o.d ? fmtNum(o.d) : 'εκκρεμεί', c.px.level)}
@@ -231,6 +247,7 @@ function card(x) {
       <div class="more">Ανάλυση</div>
     </summary>
     <div class="detail">
+      ${betButton({ key: matchKey(x.league.code, f.home, f.away, f.kickoff), league: x.league.code, leagueName: x.league.name, flag: x.league.flag, home: f.home, away: f.away, kickoff: f.kickoff, odds: o.d })}
       ${list('ok', 'Τι περνάει', ev.passes)}
       ${list('mid', 'Οριακά (περνάει με ένσταση)', ev.partials)}
       ${list('cut', 'Τι δεν περνάει', ev.cuts)}
@@ -257,6 +274,149 @@ function renderFinished(rows) {
   rows.sort((a, b) => String(a.kickoff).localeCompare(String(b.kickoff)));
   $('#finished').innerHTML = `<section class="league finished"><div class="league-head"><h2>Ολοκληρωμένοι αγώνες της περιόδου</h2></div>
     <table>${rows.map((r) => `<tr><td>${esc(r.league.flag)} ${esc(r.home)}</td><td class="sc">${r.hg} – ${r.ag}</td><td>${esc(r.away)}</td></tr>`).join('')}</table></section>`;
+}
+
+// ---------- Τα στοιχήματά μου (μόνο σε αυτή τη συσκευή) ----------
+const saveBets = () => store.set('ds.bets', state.bets);
+const betOf = (key) => state.bets.find((b) => b.key === key);
+function betButton(m) {
+  const b = betOf(m.key);
+  const data = esc(JSON.stringify(m));
+  return b
+    ? `<button type="button" class="btn bet on" data-bet="${data}">✓ Το έπαιξα: ${b.stake ? esc(fmtNum(b.stake)) + '€' : '1 μον.'} @ ${esc(fmtNum(b.odds))}</button>`
+    : `<button type="button" class="btn bet" data-bet="${data}">＋ Το έπαιξα</button>`;
+}
+/** Αποτέλεσμα: αυτόματο από ιστορικό / αποτελέσματα, αλλιώς χειροκίνητο του χρήστη. */
+function betResult(b) {
+  const e = state.history?.entries?.find((x) => x.key === b.key);
+  if (e?.result) return { hg: e.result.hg, ag: e.result.ag, src: 'auto' };
+  const L = state.data?.leagues?.find((l) => l.code === b.league);
+  const r = L?.results?.find((x) => x.home === b.home && x.away === b.away && String(x.kickoff).slice(0, 10) === String(b.kickoff).slice(0, 10));
+  if (r) return { hg: r.hg, ag: r.ag, src: 'auto' };
+  if (b.manual) return { won: b.manual === 'won', src: 'manual' };
+  return null;
+}
+const betWon = (r) => (r == null ? null : r.src === 'manual' ? r.won : r.hg === r.ag);
+function myBetsHtml() {
+  if (!state.bets.length) return `<section class="summary mine"><h2>Τα στοιχήματά μου</h2><p class="muted small">Πάτα «＋ Το έπαιξα» στην ανάλυση ενός αγώνα για να τον καταγράψεις. Μένει μόνο σε αυτό το κινητό.</p>${backupHtml()}</section>`;
+  let settled = 0, won = 0, staked = 0, net = 0;
+  const rows = [...state.bets].sort((a, b) => String(b.kickoff).localeCompare(String(a.kickoff))).map((b) => {
+    const r = betResult(b), w = betWon(r), stake = b.stake || 1, unit = b.stake ? '€' : ' μον.';
+    if (w != null) { settled++; staked += stake; if (w) { won++; net += stake * (b.odds - 1); } else net -= stake; }
+    const started = Date.parse(b.kickoff) < Date.now();
+    const res = w == null
+      ? (started ? `<span class="res pend">⏳ αναμένεται</span><span class="manual"><button type="button" class="btn mini" data-manual="won" data-key="${esc(b.key)}">Ήρθε Χ</button><button type="button" class="btn mini" data-manual="lost" data-key="${esc(b.key)}">Δεν ήρθε</button></span>` : '<span class="res pend">δεν έχει παιχτεί</span>')
+      : `<span class="res ${w ? 'win' : 'loss'}">${r.src === 'auto' ? `${r.hg}–${r.ag} ` : ''}${w ? '✓ κέρδος' : '✗ χάθηκε'}</span><span class="muted small">${w ? '+' + (stake * (b.odds - 1)).toFixed(2) : '−' + stake.toFixed(2)}${unit}${r.src === 'manual' ? ' · χειροκίνητα' : ''}</span>`;
+    return `<li class="hist-row"><div><div class="teams">${esc(b.flag || '')} ${esc(b.home)} – ${esc(b.away)}</div><div class="muted small">${esc(fmtKick(b.kickoff))} · Χ @ ${esc(fmtNum(b.odds))} · ${b.stake ? esc(fmtNum(b.stake)) + '€' : '1 μονάδα'}</div></div><div class="hist-res">${res}</div></li>`;
+  }).join('');
+  return `<section class="summary mine"><h2>Τα στοιχήματά μου</h2>
+    <div class="kpis">
+      <div class="kpi"><b>${won}/${settled}</b><span>Κερδισμένα</span></div>
+      <div class="kpi"><b class="${net >= 0 ? 'lv-pass' : 'lv-fail'}">${settled ? (net >= 0 ? '+' : '') + net.toFixed(2) : 'εκκρεμεί'}</b><span>Καθαρό</span></div>
+      <div class="kpi"><b>${settled ? staked.toFixed(2) : 'εκκρεμεί'}</b><span>Ποντάρισμα</span></div>
+      <div class="kpi"><b>${settled ? fmtSigned(net / staked) : 'εκκρεμεί'}</b><span>ROI</span></div>
+    </div>
+    <p class="muted small">Μόνο σε αυτό το κινητό. Αν ανακατεύεις € με μονάδες, τα σύνολα τα αθροίζουν όπως είναι.</p>
+    <ul class="hist-list">${rows}</ul>${backupHtml()}</section>`;
+}
+const backupHtml = () => `<div class="backup"><button type="button" class="btn ghost" id="btn-export">⬇ Αντίγραφο ασφαλείας</button><label class="btn ghost">⬆ Επαναφορά<input type="file" id="file-import" accept="application/json" hidden></label></div>`;
+
+function openBetDialog(m) {
+  const b = betOf(m.key);
+  const dlg = $('#bet');
+  dlg.dataset.match = JSON.stringify(m);
+  $('#bet-title').textContent = `${m.home} – ${m.away}`;
+  $('#bet-odds').value = b?.odds ?? m.odds ?? '';
+  $('#bet-stake').value = b?.stake ?? '';
+  $('#btn-bet-delete').hidden = !b;
+  $('#btn-bet-delete').textContent = 'Διαγραφή';
+  $('#btn-bet-delete').classList.remove('danger');
+  dlg.showModal();
+}
+let deleteArmed = null;
+document.addEventListener('click', (e) => {
+  const bb = e.target.closest('[data-bet]');
+  if (bb) { e.preventDefault(); openBetDialog(JSON.parse(bb.dataset.bet)); return; }
+  const mb = e.target.closest('[data-manual]');
+  if (mb) { const b = betOf(mb.dataset.key); if (b) { b.manual = mb.dataset.manual; saveBets(); render(); } return; }
+  if (e.target.closest('#btn-export')) {
+    const blob = new Blob([JSON.stringify({ app: 'draw-signals', exportedAt: new Date().toISOString(), bets: state.bets }, null, 1)], { type: 'application/json' });
+    const a = document.createElement('a'); a.href = URL.createObjectURL(blob); a.download = `draw-signals-stoixhmata-${new Date().toISOString().slice(0, 10)}.json`; a.click();
+    setTimeout(() => URL.revokeObjectURL(a.href), 1000);
+  }
+});
+document.addEventListener('change', async (e) => {
+  if (e.target.id !== 'file-import' || !e.target.files[0]) return;
+  try {
+    const j = JSON.parse(await e.target.files[0].text());
+    const incoming = Array.isArray(j) ? j : j.bets;
+    if (!Array.isArray(incoming)) throw new Error('format');
+    const map = new Map(state.bets.map((b) => [b.key, b]));
+    for (const b of incoming) if (b && b.key && b.odds) map.set(b.key, b); // συγχώνευση, όχι αντικατάσταση
+    state.bets = [...map.values()]; saveBets(); render();
+  } catch { alert('Το αρχείο δεν είναι έγκυρο αντίγραφο του Draw Signals.'); }
+});
+$('#bet-form').addEventListener('submit', (e) => {
+  if (e.submitter?.value !== 'save') return;
+  const m = JSON.parse($('#bet').dataset.match);
+  const odds = parseFloat(String($('#bet-odds').value).replace(',', '.'));
+  const stake = parseFloat(String($('#bet-stake').value).replace(',', '.'));
+  if (!(odds > 1)) { e.preventDefault(); $('#bet-odds').focus(); return; }
+  const old = betOf(m.key);
+  const b = { ...m, ...(old || {}), odds, stake: stake > 0 ? stake : null, pick: 'X', addedAt: old?.addedAt || new Date().toISOString() };
+  state.bets = state.bets.filter((x) => x.key !== m.key).concat(b); saveBets(); render();
+});
+$('#btn-bet-delete').addEventListener('click', (e) => {
+  const btn = e.currentTarget;
+  if (!deleteArmed) {
+    btn.textContent = 'Πάτα ξανά για διαγραφή'; btn.classList.add('danger');
+    deleteArmed = setTimeout(() => { deleteArmed = null; btn.textContent = 'Διαγραφή'; btn.classList.remove('danger'); }, 3000);
+    return;
+  }
+  clearTimeout(deleteArmed); deleteArmed = null;
+  const m = JSON.parse($('#bet').dataset.match);
+  state.bets = state.bets.filter((x) => x.key !== m.key); saveBets();
+  $('#bet').close(); render();
+});
+
+// ---------- Ιστορικό ----------
+function statBox(title, st) {
+  const small = st.settled < MIN_SAMPLE;
+  const profitCls = st.settled ? (st.profit >= 0 ? 'lv-pass' : 'lv-fail') : '';
+  return `<div class="hist-box"><h3>${title}</h3>
+    <div class="kpis">
+      <div class="kpi"><b>${st.wins}/${st.settled}</b><span>Χ ήρθαν</span></div>
+      <div class="kpi"><b>${fmtPct(st.hitRate)}</b><span>Ποσοστό</span></div>
+      <div class="kpi"><b class="${profitCls}">${st.settled ? (st.profit >= 0 ? '+' : '') + st.profit.toFixed(2) : 'εκκρεμεί'}</b><span>Μονάδες</span></div>
+      <div class="kpi"><b>${st.avgOdds ? fmtNum(st.avgOdds) : 'εκκρεμεί'}</b><span>Μέση απόδοση Χ</span></div>
+    </div>
+    <p class="muted small">${st.pending ? `${st.pending} αναμένουν αποτέλεσμα. ` : ''}${small ? `Μικρό δείγμα (${st.settled} αγώνες): χρειάζονται τουλάχιστον ${MIN_SAMPLE} για ασφαλές συμπέρασμα.` : ''}</p></div>`;
+}
+function renderHistory() {
+  const box = $('#view-history');
+  const h = state.history;
+  if (!h || !h.entries?.length) { box.innerHTML = myBetsHtml() + '<div class="empty">Δεν υπάρχει ακόμα ιστορικό μοντέλου. Καταγράφεται αυτόματα από κάθε λήψη.</div>'; return; }
+  const sig = historyStats(h.entries, ['FULL', 'STRONG']);
+  const near = historyStats(h.entries, ['NEAR']);
+  const row = (e) => {
+    const p = entryProfit(e);
+    const res = !e.result ? '<span class="res pend">⏳ αναμένεται</span>'
+      : `<span class="res ${p > 0 ? 'win' : 'loss'}">${e.result.hg}–${e.result.ag} ${p > 0 ? '✓ Χ' : '✗'}</span>`;
+    const kind = e.kind === 'NEAR' ? `<span class="badge NEAR">ΠΑΡΑ ΛΙΓΟ · ${esc(CRIT_LABEL[e.near] || '')}</span>` : `<span class="badge ${e.kind}">${SIGNAL_LABEL[e.kind]}</span>`;
+    return `<li class="hist-row"><div><div class="teams">${esc(e.flag || '')} ${esc(e.home)} – ${esc(e.away)}</div>
+      <div class="muted small">${esc(fmtKick(e.kickoff))} · Χ @ ${esc(fmtNum(e.odds.d))}${e.result?.source && e.result.source !== 'auto' ? ' · αποτέλεσμα από χρήστη' : ''}</div>${kind}
+      ${betButton({ key: e.key, league: e.league, leagueName: e.leagueName, flag: e.flag, home: e.home, away: e.away, kickoff: e.kickoff, odds: e.odds.d })}</div>
+      <div class="hist-res">${res}<span class="muted small">${p == null ? '' : (p >= 0 ? '+' : '') + p.toFixed(2) + ' μον.'}</span></div></li>`;
+  };
+  box.innerHTML = myBetsHtml() + `
+    <section class="summary"><h2>Πώς πάει το μοντέλο</h2>
+      <p class="muted small">1 μονάδα στο Χ σε κάθε αγώνα, με την απόδοση πριν τη σέντρα. Μετράει πάντα με τα προεπιλεγμένα όρια, ανεξάρτητα από τις δικές σου ρυθμίσεις.</p>
+      ${statBox('Σήματα (FULL + STRONG)', sig)}
+      ${statBox('Παρά λίγο', near)}
+    </section>
+    <section class="league"><div class="league-head"><h2>Αγώνες</h2><span class="muted small">${h.entries.length}</span></div>
+      <ul class="hist-list">${h.entries.map(row).join('')}</ul></section>
+    <p class="muted small">Αργεί κάποιο αποτέλεσμα; Συμπληρώνεται αυτόματα στην επόμενη λήψη. Για άμεση ενημέρωση: <a href="${esc(UPDATE_URL)}" target="_blank" rel="noopener">Run workflow</a>, ή πέρασέ το με το χέρι στο <a href="${esc(HISTORY_EDIT_URL)}" target="_blank" rel="noopener">history.json</a> ως <code>"result": {"hg": 1, "ag": 1, "source": "χρήστης"}</code>.</p>`;
 }
 
 // ---------- Ρυθμίσεις ----------
@@ -290,6 +450,10 @@ function applyTheme() {
 
 // ---------- Events ----------
 $('#btn-refresh').addEventListener('click', () => loadData({ manual: true }));
+document.querySelector('.tabs').addEventListener('click', (e) => {
+  const b = e.target.closest('[data-view]'); if (!b) return;
+  state.view = b.dataset.view; store.set('ds.view', state.view); render(); window.scrollTo(0, 0);
+});
 $('#btn-settings').addEventListener('click', () => { renderSettings(); $('#settings').showModal(); });
 $('#league-chips').addEventListener('click', (e) => {
   const b = e.target.closest('[data-league]'); if (!b) return;

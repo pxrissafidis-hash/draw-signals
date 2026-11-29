@@ -36,7 +36,7 @@ jobs:
         run: |
           git config user.name "draw-signals-bot"
           git config user.email "draw-signals-bot@users.noreply.github.com"
-          git add public/data.json
+          git add public/data.json public/history.json
           git diff --cached --quiet || git commit -m "Ενημέρωση δεδομένων $(date -u +%F)"
           for i in 1 2 3; do git pull --rebase -q origin main && git push && break; sleep 5; done
       - uses: actions/configure-pages@v5

@@ -163,7 +163,8 @@ export function evaluateMatch(fixture, results, settings = DEFAULT_SETTINGS) {
     }
   } else crit.ev = { level: UNKNOWN, value: null };
 
-  return { signal: classify(crit), crit, passes, partials, cuts, pending, noVig: m, underNoVig: u };
+  const signal = classify(crit);
+  return { signal, near: nearMiss(signal, crit), crit, passes, partials, cuts, pending, noVig: m, underNoVig: u };
 }
 
 /** Τριβάθμια κλίμακα. */
@@ -186,3 +187,40 @@ export const SIGNAL_LABEL = {
   STRONG: 'STRONG / QUALIFIED',
   NONE: 'NO SIGNAL',
 };
+
+export const CRIT_LABEL = {
+  propensity: 'Προφίλ Χ', px: 'Πιθανότητα Χ', closeness: 'Ισορροπία', under: 'Under 2.5', ev: 'EV',
+};
+
+/** «Παρά λίγο»: NO SIGNAL που κόβεται σε ΕΝΑ μόνο κριτήριο και θα ήταν σήμα αν αυτό περνούσε. */
+export function nearMiss(signal, crit) {
+  if (signal !== SIGNAL.NONE || crit.px.level === UNKNOWN) return null;
+  const fails = Object.keys(crit).filter((k) => crit[k].level === FAIL);
+  if (fails.length !== 1) return null;
+  const k = fails[0];
+  const alt = { ...crit, [k]: { ...crit[k], level: PASS } };
+  return classify(alt) !== SIGNAL.NONE ? k : null;
+}
+
+// ---------- Ιστορικό ----------
+export const matchKey = (code, home, away, kickoff) => `${code}|${home}|${away}|${String(kickoff || '').slice(0, 10)}`;
+
+/** Κέρδος σε μονάδες για 1 μονάδα στο Χ. null αν δεν υπάρχει αποτέλεσμα. */
+export function entryProfit(e) {
+  const r = e.result;
+  if (!r || typeof r.hg !== 'number' || typeof r.ag !== 'number') return null;
+  return r.hg === r.ag ? e.odds.d - 1 : -1;
+}
+
+export function historyStats(entries, kinds) {
+  const list = entries.filter((e) => kinds.includes(e.kind));
+  const settled = list.filter((e) => entryProfit(e) != null);
+  const wins = settled.filter((e) => e.result.hg === e.result.ag).length;
+  const profit = settled.reduce((a, e) => a + entryProfit(e), 0);
+  return {
+    total: list.length, settled: settled.length, pending: list.length - settled.length, wins,
+    hitRate: settled.length ? wins / settled.length : null,
+    profit, roi: settled.length ? profit / settled.length : null,
+    avgOdds: settled.length ? settled.reduce((a, e) => a + e.odds.d, 0) / settled.length : null,
+  };
+}

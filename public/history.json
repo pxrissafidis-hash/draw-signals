@@ -1,0 +1,171 @@
+{
+ "updatedAt": "2026-11-28T16:02:56.525Z",
+ "rules": "προεπιλεγμένα όρια",
+ "entries": [
+  {
+   "key": "SP1|Espanol|Getafe|2026-11-30",
+   "league": "SP1",
+   "leagueName": "La Liga",
+   "flag": "🇪🇸",
+   "home": "Espanol",
+   "away": "Getafe",
+   "kickoff": "2026-11-30T20:00:00.000Z",
+   "kind": "NEAR",
+   "near": "ev",
+   "odds": {
+    "h": 2.06,
+    "d": 3.13,
+    "a": 3.82,
+    "over": 2.41,
+    "under": 1.52,
+    "src": "Μέσος όρος αγοράς"
+   },
+   "pX": 0.2995097740697887,
+   "ev": -0.14859756737385998,
+   "recordedAt": "2026-11-28T16:02:56.525Z",
+   "result": null
+  },
+  {
+   "key": "F1|Toulouse|Rennes|2026-11-29",
+   "league": "F1",
+   "leagueName": "Ligue 1",
+   "flag": "🇫🇷",
+   "home": "Toulouse",
+   "away": "Rennes",
+   "kickoff": "2026-11-29T16:15:00.000Z",
+   "kind": "NEAR",
+   "near": "under",
+   "odds": {
+    "h": 2.51,
+    "d": 3.53,
+    "a": 2.58,
+    "over": 1.65,
+    "under": 2.16,
+    "src": "Μέσος όρος αγοράς"
+   },
+   "pX": 0.26492932681489967,
+   "ev": 0.01039304146668485,
+   "recordedAt": "2026-11-28T16:02:56.525Z",
+   "result": null
+  },
+  {
+   "key": "G1|OFI Crete|Levadeiakos|2026-11-29",
+   "league": "G1",
+   "leagueName": "Super League 1",
+   "flag": "🇬🇷",
+   "home": "OFI Crete",
+   "away": "Levadeiakos",
+   "kickoff": "2026-11-29T15:30:00.000Z",
+   "kind": "NEAR",
+   "near": "ev",
+   "odds": {
+    "h": 1.98,
+    "d": 3.29,
+    "a": 3.46,
+    "over": 2.08,
+    "under": 1.67,
+    "src": "Μέσος όρος αγοράς"
+   },
+   "pX": 0.2768178952982819,
+   "ev": -0.09465238377210061,
+   "recordedAt": "2026-11-28T16:02:56.525Z",
+   "result": null
+  },
+  {
+   "key": "SP1|Valencia|Osasuna|2026-11-29",
+   "league": "SP1",
+   "leagueName": "La Liga",
+   "flag": "🇪🇸",
+   "home": "Valencia",
+   "away": "Osasuna",
+   "kickoff": "2026-11-29T13:00:00.000Z",
+   "kind": "NEAR",
+   "near": "ev",
+   "odds": {
+    "h": 2.13,
+    "d": 3.22,
+    "a": 3.49,
+    "over": 2.21,
+    "under": 1.62,
+    "src": "Μέσος όρος αγοράς"
+   },
+   "pX": 0.2911739476147763,
+   "ev": -0.14022116397748308,
+   "recordedAt": "2026-11-28T16:02:56.525Z",
+   "result": null
+  },
+  {
+   "key": "F1|Le Mans|Lille|2026-11-28",
+   "league": "F1",
+   "leagueName": "Ligue 1",
+   "flag": "🇫🇷",
+   "home": "Le Mans",
+   "away": "Lille",
+   "kickoff": "2026-11-28T19:45:00.000Z",
+   "kind": "STRONG",
+   "near": null,
+   "odds": {
+    "h": 3.62,
+    "d": 3.34,
+    "a": 2.03,
+    "over": 2.03,
+    "under": 1.73,
+    "src": "Μέσος όρος αγοράς"
+   },
+   "pX": 0.2802712474637294,
+   "ev": 0.047481761735495454,
+   "recordedAt": "2026-11-28T16:02:56.525Z",
+   "result": {
+    "hg": 2,
+    "ag": 1,
+    "source": "χρήστης"
+   }
+  },
+  {
+   "key": "E0|Man United|Brentford|2026-11-28",
+   "league": "E0",
+   "leagueName": "Premier League",
+   "flag": "🏴",
+   "home": "Man United",
+   "away": "Brentford",
+   "kickoff": "2026-11-28T15:00:00.000Z",
+   "kind": "NEAR",
+   "near": "under",
+   "odds": {
+    "h": 2.09,
+    "d": 3.7,
+    "a": 3.17,
+    "over": 1.54,
+    "under": 2.37,
+    "src": "Μέσος όρος αγοράς"
+   },
+   "pX": 0.2539664894412223,
+   "ev": 0.23653287928678624,
+   "recordedAt": "2026-11-27T23:07:43.913Z",
+   "result": null
+  },
+  {
+   "key": "G1|Volos NFC|Asteras Tripolis|2026-11-28",
+   "league": "G1",
+   "leagueName": "Super League 1",
+   "flag": "🇬🇷",
+   "home": "Volos NFC",
+   "away": "Asteras Tripolis",
+   "kickoff": "2026-11-28T15:00:00.000Z",
+   "kind": "NEAR",
+   "near": "ev",
+   "odds": {
+    "h": 2.5,
+    "d": 3.16,
+    "a": 2.61,
+    "over": 2.16,
+    "under": 1.63,
+    "src": "Μέσος όρος αγοράς"
+   },
+   "pX": 0.2877923131886065,
+   "ev": -0.052163956012583945,
+   "recordedAt": "2026-11-27T23:07:43.913Z",
+   "result": null
+  }
+ ]
+}

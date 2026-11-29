@@ -27,8 +27,13 @@
     </div>
   </header>
 
+  <nav class="tabs" aria-label="Προβολή">
+    <button data-view="matches" class="on">Αγώνες</button>
+    <button data-view="history">Ιστορικό</button>
+  </nav>
   <main>
     <div id="status" class="status" role="status"></div>
+    <div id="view-matches">
 
     <nav class="filters" aria-label="Φίλτρα">
       <div id="league-chips" class="chips"></div>
@@ -36,12 +41,14 @@
         <button data-range="weekend" class="on">Σαββατοκύριακο</button>
         <button data-range="week">7 ημέρες</button>
       </div>
-      <label class="toggle"><input type="checkbox" id="only-signals"> Μόνο σήματα</label>
+      <label class="toggle"><input type="checkbox" id="only-signals"> Μόνο σήματα & «παρά λίγο»</label>
     </nav>
 
     <section id="summary" class="summary"></section>
     <section id="leagues"></section>
     <section id="finished"></section>
+    </div>
+    <div id="view-history" hidden></div>
 
     <footer class="foot muted small">
       <p>Πηγή: football-data.co.uk. Οι αποδόσεις είναι στιγμιότυπο τη στιγμή της ενημέρωσης και μπορεί να έχουν αλλάξει. Ό,τι δεν επιβεβαιώνεται εμφανίζεται ως «εκκρεμεί».</p>
@@ -67,6 +74,24 @@
         <button value="close" class="btn primary">Τέλος</button>
       </div>
       <p class="muted small" id="update-hint"></p>
+    </form>
+  </dialog>
+
+  <dialog id="bet" class="sheet">
+    <form method="dialog" id="bet-form">
+      <header class="sheet-head">
+        <h2 id="bet-title">Το έπαιξα</h2>
+        <button value="close" class="btn icon" aria-label="Κλείσιμο">✕</button>
+      </header>
+      <p class="muted small">Ισοπαλία (Χ). Μένει μόνο σε αυτό το κινητό.</p>
+      <div class="fields">
+        <div class="field"><label for="bet-odds">Απόδοση που πήρες</label><input id="bet-odds" type="text" inputmode="decimal" required></div>
+        <div class="field"><label for="bet-stake">Ποσό σε €<small>Προαιρετικό. Κενό = 1 μονάδα</small></label><input id="bet-stake" type="text" inputmode="decimal" placeholder="π.χ. 10"></div>
+      </div>
+      <div class="sheet-actions">
+        <button type="button" id="btn-bet-delete" class="btn ghost" hidden>Διαγραφή</button>
+        <button value="save" class="btn primary">Αποθήκευση</button>
+      </div>
     </form>
   </dialog>
 
