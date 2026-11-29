@@ -26,3 +26,10 @@ test('ιστορικό: καταγραφή πριν τη σέντρα, αποτ�
   const st = historyStats(h.entries, ['FULL', 'STRONG']);
   assert.equal(st.wins, 1); assert.equal(st.settled, 1); assert.ok(Math.abs(st.profit - 2) < 1e-9);
 });
+
+test('χειροκίνητο Χ χωρίς σκορ μετράει, και το επίσημο σκορ το αντικαθιστά', () => {
+  const e = { key: 'G1|A|B|2026-11-28', league: 'G1', home: 'A', away: 'B', kickoff: '2026-11-28T15:00:00.000Z', kind: 'NEAR', odds: { d: 3.16 }, result: { draw: true, source: 'χρήστης' } };
+  assert.equal(historyStats([e], ['NEAR']).wins, 1);
+  const h = updateHistory({ entries: [e] }, { generatedAt: '2026-11-29T07:00:00Z', leagues: [{ code: 'G1', fixtures: [], results: [{ kickoff: e.kickoff, home: 'A', away: 'B', hg: 0, ag: 0 }], fixturesUpdatedAt: '2026-11-29T07:00:00Z' }] });
+  assert.deepEqual(h.entries[0].result, { hg: 0, ag: 0, source: 'auto' });
+});

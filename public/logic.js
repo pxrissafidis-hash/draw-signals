@@ -206,16 +206,23 @@ export function nearMiss(signal, crit) {
 export const matchKey = (code, home, away, kickoff) => `${code}|${home}|${away}|${String(kickoff || '').slice(0, 10)}`;
 
 /** Κέρδος σε μονάδες για 1 μονάδα στο Χ. null αν δεν υπάρχει αποτέλεσμα. */
+/** Ήρθε Χ; Δέχεται σκορ {hg, ag} ή, χωρίς σκορ, {draw: true|false} από χρήστη. null = άγνωστο. */
+export function resultIsDraw(r) {
+  if (!r) return null;
+  if (typeof r.hg === 'number' && typeof r.ag === 'number') return r.hg === r.ag;
+  if (typeof r.draw === 'boolean') return r.draw;
+  return null;
+}
 export function entryProfit(e) {
-  const r = e.result;
-  if (!r || typeof r.hg !== 'number' || typeof r.ag !== 'number') return null;
-  return r.hg === r.ag ? e.odds.d - 1 : -1;
+  const d = resultIsDraw(e.result);
+  if (d == null) return null;
+  return d ? e.odds.d - 1 : -1;
 }
 
 export function historyStats(entries, kinds) {
   const list = entries.filter((e) => kinds.includes(e.kind));
   const settled = list.filter((e) => entryProfit(e) != null);
-  const wins = settled.filter((e) => e.result.hg === e.result.ag).length;
+  const wins = settled.filter((e) => resultIsDraw(e.result)).length;
   const profit = settled.reduce((a, e) => a + entryProfit(e), 0);
   return {
     total: list.length, settled: settled.length, pending: list.length - settled.length, wins,
