@@ -81,10 +81,14 @@ export async function addEspnResults(data, history, { now = new Date(), fetcher 
     for (const e of history?.entries || []) if (e.league === L.code) cand.set(`${e.home}|${e.away}|${String(e.kickoff).slice(0, 10)}`, e);
     const targets = [...cand.entries()].filter(([k, t]) => !have.has(k) && t.kickoff && Date.parse(t.kickoff) < now.getTime() && Date.parse(t.kickoff) > from.getTime()).map(([, t]) => t);
     if (!targets.length) continue;
-    let events;
-    try {
-      events = parseScoreboard(JSON.parse(await fetcher(`https://site.api.espn.com/apis/site/v2/sports/soccer/${slug}/scoreboard?dates=${ymd(from)}-${ymd(now)}`)));
-    } catch (err) { log.push(`${L.name}: ESPN μη διαθέσιμο (${err.message || err})`); continue; }
+    // Μία κλήση ανά ημέρα αγώνα (το εύρος ημερομηνιών επιστρέφει HTTP 400)
+    const days = [...new Set(targets.map((t) => ymd(new Date(t.kickoff))))];
+    const events = [], errs = [];
+    for (const d of days) {
+      try { events.push(...parseScoreboard(JSON.parse(await fetcher(`https://site.api.espn.com/apis/site/v2/sports/soccer/${slug}/scoreboard?dates=${d}`)))); }
+      catch (err) { errs.push(`${d}: ${err.message || err}`); }
+    }
+    if (errs.length) log.push(`${L.name}: ESPN σφάλμα (${errs.join('; ')})`);
     const matched = matchEspn(events, targets);
     for (const { target, ev } of matched) L.results.push({ kickoff: target.kickoff, home: target.home, away: target.away, hg: ev.hg, ag: ev.ag, source: 'espn' });
     log.push(`${L.name}: ESPN ${matched.length}/${targets.length} σκορ`);
