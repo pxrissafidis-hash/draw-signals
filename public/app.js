@@ -1,4 +1,4 @@
-import { DEFAULT_SETTINGS, evaluateMatch, formatProfile, fmtPct, fmtNum, fmtSigned, SIGNAL_LABEL, CRIT_LABEL, historyStats, entryProfit, matchKey, resultIsDraw, leagueSettings } from './logic.js';
+import { DEFAULT_SETTINGS, evaluateMatch, formatProfile, fmtPct, fmtNum, fmtSigned, SIGNAL_LABEL, CRIT_LABEL, historyStats, entryProfit, matchKey, resultIsDraw, leagueSettings, valueForOdds, MODEL_KEYS } from './logic.js';
 
 // Σύνδεσμος για χειροκίνητη λήψη νέων δεδομένων στο GitHub (μόνο για τον ιδιοκτήτη). Συμπληρώνεται στο deploy.
 const UPDATE_URL = 'https://github.com/pxrissafidis-hash/draw-signals/actions/workflows/update.yml';
@@ -23,6 +23,7 @@ const state = {
   bets: store.get('ds.bets', []),
   manual: store.get('ds.manual', {}),
   hidden: store.get('ds.hiddenLeagues', []),
+  myOdds: store.get('ds.myOdds', {}),
   view: store.get('ds.view', 'matches'),
   lastFetch: 0,
   offline: false,
@@ -151,7 +152,7 @@ const CRIT_KEYS = {
 };
 const LEVEL_RANK = { fail: 0, partial: 1, pass: 2 };
 const PCT_KEYS = new Set(['pxGood', 'pxMin', 'closeGood', 'closeMax', 'underGood', 'underMin', 'evGood', 'evMin', 'wMarket']);
-const customKeys = () => Object.keys(DEFAULT_SETTINGS).filter((k) => Number(state.settings[k]) !== DEFAULT_SETTINGS[k]);
+const customKeys = () => MODEL_KEYS.filter((k) => Number(state.settings[k]) !== DEFAULT_SETTINGS[k]);
 const fmtSetting = (k, v) => (PCT_KEYS.has(k) ? `${+(v * 100).toFixed(1)}%` : String(v));
 const settingLabel = (k) => (FIELDS.find((f) => f[0] === k) || [k, k])[1];
 
@@ -236,9 +237,23 @@ function renderLeagues(all) {
   $('#leagues').innerHTML = html;
 }
 
+function oddsVerdict(p, raw) {
+  const odds = parseFloat(String(raw || '').replace(',', '.'));
+  if (!(odds > 1)) return `Γράψε την απόδοση Χ της εταιρείας σου. Αξίζει από <b>${fmtNum(1.03 / p)}</b> και πάνω.`;
+  const v = valueForOdds(p, odds, state.settings);
+  if (v.ev <= 0) return `<span class="lv-fail">✗ Δεν αξίζει (EV ${fmtSigned(v.ev)}). Χρειάζεσαι από ${fmtNum(1.03 / p)} και πάνω.</span>`;
+  const stake = v.stake != null ? ` · Πρόταση: <b>${v.stake.toFixed(2)}€</b> (${Math.round(state.settings.kelly * 100)}% Kelly)` : state.settings.bank > 0 ? '' : ' · Όρισε ταμείο στις ⚙ για πρόταση ποσού';
+  return `<span class="${v.ev >= 0.03 ? 'lv-pass' : 'lv-partial'}">${v.ev >= 0.03 ? '✓ Αξίζει' : '≈ Οριακή αξία'} (EV ${fmtSigned(v.ev)})</span>${stake}`;
+}
+function myOddsBox(key, p) {
+  if (!(p > 0)) return '';
+  const val = state.myOdds[key] ?? '';
+  return `<div class="myodds"><label>Η απόδοσή μου στο Χ <input type="text" inputmode="decimal" data-myodds="${esc(key)}" data-p="${p}" value="${esc(val)}" placeholder="π.χ. 3.40"></label><div class="verdict">${oddsVerdict(p, val)}</div></div>`;
+}
+
 function card(x) {
   const { f, ev } = x, o = f.odds || {}, c = ev.crit;
-  const kpi = (label, val, lv) => `<div class="kpi"><b class="lv-${lv}">${esc(val)}</b><span>${esc(label)}</span></div>`;
+  const kpi = (label, val, lv) => `<div class="kpi"><b class="lv-${lv}${val === 'εκκρεμεί' ? ' kpi-pend' : ''}">${esc(val)}</b><span>${esc(label)}</span></div>`;
   const list = (cls, title, arr) => (arr.length ? `<h3>${title}</h3><ul class="${cls}">${arr.map((t) => `<li>${esc(t)}</li>`).join('')}</ul>` : '');
   const ph = c.propensity.home, pa = c.propensity.away;
   return `<details class="card" id="${x.id}" data-signal="${ev.signal}">
@@ -250,14 +265,15 @@ function card(x) {
       ${ev.near ? `<div class="near-note">Παρά λίγο: θα ήταν σήμα, αλλά κόπηκε σε ένα κριτήριο: <b>${esc(CRIT_LABEL[ev.near])}</b></div>` : ''}
       ${x.relaxed ? `<div class="relaxed-note">⚠ Σήμα μόνο χάρη σε χαλαρωμένο όριο. Με τα προεπιλεγμένα όρια θα ήταν <b>${SIGNAL_LABEL[x.relaxed.baseSignal]}</b>.<br>Πατάει σε: ${x.relaxed.reasons.map(esc).join(' · ') || 'συνδυασμό αλλαγμένων ορίων'}</div>` : ''}
       <div class="kpis">
-        ${kpi('Απόδοση Χ', o.d ? fmtNum(o.d) : 'εκκρεμεί', c.px.level)}
-        ${kpi('No-vig P(X)', fmtPct(c.px.value), c.px.level)}
+        ${kpi('Δίκαιη Χ', c.ev.fair ? fmtNum(c.ev.fair) : 'εκκρεμεί', c.px.level)}
+        ${kpi('Καλύτερη Χ', c.ev.best ? fmtNum(c.ev.best) : 'εκκρεμεί', c.ev.level)}
+        ${kpi('Αξία (EV)', c.ev.value == null ? 'εκκρεμεί' : fmtSigned(c.ev.value), c.ev.level)}
         ${kpi('Under 2.5', fmtPct(c.under.value), c.under.level)}
-        ${kpi('EV', fmtSigned(c.ev.value), c.ev.level)}
       </div>
       <div class="more">Ανάλυση</div>
     </summary>
     <div class="detail">
+      ${myOddsBox(matchKey(x.league.code, f.home, f.away, f.kickoff), c.ev.pEst)}
       ${betButton({ key: matchKey(x.league.code, f.home, f.away, f.kickoff), league: x.league.code, leagueName: x.league.name, flag: x.league.flag, home: f.home, away: f.away, kickoff: f.kickoff, odds: o.d })}
       ${list('ok', 'Τι περνάει', ev.passes)}
       ${list('mid', 'Οριακά (περνάει με ένσταση)', ev.partials)}
@@ -266,16 +282,18 @@ function card(x) {
       <h3>Προφίλ Χ</h3>
       ${x.league.drawBase ? `<p class="muted small">Μέσο Χ πρωταθλήματος (5 σεζόν): ${(x.league.drawBase * 100).toFixed(1)}%. «Συχνό Χ» εδώ: 1 ανά ≤ ${leagueSettings(state.settings, x.league.drawBase).nGood} αγώνες, «σπάνιο»: πάνω από 1 ανά ${leagueSettings(state.settings, x.league.drawBase).nBad}.</p>` : ''}
       <ul class="plain">
-        <li>${esc(f.home)}: ${esc(formatProfile(ph))}</li>
-        <li>${esc(f.away)}: ${esc(formatProfile(pa))}</li>
+        <li>${esc(f.home)}: ${esc(formatProfile(ph))}${ph.since != null ? ` · τελευταίο Χ πριν από ${ph.since} αγώνες` : ''}</li>
+        <li>${esc(f.away)}: ${esc(formatProfile(pa))}${pa.since != null ? ` · τελευταίο Χ πριν από ${pa.since} αγώνες` : ''}</li>
+        <li class="muted small">Το «τελευταίο Χ» είναι μόνο πληροφορία: στο backtest οι ομάδες που «χρωστούσαν» Χ δεν το έφεραν πιο συχνά.</li>
       </ul>
       <h3>Υπολογισμοί</h3>
       <ul class="plain">
         <li>1-X-2: ${esc(fmtNum(o.h))} / ${esc(fmtNum(o.d))} / ${esc(fmtNum(o.a))}${o.src1x2 ? ` (${esc(o.src1x2)})` : ''}</li>
         <li>S = ${ev.noVig ? esc(fmtNum(ev.noVig.overround, 4)) : 'εκκρεμεί'} · γκανιότα ${ev.noVig ? esc(fmtPct(ev.noVig.overround - 1)) : 'εκκρεμεί'}</li>
         <li>Over / Under 2.5: ${esc(fmtNum(o.over))} / ${esc(fmtNum(o.under))}${o.srcOU ? ` (${esc(o.srcOU)})` : ''}</li>
-        <li>P_est(X) = ${esc(fmtPct(c.ev.pEst))}${c.ev.note ? ` · ${esc(c.ev.note)}` : ''}</li>
-        <li>Break-even 1/O<sub>X</sub> = ${esc(fmtPct(c.ev.breakEven))}</li>
+        <li>P(X) = ${esc(fmtPct(c.ev.pEst))}${c.ev.note ? ` · ${esc(c.ev.note)}` : ''} → δίκαιη απόδοση ${esc(c.ev.fair ? fmtNum(c.ev.fair) : 'εκκρεμεί')}</li>
+        <li>Καλύτερη απόδοση Χ αγοράς: ${esc(c.ev.best ? fmtNum(c.ev.best) : 'εκκρεμεί')} · EV ${esc(c.ev.value == null ? 'εκκρεμεί' : fmtSigned(c.ev.value))}</li>
+        <li>Μέση απόδοση Χ: ${esc(fmtNum(o.d))} · EV ${esc(c.ev.evAvg == null ? 'εκκρεμεί' : fmtSigned(c.ev.evAvg))}</li>
       </ul>
     </div>
   </details>`;
@@ -352,7 +370,7 @@ function openBetDialog(m) {
   const dlg = $('#bet');
   dlg.dataset.match = JSON.stringify(m);
   $('#bet-title').textContent = `${m.home} – ${m.away}`;
-  $('#bet-odds').value = b?.odds ?? m.odds ?? '';
+  $('#bet-odds').value = b?.odds ?? (parseFloat(String(state.myOdds[m.key] || '').replace(',', '.')) || m.odds) ?? '';
   $('#bet-stake').value = b?.stake ?? '';
   $('#btn-bet-delete').hidden = !b;
   $('#btn-bet-delete').textContent = 'Διαγραφή';
@@ -445,6 +463,7 @@ function statBox(title, st) {
       <div class="kpi"><b class="${profitCls}">${st.settled ? (st.profit >= 0 ? '+' : '') + st.profit.toFixed(2) : 'εκκρεμεί'}</b><span>Μονάδες</span></div>
       <div class="kpi"><b>${st.avgOdds ? fmtNum(st.avgOdds) : 'εκκρεμεί'}</b><span>Μέση απόδοση Χ</span></div>
     </div>
+    ${st.maxCount ? `<p class="small">Στην καλύτερη απόδοση της αγοράς: <b class="${st.profitMax >= 0 ? 'lv-pass' : 'lv-fail'}">${st.profitMax >= 0 ? '+' : ''}${st.profitMax.toFixed(2)} μον.</b> (${st.maxCount} αγώνες)</p>` : ''}
     <p class="muted small">${st.pending ? `${st.pending} αναμένουν αποτέλεσμα. ` : ''}${small ? `Μικρό δείγμα (${st.settled} αγώνες): χρειάζονται τουλάχιστον ${MIN_SAMPLE} για ασφαλές συμπέρασμα.` : ''}</p></div>`;
 }
 function renderHistory() {
@@ -483,7 +502,7 @@ function renderHistory() {
 
 // ---------- Ρυθμίσεις ----------
 const FIELDS = [
-  ['wMarket', 'Βάρος αγοράς στο P_est(X)', 'Το υπόλοιπο πάει στο προφίλ Χ των ομάδων (0–1)', 0.05],
+  ['wMarket', 'Βάρος αγοράς στην πιθανότητα Χ', 'Backtest 5 σεζόν: το 1 (μόνο αγορά) είναι το πιο ακριβές', 0.05],
   ['minGames', 'Ελάχιστοι αγώνες για γνωστό προφίλ Χ', 'Λιγότεροι = «άγνωστη / ουδέτερη τάση»', 1],
   ['nGood', 'Συχνό Χ: 1 Χ ανά N ≤', '', 0.1],
   ['nBad', 'Σπάνιο Χ: 1 Χ ανά N >', '', 0.1],
@@ -494,7 +513,10 @@ const FIELDS = [
   ['underGood', 'Under 2.5 περνάει από', 'Το πιο ασφαλές όριο για χαλάρωμα: έως 0.50', 0.01],
   ['underMin', 'Under 2.5 κόβεται κάτω από', '', 0.01],
   ['evGood', 'EV θετικό από', '', 0.01],
-  ['evMin', 'EV κόβεται κάτω από', '', 0.01],
+  ['evMin', 'EV κόβεται κάτω από', 'Το EV μετριέται στην καλύτερη απόδοση της αγοράς', 0.01],
+  ['bank', 'Το ταμείο μου (€)', 'Για την πρόταση ποσού. 0 = καμία πρόταση', 10],
+  ['kelly', 'Κλάσμα Kelly', '0.25 = συντηρητικό', 0.05],
+  ['maxStakePct', 'Ανώτατο ποσό ανά στοίχημα', 'ως ποσοστό του ταμείου (0.02 = 2%)', 0.01],
 ];
 function renderSettings() {
   $('#settings-fields').innerHTML = FIELDS.map(([k, label, hint, step]) => `
@@ -533,6 +555,11 @@ $('#settings-fields').addEventListener('change', (e) => {
   if (!isFinite(v)) { e.target.value = state.settings[k]; return; }
   state.settings[k] = v; store.set('ds.settings', state.settings); render();
 });
+document.addEventListener('input', (e) => {
+  const k = e.target.dataset?.myodds; if (!k) return;
+  state.myOdds[k] = e.target.value; store.set('ds.myOdds', state.myOdds);
+  e.target.closest('.myodds').querySelector('.verdict').innerHTML = oddsVerdict(parseFloat(e.target.dataset.p), e.target.value);
+});
 $('#league-picks').addEventListener('change', (e) => {
   const c = e.target.dataset.pick; if (!c) return;
   state.hidden = e.target.checked ? state.hidden.filter((x) => x !== c) : [...new Set([...state.hidden, c])];
@@ -549,7 +576,7 @@ $('#btn-reset').addEventListener('click', (e) => {
     return;
   }
   clearTimeout(resetArmed); resetArmed = null;
-  state.settings = { ...DEFAULT_SETTINGS }; store.set('ds.settings', state.settings);
+  state.settings = { ...DEFAULT_SETTINGS, bank: state.settings.bank, kelly: state.settings.kelly, maxStakePct: state.settings.maxStakePct }; store.set('ds.settings', state.settings);
   b.textContent = 'Επαναφορά προεπιλογών'; b.classList.remove('danger');
   renderSettings(); render();
 });

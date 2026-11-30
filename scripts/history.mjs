@@ -24,7 +24,7 @@ export function updateHistory(history, data) {
       byKey.set(key, {
         key, league: L.code, leagueName: L.name, flag: L.flag, home: f.home, away: f.away, kickoff: f.kickoff,
         kind, near: ev.near || null,
-        odds: { h: f.odds.h, d: f.odds.d, a: f.odds.a, over: f.odds.over, under: f.odds.under, src: f.odds.src1x2 },
+        odds: { h: f.odds.h, d: f.odds.d, a: f.odds.a, over: f.odds.over, under: f.odds.under, dMax: f.odds.dMax ?? null, src: f.odds.src1x2 },
         pX: ev.crit.px.value, ev: ev.crit.ev.value,
         recordedAt: new Date(snap).toISOString(),
         result: old?.result ?? null,

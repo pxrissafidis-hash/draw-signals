@@ -3,8 +3,9 @@
 // Κανόνας: ποτέ δεν εφευρίσκουμε τιμές. Ό,τι λείπει γίνεται null και εμφανίζεται ως «εκκρεμεί».
 
 export const DEFAULT_SETTINGS = {
-  // Βάρη για το P_est(X): w * no-vig P(X) + (1 - w) * μέσος όρος ποσοστού Χ των δύο ομάδων
-  wMarket: 0.6,
+  // Βάρη για το P_est(X): w * no-vig P(X) + (1 - w) * μέσος όρος ποσοστού Χ των δύο ομάδων.
+  // Backtest 5 σεζόν (13.766 αγώνες): το καλύτερο είναι 1.0, δηλαδή μόνο η αγορά.
+  wMarket: 1,
   // Ελάχιστοι αγώνες για να θεωρηθεί γνωστό το προφίλ Χ μιας ομάδας
   minGames: 4,
   // Προφίλ Χ: «συχνό Χ» όταν N <= nGood (π.χ. 1 Χ ανά 3.5 αγώνες), «σπάνιο» όταν N > nBad ή 0 Χ
@@ -18,11 +19,28 @@ export const DEFAULT_SETTINGS = {
   closeMax: 0.25,
   // Under 2.5 no-vig
   underGood: 0.52,
-  underMin: 0.45,
-  // EV
-  evGood: 0.03,
-  evMin: -0.02,
+  underMin: 0.48,
+  // EV πάνω στην ΚΑΛΥΤΕΡΗ απόδοση της αγοράς (backtest: ισορροπία+Under με EV ≥ 0 → +7%, ≥ 2% → +20%)
+  evGood: 0.02,
+  evMin: 0,
+  // Προσωπικά: ταμείο σε € (0 = δεν έχει οριστεί), κλάσμα Kelly, ανώτατο ποσό ως % του ταμείου
+  bank: 0,
+  kelly: 0.25,
+  maxStakePct: 0.02,
 };
+/** Τα όρια του μοντέλου (όχι τα προσωπικά), για τη σήμανση «χαλαρωμένο όριο». */
+export const MODEL_KEYS = ['wMarket', 'minGames', 'nGood', 'nBad', 'pxGood', 'pxMin', 'closeGood', 'closeMax', 'underGood', 'underMin', 'evGood', 'evMin'];
+
+/** Δίκαιη απόδοση και προτεινόμενο ποσό (κλασματικό Kelly) για απόδοση που βρήκε ο χρήστης. */
+export function valueForOdds(p, odds, settings = DEFAULT_SETTINGS) {
+  if (!(p > 0) || !(odds > 1)) return null;
+  const ev = p * odds - 1, b = odds - 1;
+  const kellyFull = (b * p - (1 - p)) / b; // = ev / b
+  const s = { ...DEFAULT_SETTINGS, ...settings };
+  let stake = null;
+  if (s.bank > 0 && kellyFull > 0) stake = Math.min(s.bank * kellyFull * s.kelly, s.bank * s.maxStakePct);
+  return { ev, fair: 1 / p, kellyFull, stake };
+}
 
 export const SIGNAL = { FULL: 'FULL', STRONG: 'STRONG', NONE: 'NONE' };
 export const PASS = 'pass', PARTIAL = 'partial', FAIL = 'fail', UNKNOWN = 'unknown';
@@ -45,12 +63,12 @@ export function noVigUnder(oOver, oUnder) {
 
 /** Προφίλ Χ ομάδας από αποτελέσματα σεζόν. */
 export function teamDrawProfile(team, results, settings = DEFAULT_SETTINGS) {
-  let played = 0, draws = 0;
-  for (const r of results) {
-    if (r.home !== team && r.away !== team) continue;
-    if (typeof r.hg !== 'number' || typeof r.ag !== 'number') continue;
+  let played = 0, draws = 0, since = 0;
+  const list = results.filter((r) => (r.home === team || r.away === team) && typeof r.hg === 'number' && typeof r.ag === 'number')
+    .sort((a, b) => String(a.kickoff).localeCompare(String(b.kickoff)));
+  for (const r of list) {
     played++;
-    if (r.hg === r.ag) draws++;
+    if (r.hg === r.ag) { draws++; since = 0; } else since++;
   }
   const known = played >= settings.minGames;
   const n = draws > 0 ? played / draws : null; // null = καμία ισοπαλία
@@ -60,7 +78,8 @@ export function teamDrawProfile(team, results, settings = DEFAULT_SETTINGS) {
     else if (n <= settings.nGood) level = PASS;
     else level = PARTIAL;
   }
-  return { team, played, draws, rate: played ? draws / played : null, n, known, level };
+  // since: αγώνες από την τελευταία ισοπαλία (μόνο πληροφορία, δεν επηρεάζει το σήμα)
+  return { team, played, draws, rate: played ? draws / played : null, n, known, level, since: draws ? since : null };
 }
 
 export function formatProfile(p) {
@@ -138,28 +157,29 @@ export function evaluateMatch(fixture, results, settings = DEFAULT_SETTINGS) {
     else (level === PARTIAL ? partials : cuts).push(txt + (level === PARTIAL ? ', ουδέτερο προφίλ γκολ' : ', ανοιχτό ματς με γκολ'));
   }
 
-  // 5. P_est & EV
-  let pEst = null, ev = null, breakEven = null, pEstNote = '';
+  // 5. P_est & EV (πάνω στην καλύτερη απόδοση της αγοράς)
+  let pEst = null, pEstNote = '';
   if (m) {
-    breakEven = 1 / o.d;
-    if (ph.known && pa.known) {
+    if (s.wMarket < 1 && ph.known && pa.known) {
       const teamRate = (ph.rate + pa.rate) / 2;
       pEst = s.wMarket * m.px + (1 - s.wMarket) * teamRate;
       pEstNote = `${Math.round(s.wMarket * 100)}% αγορά + ${Math.round((1 - s.wMarket) * 100)}% προφίλ Χ ομάδων (${fmtPct(teamRate)})`;
     } else {
       pEst = m.px;
-      pEstNote = 'μόνο αγορά (το προφίλ Χ είναι άγνωστο, οπότε EV ≈ −γκανιότα)';
+      pEstNote = 'πιθανότητα της αγοράς χωρίς γκανιότα';
     }
-    ev = pEst * o.d - 1;
-    const txt = `EV ${fmtSigned(ev)} (P_est ${fmtPct(pEst)} × ${fmtNum(o.d)}, break-even ${fmtPct(breakEven)})`;
-    if (!(ph.known && pa.known)) {
-      // Χωρίς προφίλ Χ το EV είναι απλώς η γκανιότα: δεν κρίνεται, μένει εκκρεμές.
-      crit.ev = { level: UNKNOWN, value: ev, pEst, breakEven, note: pEstNote };
-      pending.push(txt + ', δεν αξιολογείται χωρίς γνωστό προφίλ Χ');
+    const fair = 1 / pEst;
+    const best = isOdd(o.dMax) && o.dMax >= o.d ? o.dMax : null;
+    const evAvg = pEst * o.d - 1;
+    if (!best) {
+      crit.ev = { level: UNKNOWN, value: null, evAvg, pEst, fair, best: null, breakEven: 1 / o.d, note: pEstNote };
+      pending.push(`Καλύτερη απόδοση αγοράς: εκκρεμεί. Δίκαιη απόδοση Χ ${fmtNum(fair)}, μέση ${fmtNum(o.d)}`);
     } else {
+      const ev = pEst * best - 1;
       const level = ev >= s.evGood ? PASS : ev >= s.evMin ? PARTIAL : FAIL;
-      crit.ev = { level, value: ev, pEst, breakEven, note: pEstNote };
-      (level === PASS ? passes : level === PARTIAL ? partials : cuts).push(txt + (level === PASS ? ', θετικό' : level === PARTIAL ? ', οριακό' : ', αρνητικό'));
+      crit.ev = { level, value: ev, evAvg, pEst, fair, best, breakEven: 1 / best, note: pEstNote };
+      const txt = `Αξία: καλύτερη απόδοση ${fmtNum(best)} vs δίκαιη ${fmtNum(fair)} → EV ${fmtSigned(ev)} (στη μέση ${fmtNum(o.d)}: ${fmtSigned(evAvg)})`;
+      (level === PASS ? passes : level === PARTIAL ? partials : cuts).push(txt + (level === PASS ? ', υπάρχει αξία' : level === PARTIAL ? ', μικρή αξία' : ', καμία αξία'));
     }
   } else crit.ev = { level: UNKNOWN, value: null };
 
@@ -224,11 +244,14 @@ export function historyStats(entries, kinds) {
   const settled = list.filter((e) => entryProfit(e) != null);
   const wins = settled.filter((e) => resultIsDraw(e.result)).length;
   const profit = settled.reduce((a, e) => a + entryProfit(e), 0);
+  const withMax = settled.filter((e) => e.odds.dMax > 1);
+  const profitMax = withMax.reduce((a, e) => a + (resultIsDraw(e.result) ? e.odds.dMax - 1 : -1), 0);
   return {
     total: list.length, settled: settled.length, pending: list.length - settled.length, wins,
     hitRate: settled.length ? wins / settled.length : null,
     profit, roi: settled.length ? profit / settled.length : null,
     avgOdds: settled.length ? settled.reduce((a, e) => a + e.odds.d, 0) / settled.length : null,
+    maxCount: withMax.length, profitMax,
   };
 }
 

@@ -96,6 +96,8 @@ export function pickOdds(r) {
     h: x?.h ?? null, d: x?.d ?? null, a: x?.a ?? null,
     over: ou?.over ?? null, under: ou?.under ?? null,
     src1x2: x?.src ?? null, srcOU: ou?.src ?? null,
+    // Καλύτερη απόδοση Χ ανάμεσα στις εταιρείες
+    dMax: num(r.MaxD) ?? num(r.BbMxD) ?? null,
   };
 }
 
@@ -131,7 +133,7 @@ export async function build({ now = new Date(), previous = null, fetcher = fetch
     fixtureRows = parseCsv(txt);
     const divs = {};
     for (const r of fixtureRows) divs[r.Div] = (divs[r.Div] || 0) + 1;
-    if (process.env.DS_DEBUG !== '0') console.log(`fixtures.csv: ${txt.length} bytes, ${fixtureRows.length} γραμμές, στήλες: ${Object.keys(fixtureRows[0] || {}).slice(0, 8).join(',')}, ανά Div: ${JSON.stringify(divs)}`);
+    if (process.env.DS_DEBUG !== '0') console.log(`fixtures.csv: ${txt.length} bytes, ${fixtureRows.length} γραμμές, στήλες: ${Object.keys(fixtureRows[0] || {}).slice(0, 8).join(',')}, ανά Div: ${JSON.stringify(divs)}, MaxD: ${fixtureRows.filter((r) => num(r.MaxD) || num(r.BbMxD)).length}/${fixtureRows.length}`);
   }
   catch (e) { fixturesError = String(e.message || e); }
 

@@ -49,7 +49,7 @@ test('έντονο φαβορί = NO SIGNAL', () => {
 test('FULL όταν περνούν όλα', () => {
   const res = [];
   for (const t of ['A', 'B']) for (let i = 0; i < 10; i++) res.push(R(t, 'Z' + i, i < 5 ? 0 : 1, 0)); // 1 Χ ανά 2
-  const e = evaluateMatch({ home: 'A', away: 'B', odds: { h: 2.9, d: 3.1, a: 2.8, over: 2.3, under: 1.62 } }, res);
+  const e = evaluateMatch({ home: 'A', away: 'B', odds: { h: 2.9, d: 3.1, a: 2.8, over: 2.3, under: 1.62, dMax: 3.5 } }, res);
   assert.equal(e.crit.propensity.level, 'pass');
   assert.ok(e.crit.ev.value > 0.03, 'EV ' + e.crit.ev.value);
   assert.equal(e.signal, 'FULL');

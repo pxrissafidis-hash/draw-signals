@@ -157,3 +157,9 @@ code { font-size: 12px; background: var(--surface-2); padding: 1px 4px; border-r
 #league-picks { display: grid; gap: 2px; }
 #league-picks label { display: flex; gap: 8px; align-items: center; min-height: 36px; }
 #league-picks input { width: 18px; height: 18px; accent-color: var(--accent); }
+
+.myodds { margin-top: 12px; padding: 10px; border-radius: 10px; background: var(--surface-2); }
+.myodds label { display: flex; justify-content: space-between; align-items: center; gap: 10px; font-size: 14px; font-weight: 600; }
+.myodds input { font: inherit; width: 96px; min-height: 40px; padding: 0 8px; border-radius: 8px; border: 1px solid var(--border); background: var(--surface); color: var(--text); text-align: center; }
+.myodds .verdict { margin-top: 6px; font-size: 13px; }
+.kpi b.kpi-pend { font-size: 12px; font-weight: 600; line-height: 21px; }
