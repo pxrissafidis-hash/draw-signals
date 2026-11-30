@@ -26,7 +26,10 @@ for (const L of LEAGUES) {
       const draw = r.FTHG === r.FTAG;
       if (o1 && ox && o2 && h.p >= MIN && a.p >= MIN) {
         const S = 1 / o1 + 1 / ox + 1 / o2;
-        samples[L.code].push({ season: s, px: 1 / ox / S, ox, nh: h.p, dh: h.d, na: a.p, da: a.d, draw, base: L.drawBase });
+        const oxMax = num(r.MaxD) ?? num(r.BbMxD) ?? null;
+        const ou = num(r['Avg<2.5']), oo = num(r['Avg>2.5']);
+        const under = ou && oo ? (1 / ou) / (1 / ou + 1 / oo) : null;
+        samples[L.code].push({ season: s, px: 1 / ox / S, ox, oxMax, p1: 1 / o1 / S, p2: 1 / o2 / S, under, nh: h.p, dh: h.d, na: a.p, da: a.d, draw, base: L.drawBase });
       }
       h.p++; a.p++; if (draw) { h.d++; a.d++; }
     }
@@ -62,4 +65,15 @@ for (const [code, list] of Object.entries(samples)) {
   out.perLeague[code] = { n: list.length, best: b, at06: res.find((x) => x.k === 0 && x.w === 0.6), at1: res.find((x) => x.k === 0 && x.w === 1), bestPerSeason: perSeason };
   console.log(`${code.padEnd(4)} n=${String(list.length).padEnd(5)} best w=${b.w} k=${b.k} ${fmt(b)} | 60/40 k0: ${fmt(out.perLeague[code].at06)} | ανά σεζόν w: ${perSeason.join(',')}`);
 }
+// Β. «Καλύτερη απόδοση»: πιθανότητα αγοράς (μέσος όρος, χωρίς γκανιότα) × μέγιστη απόδοση Χ
+console.log('--- EV με την καλύτερη απόδοση της αγοράς (MaxD) ---');
+const roi = (l) => { const n = l.length; const pr = l.reduce((a, x) => a + (x.draw ? x.oxMax - 1 : -1), 0); return `${n} στοιχ., Χ ${n ? (100 * l.filter((x) => x.draw).length / n).toFixed(1) : '-'}%, ROI ${n ? (100 * pr / n).toFixed(1) + '%' : '-'}`; };
+const withMax = all.filter((x) => x.oxMax);
+for (const t of [0, 0.01, 0.02, 0.03, 0.05]) {
+  const l = withMax.filter((x) => x.px * x.oxMax - 1 >= t);
+  const struct = l.filter((x) => Math.abs(x.p1 - x.p2) <= 0.25 && x.under != null && x.under >= 0.5);
+  console.log(`EVmax ≥ ${t}: όλα ${roi(l)} | +ισορροπία&Under: ${roi(struct)}`);
+}
+for (const s of seasons) { const l = withMax.filter((x) => x.season === s && x.px * x.oxMax - 1 >= 0.02); console.log(`  σεζόν ${s} EVmax≥2%: ${roi(l)}`); }
+console.log(`Όλα τα Χ στη μέγιστη απόδοση: ${roi(withMax)}`);
 await writeFile(new URL('../backtest.json', import.meta.url), JSON.stringify(out, null, 1));
