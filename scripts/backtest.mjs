@@ -76,4 +76,9 @@ for (const t of [0, 0.01, 0.02, 0.03, 0.05]) {
 }
 for (const s of seasons) { const l = withMax.filter((x) => x.season === s && x.px * x.oxMax - 1 >= 0.02); console.log(`  σεζόν ${s} EVmax≥2%: ${roi(l)}`); }
 console.log(`Όλα τα Χ στη μέγιστη απόδοση: ${roi(withMax)}`);
+const st = (x) => Math.abs(x.p1 - x.p2) <= 0.25 && x.under != null && x.under >= 0.5;
+const roiAvg = (l) => { const n = l.length; const pr = l.reduce((a, x) => a + (x.draw ? x.ox - 1 : -1), 0); return `${n} στοιχ., Χ ${n ? (100 * l.filter((x) => x.draw).length / n).toFixed(1) : '-'}%, ROI(μέση απόδοση) ${n ? (100 * pr / n).toFixed(1) + '%' : '-'}`; };
+console.log(`Μόνο ισορροπία&Under (χωρίς EV): ${roiAvg(all.filter(st))} | στη MaxD: ${roi(withMax.filter(st))}`);
+for (const s of seasons) { const l = withMax.filter((x) => x.season === s && st(x) && x.px * x.oxMax - 1 >= 0); console.log(`  σεζόν ${s} δομή+EVmax≥0: ${roi(l)} | ίδια στη μέση απόδοση: ${roiAvg(l)}`); }
+for (const L of LEAGUES) { const l = withMax.filter((x) => x.base === L.drawBase && st(x) && x.px * x.oxMax - 1 >= 0 && samples[L.code].includes(x)); console.log(`  ${L.code} δομή+EVmax≥0: ${roi(l)}`); }
 await writeFile(new URL('../backtest.json', import.meta.url), JSON.stringify(out, null, 1));
