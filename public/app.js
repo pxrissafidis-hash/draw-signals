@@ -136,8 +136,20 @@ function render() {
     }
   }
   renderSummary(all);
+  renderUpcomingNote(d, all, now);
   renderLeagues(all);
   renderFinished(finished);
+}
+/** Όταν δεν υπάρχει κανένας επόμενος αγώνας, το λέει καθαρά αντί να μοιάζει ότι κάτι χάλασε. */
+function renderUpcomingNote(d, all, now) {
+  if (all.some((x) => !x.started)) return;
+  const future = d.leagues.filter((L) => !state.hidden.includes(L.code))
+    .flatMap((L) => L.fixtures).filter((f) => f.kickoff && new Date(f.kickoff).getTime() > now)
+    .sort((a, b) => a.kickoff.localeCompare(b.kickoff));
+  const msg = future.length
+    ? `Κανένας επόμενος αγώνας σε αυτή την περίοδο. Ο επόμενος είναι ${esc(future[0].home)} – ${esc(future[0].away)}, ${fmtKick(future[0].kickoff, future[0].hasTime)}. Δες «7 ημέρες».`
+    : 'Δεν υπάρχουν ακόμη επόμενοι αγώνες. Το πρόγραμμα με αποδόσεις βγαίνει συνήθως Πέμπτη με Παρασκευή, και η εφαρμογή το παίρνει αυτόματα.';
+  $('#summary').insertAdjacentHTML('afterbegin', `<div class="upcoming-note">${msg}</div>`);
 }
 const slug = (s) => String(s).toLowerCase().replace(/[^a-z0-9]+/g, '-');
 
