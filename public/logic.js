@@ -231,3 +231,16 @@ export function historyStats(entries, kinds) {
     avgOdds: settled.length ? settled.reduce((a, e) => a + e.odds.d, 0) / settled.length : null,
   };
 }
+
+/**
+ * Βαθμονόμηση ανά πρωτάθλημα: τα όρια «συχνό / σπάνιο Χ» προσαρμόζονται στο μέσο ποσοστό Χ της λίγκας
+ * (συχνό = 10% πάνω από τον μέσο όρο, σπάνιο = 23% κάτω). Με μέσο όρο 26% δίνει τις προεπιλογές 3.5 / 5.
+ * Αν ο χρήστης έχει αλλάξει αυτά τα όρια, ισχύουν τα δικά του.
+ */
+export function leagueSettings(settings, drawBase) {
+  const s = { ...DEFAULT_SETTINGS, ...settings };
+  if (!(drawBase > 0)) return s;
+  if (Number(s.nGood) === DEFAULT_SETTINGS.nGood) s.nGood = +(1 / (1.1 * drawBase)).toFixed(1);
+  if (Number(s.nBad) === DEFAULT_SETTINGS.nBad) s.nBad = +(1 / (0.77 * drawBase)).toFixed(1);
+  return s;
+}

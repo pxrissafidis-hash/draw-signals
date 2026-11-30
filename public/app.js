@@ -1,4 +1,4 @@
-import { DEFAULT_SETTINGS, evaluateMatch, formatProfile, fmtPct, fmtNum, fmtSigned, SIGNAL_LABEL, CRIT_LABEL, historyStats, entryProfit, matchKey, resultIsDraw } from './logic.js';
+import { DEFAULT_SETTINGS, evaluateMatch, formatProfile, fmtPct, fmtNum, fmtSigned, SIGNAL_LABEL, CRIT_LABEL, historyStats, entryProfit, matchKey, resultIsDraw, leagueSettings } from './logic.js';
 
 // Σύνδεσμος για χειροκίνητη λήψη νέων δεδομένων στο GitHub (μόνο για τον ιδιοκτήτη). Συμπληρώνεται στο deploy.
 const UPDATE_URL = 'https://github.com/pxrissafidis-hash/draw-signals/actions/workflows/update.yml';
@@ -22,6 +22,7 @@ const state = {
   history: null,
   bets: store.get('ds.bets', []),
   manual: store.get('ds.manual', {}),
+  hidden: store.get('ds.hiddenLeagues', []),
   view: store.get('ds.view', 'matches'),
   lastFetch: 0,
   offline: false,
@@ -116,6 +117,7 @@ function render() {
   const now = Date.now();
   const all = [], finished = [];
   for (const L of d.leagues) {
+    if (state.hidden.includes(L.code)) continue;
     if (state.league !== 'ALL' && state.league !== L.code) continue;
     const played = new Set(L.results.map((r) => `${r.home}|${r.away}|${dayKey(r.kickoff)}`));
     for (const r of L.results) {
@@ -127,8 +129,8 @@ function render() {
       if (!k || k < win.from || k > win.to) continue;
       if (played.has(`${f.home}|${f.away}|${k}`)) continue; // ήδη ολοκληρωμένος
       const prior = L.results.filter((r) => !f.kickoff || !r.kickoff || r.kickoff < f.kickoff);
-      const ev = evaluateMatch(f, prior, state.settings);
-      const relaxed = relaxedBy(ev, f, prior);
+      const ev = evaluateMatch(f, prior, leagueSettings(state.settings, L.drawBase));
+      const relaxed = relaxedBy(ev, f, prior, L);
       all.push({ f, ev, relaxed, league: L, started: f.kickoff && new Date(f.kickoff).getTime() < now, id: `m-${L.code}-${slug(f.home)}-${slug(f.away)}` });
     }
   }
@@ -154,10 +156,10 @@ const fmtSetting = (k, v) => (PCT_KEYS.has(k) ? `${+(v * 100).toFixed(1)}%` : St
 const settingLabel = (k) => (FIELDS.find((f) => f[0] === k) || [k, k])[1];
 
 /** Αν το σήμα υπάρχει μόνο χάρη σε χαλαρωμένα όρια, επιστρέφει ποια κριτήρια/όρια το στηρίζουν. */
-function relaxedBy(ev, f, prior) {
+function relaxedBy(ev, f, prior, L) {
   const custom = customKeys();
   if (!custom.length) return null;
-  const base = evaluateMatch(f, prior, DEFAULT_SETTINGS);
+  const base = evaluateMatch(f, prior, leagueSettings(DEFAULT_SETTINGS, L.drawBase));
   if (SIGNAL_ORDER[ev.signal] >= SIGNAL_ORDER[base.signal]) return null;
   const reasons = [];
   for (const [crit, keys] of Object.entries(CRIT_KEYS)) {
@@ -189,7 +191,8 @@ function renderStatus(d) {
 }
 
 function renderChips() {
-  const leagues = state.data?.leagues ?? [];
+  const leagues = (state.data?.leagues ?? []).filter((l) => !state.hidden.includes(l.code));
+  if (state.league !== 'ALL' && !leagues.some((l) => l.code === state.league)) state.league = 'ALL';
   const items = [{ code: 'ALL', name: 'Όλα' }, ...leagues];
   $('#league-chips').innerHTML = items.map((l) => `<button class="chip ${state.league === l.code ? 'on' : ''}" data-league="${esc(l.code)}">${l.flag ? esc(l.flag) + ' ' : ''}${esc(l.name)}</button>`).join('');
 }
@@ -222,7 +225,7 @@ function renderLeagues(all) {
     if (!groups.has(x.league.code)) groups.set(x.league.code, { league: x.league, items: [] });
     groups.get(x.league.code).items.push(x);
   }
-  const order = (state.data.leagues || []).map((l) => l.code).filter((c) => state.league === 'ALL' || c === state.league);
+  const order = (state.data.leagues || []).map((l) => l.code).filter((c) => !state.hidden.includes(c) && (state.league === 'ALL' || c === state.league));
   const html = order.map((code) => {
     const L = state.data.leagues.find((l) => l.code === code);
     const g = groups.get(code);
@@ -261,6 +264,7 @@ function card(x) {
       ${list('cut', 'Τι δεν περνάει', ev.cuts)}
       ${list('pend', 'Εκκρεμεί', ev.pending)}
       <h3>Προφίλ Χ</h3>
+      ${x.league.drawBase ? `<p class="muted small">Μέσο Χ πρωταθλήματος (5 σεζόν): ${(x.league.drawBase * 100).toFixed(1)}%. «Συχνό Χ» εδώ: 1 ανά ≤ ${leagueSettings(state.settings, x.league.drawBase).nGood} αγώνες, «σπάνιο»: πάνω από 1 ανά ${leagueSettings(state.settings, x.league.drawBase).nBad}.</p>` : ''}
       <ul class="plain">
         <li>${esc(f.home)}: ${esc(formatProfile(ph))}</li>
         <li>${esc(f.away)}: ${esc(formatProfile(pa))}</li>
@@ -497,6 +501,7 @@ function renderSettings() {
     <div class="field"><label for="f-${k}">${esc(label)}${hint ? `<small>${esc(hint)}</small>` : ''}<small>Προεπιλογή: ${DEFAULT_SETTINGS[k]}</small></label>
     <input id="f-${k}" data-key="${k}" type="number" inputmode="decimal" step="${step}" value="${state.settings[k]}"></div>`).join('');
   document.querySelectorAll('input[name=theme]').forEach((r) => (r.checked = r.value === state.theme));
+  $('#league-picks').innerHTML = (state.data?.leagues ?? []).map((l) => `<label><input type="checkbox" data-pick="${esc(l.code)}" ${state.hidden.includes(l.code) ? '' : 'checked'}> ${esc(l.flag)} ${esc(l.name)} <span class="muted small">${l.drawBase ? 'Χ ' + (l.drawBase * 100).toFixed(1) + '%' : ''}</span></label>`).join('');
   $('#update-hint').innerHTML = UPDATE_URL
     ? `Τα δεδομένα ανανεώνονται αυτόματα κάθε Παρασκευή και Σάββατο. Για άμεση νέα λήψη: <a href="${esc(UPDATE_URL)}" target="_blank" rel="noopener">GitHub → Run workflow</a>.`
     : 'Τα δεδομένα ανανεώνονται αυτόματα κάθε Παρασκευή και Σάββατο.';
@@ -527,6 +532,11 @@ $('#settings-fields').addEventListener('change', (e) => {
   const v = parseFloat(e.target.value);
   if (!isFinite(v)) { e.target.value = state.settings[k]; return; }
   state.settings[k] = v; store.set('ds.settings', state.settings); render();
+});
+$('#league-picks').addEventListener('change', (e) => {
+  const c = e.target.dataset.pick; if (!c) return;
+  state.hidden = e.target.checked ? state.hidden.filter((x) => x !== c) : [...new Set([...state.hidden, c])];
+  store.set('ds.hiddenLeagues', state.hidden); render();
 });
 document.querySelector('.theme-pick').addEventListener('change', (e) => { state.theme = e.target.value; store.set('ds.theme', state.theme); applyTheme(); });
 // Επαναφορά σε δύο βήματα, ώστε να μη χαθούν οι ρυθμίσεις από τυχαίο πάτημα

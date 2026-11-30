@@ -88,3 +88,11 @@ test('build: αποτυχία λήψης κρατά τα παλιά και τα 
   assert.equal(g2.resultsStatus, 'stale'); assert.equal(g2.fixturesStatus, 'stale');
   assert.equal(g2.fixtures.length, 1);
 });
+
+test('βαθμονόμηση ανά πρωτάθλημα', async () => {
+  const { leagueSettings, DEFAULT_SETTINGS } = await import('../public/logic.js');
+  assert.equal(leagueSettings(DEFAULT_SETTINGS, 0.262).nGood, 3.5);
+  assert.equal(leagueSettings(DEFAULT_SETTINGS, 0.262).nBad, 5);
+  assert.ok(leagueSettings(DEFAULT_SETTINGS, 0.32).nGood < 3);
+  assert.equal(leagueSettings({ ...DEFAULT_SETTINGS, nGood: 4 }, 0.32).nGood, 4, 'το όριο του χρήστη υπερισχύει');
+});

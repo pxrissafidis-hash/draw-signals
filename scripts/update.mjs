@@ -7,12 +7,18 @@ import path from 'node:path';
 import { updateHistory } from './history.mjs';
 import { addEspnResults } from './espn.mjs';
 
+// drawBase: ποσοστό ισοπαλιών 5 σεζόν (2021/22–2025/26), από scripts/draw-rates.mjs (30/11/2026).
+// Τα πρωταθλήματα που προστέθηκαν επιλέχθηκαν επειδή έχουν πάνω από ~27.5% Χ.
 export const LEAGUES = [
-  { code: 'SP1', name: 'La Liga', flag: '🇪🇸' },
-  { code: 'I1', name: 'Serie A', flag: '🇮🇹' },
-  { code: 'E0', name: 'Premier League', flag: '🏴' },
-  { code: 'F1', name: 'Ligue 1', flag: '🇫🇷' },
-  { code: 'G1', name: 'Super League 1', flag: '🇬🇷' },
+  { code: 'SP1', name: 'La Liga', flag: '🇪🇸', drawBase: 0.262 },
+  { code: 'I1', name: 'Serie A', flag: '🇮🇹', drawBase: 0.272 },
+  { code: 'E0', name: 'Premier League', flag: '🏴', drawBase: 0.239 },
+  { code: 'F1', name: 'Ligue 1', flag: '🇫🇷', drawBase: 0.246 },
+  { code: 'G1', name: 'Super League 1', flag: '🇬🇷', drawBase: 0.263 },
+  { code: 'I2', name: 'Serie B', flag: '🇮🇹', drawBase: 0.320 },
+  { code: 'SP2', name: 'La Liga 2', flag: '🇪🇸', drawBase: 0.292 },
+  { code: 'SC1', name: 'Σκωτία Championship', flag: '🏴', drawBase: 0.291 },
+  { code: 'F2', name: 'Ligue 2', flag: '🇫🇷', drawBase: 0.276 },
 ];
 
 const BASE = process.env.FD_BASE || 'https://www.football-data.co.uk';
