@@ -207,3 +207,27 @@ test('Odds API: χωρίς κλειδί καμία κλήση· με κλειδ�
   const d3 = mk(); await addOddsApi(d3, d1, { now: new Date(now.getTime() + 21 * 3600e3), key: 'K', fetchJson });
   assert.equal(calls, 5);
 });
+
+// ---------- Καιρός ----------
+import { pickPlace, pickHour, weatherText, tooFar, forecastUrl } from '../public/weather.js';
+
+test('καιρός: σωστή πόλη (ίδια χώρα, μεγαλύτερη), σωστή ώρα, κείμενο', () => {
+  const geo = { results: [
+    { name: 'London', latitude: 42.98, longitude: -81.23, country_code: 'CA', population: 350000 },
+    { name: 'London', latitude: 51.5, longitude: -0.12, country_code: 'GB', population: 8900000 },
+  ] };
+  assert.deepEqual(pickPlace(geo, 'England'), { lat: 51.5, lon: -0.12, name: 'London' });
+  assert.equal(pickPlace({ results: [] }, 'Greece'), null);
+  assert.equal(pickPlace(geo, 'Greece'), null);
+  assert.match(forecastUrl({ lat: 51.5, lon: -0.12 }, '2026-12-05T17:30:00Z'), /start_date=2026-12-05&end_date=2026-12-05/);
+  const fc = { hourly: { time: ['2026-12-05T17:00', '2026-12-05T18:00'], temperature_2m: [8.4, 7.9], precipitation: [0, 3.2], precipitation_probability: [20, 90], wind_speed_10m: [12, 40] } };
+  // 17:30 στρογγυλεύεται στις 18:00
+  assert.deepEqual(pickHour(fc, '2026-12-05T17:30:00Z'), { temp: 7.9, rain: 3.2, rainProb: 90, wind: 40 });
+  assert.deepEqual(pickHour(fc, '2026-12-05T17:00:00Z'), { temp: 8.4, rain: 0, rainProb: 20, wind: 12 });
+  assert.equal(pickHour(fc, '2026-12-06T17:00:00Z'), null);
+  assert.deepEqual(weatherText({ temp: 7.9, rain: 3.2, rainProb: 90, wind: 40 }), { text: '8°C · βροχή 3.2 mm/ώρα · άνεμος 40 km/h', rough: true });
+  assert.deepEqual(weatherText({ temp: 15, rain: 0, rainProb: 50, wind: 10 }), { text: '15°C · χωρίς βροχή · πιθανότητα βροχής 50% · άνεμος 10 km/h', rough: false });
+  assert.equal(weatherText(null).rough, false);
+  assert.equal(tooFar('2026-12-30T00:00:00Z', Date.parse('2026-12-01T00:00:00Z')), true);
+  assert.equal(tooFar('2026-12-10T00:00:00Z', Date.parse('2026-12-01T00:00:00Z')), false);
+});
