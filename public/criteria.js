@@ -28,6 +28,16 @@ export function critFromOdds(o = {}) {
   return out;
 }
 
+/** Τιμές κριτηρίων τη στιγμή που βλέπεις τον αγώνα, για να μείνουν στο στοίχημα του ημερολογίου. */
+export function critSnapshot(odds, ev) {
+  const c = critFromOdds(odds || {});
+  const p = ev?.crit?.propensity;
+  if (p?.home?.known && p?.away?.known) {
+    c.team = (p.home.rate + p.away.rate) / 2;
+    if (p.home.since != null || p.away.since != null) c.since = ((p.home.since ?? p.home.played) + (p.away.since ?? p.away.played)) / 2;
+  }
+  return Object.values(c).some((v) => v != null) ? c : null;
+}
 /**
  * Χωρίζει τους αγώνες σε nb ομάδες περίπου ίσου μεγέθους με βάση την τιμή του κριτηρίου.
  * Ίδιες τιμές μένουν πάντα στην ίδια ομάδα. Επιστρέφει από την ΠΙΟ ευνοϊκή για Χ προς τη λιγότερο ευνοϊκή.

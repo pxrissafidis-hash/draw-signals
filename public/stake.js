@@ -64,7 +64,7 @@ export function scenarios(picks, stakes) {
 
 /** P(ακριβώς k επιτυχίες) για ανεξάρτητα γεγονότα με πιθανότητες ps. null αν λείπει κάποια. */
 export function poissonBinomial(ps) {
-  if (!ps.length || ps.some((p) => !(p >= 0 && p <= 1))) return null;
+  if (!ps.length || ps.some((p) => typeof p !== 'number' || !(p >= 0 && p <= 1))) return null;
   let d = [1];
   for (const p of ps) {
     const n = new Array(d.length + 1).fill(0);
@@ -87,7 +87,7 @@ export function summary(picks, stakes) {
   const rows = scenarios(picks, stakes);
   const be = rows.find((r) => r.k > 0 && r.netMin > 0);
   const beBest = rows.find((r) => r.k > 0 && r.netMax > 0);
-  const known = picks.length > 0 && picks.every((p) => p.p >= 0 && p.p <= 1);
+  const known = picks.length > 0 && picks.every((p) => typeof p.p === 'number' && p.p >= 0 && p.p <= 1);
   let pProfit = null, expected = null;
   if (known) {
     expected = round2(picks.reduce((a, p, i) => a + p.p * stakes[i] * p.odds, 0) - total);

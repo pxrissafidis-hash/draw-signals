@@ -34,6 +34,9 @@ jobs:
         env:
           ODDS_API_KEY: ${{ secrets.ODDS_API_KEY }}   # προαιρετικό: περισσότερες στοιχηματικές
         run: npm run update
+      - name: Χάρτινο ημερολόγιο & αποδόσεις έναρξης
+        continue-on-error: true
+        run: node scripts/track.mjs
       - name: Ειδοποιήσεις στο κινητό (ntfy)
         continue-on-error: true
         env:
@@ -46,7 +49,7 @@ jobs:
         run: |
           git config user.name "draw-signals-bot"
           git config user.email "draw-signals-bot@users.noreply.github.com"
-          for f in public/data.json public/history.json public/criteria.json public/alerts.json; do [ -f "$f" ] && git add "$f"; done
+          for f in public/data.json public/history.json public/criteria.json public/paper.json public/closing.json public/alerts.json; do if [ -f "$f" ]; then git add "$f"; fi; done
           git diff --cached --quiet || git commit -m "Ενημέρωση δεδομένων $(date -u +%F)"
           for i in 1 2 3; do git pull --rebase -q origin main && git push && break; sleep 5; done
       - uses: actions/configure-pages@v5
