@@ -14,6 +14,12 @@ jobs:
       - uses: actions/setup-node@v4
         with:
           node-version: 22
+      - name: probe
+        run: |
+          for u in "https://understat.com/getLeagueData/EPL/2024" "https://understat.com/league/EPL/2024"; do
+            echo "== $u"; curl -s -A "Mozilla/5.0" -H "X-Requested-With: XMLHttpRequest" -H "Referer: https://understat.com/league/EPL/2024" -o o.txt -w "%{http_code} %{size_download} %{content_type}\n" "$u"; head -c 600 o.txt; echo; grep -o "datesData[^;]\{0,80\}" o.txt | head -2; grep -o "<script[^>]*src=[^>]*>" o.txt | head -5
+          done
+          curl -s -A "Mozilla/5.0" "https://understat.com/league/EPL/2024" | grep -o "getLeagueData[^\"']\{0,60\}\|fetch([^)]\{0,80\}" | head
       - run: node scripts/equiv-xg-research.mjs
       - run: FORCE=1 node scripts/criteria.mjs && cp public/criteria.json criteria-new.json
       - uses: actions/upload-artifact@v4

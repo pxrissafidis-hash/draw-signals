@@ -1,8 +1,9 @@
 import { migrateBet, outcomeOf, betProfit, journalStats, groupStats, weekOf, weekLabel, validateBet, mergeBets, newId, parseNum, PICKS, STATUS_LABEL, betClv, clvStats } from './journal.js';
 import { paperStats, weekendWindow, freezeTime } from './paper.js';
 import { weekendDist, lossProb, longestStreak, simulate } from './variance.js';
-import { allocate, summary as stakeSummary, rankMatches, compareN } from './stake.js';
-import { CRIT_BY_KEY, critFromOdds, critSnapshot, analyzeAll, rangeLabel } from './criteria.js';
+import { allocate, summary as stakeSummary, rankMatches, compareN, rateAt } from './stake.js';
+import { CRIT_BY_KEY, critFromOdds, critSnapshot, analyzeAll, rangeLabel, ratingCrit } from './criteria.js';
+import { UNDERSTAT } from './xg-leagues.js';
 import { compareBooks, allBookNames } from './books.js';
 import { matchStakes, STAKES_BACKTEST } from './motivation.js';
 import { geocodeUrl, pickPlace, forecastUrl, pickHour, weatherText, tooFar } from './weather.js';
@@ -171,7 +172,7 @@ function render() {
       if (played.has(`${f.home}|${f.away}|${k}`)) continue; // ήδη ολοκληρωμένος
       const prior = L.results.filter((r) => !f.kickoff || !r.kickoff || r.kickoff < f.kickoff);
       const ev = evaluateMatch(f, prior, leagueSettings(state.settings, L.drawBase), L.prior);
-      state.pickable.push({ key: matchKey(L.code, f.home, f.away, f.kickoff), league: L.code, leagueName: L.name, flag: L.flag, home: f.home, away: f.away, kickoff: f.kickoff, hasTime: f.hasTime !== false, pX: ev.crit.ev.pEst, odds: f.odds?.d, crit: critSnapshot(f.odds, ev), signal: ev.signal, near: ev.near || null, pMkt: ev.noVig?.px ?? null });
+      state.pickable.push({ key: matchKey(L.code, f.home, f.away, f.kickoff), league: L.code, leagueName: L.name, flag: L.flag, home: f.home, away: f.away, kickoff: f.kickoff, hasTime: f.hasTime !== false, pX: ev.crit.ev.pEst, odds: f.odds?.d, crit: critSnapshot(f.odds, { ...ev, ratings: matchRatings(L.code, f.home, f.away) }), signal: ev.signal, near: ev.near || null, pMkt: ev.noVig?.px ?? null });
       if (!shown) continue;
       const relaxed = relaxedBy(ev, f, prior, L);
       const stakes = matchStakes(L.code, prior, f.home, f.away);
@@ -473,6 +474,37 @@ async function showWeather(btn) {
 }
 document.addEventListener('click', (e) => { const b = e.target.closest('[data-weather]'); if (b) { e.preventDefault(); showWeather(b); } });
 
+/** Elo και xG των δύο ομάδων από το criteria.json (ενημερώνεται μία φορά τη μέρα). */
+function matchRatings(code, home, away) {
+  const R = state.criteria?.ratings?.[code];
+  return R && (R[home] || R[away]) ? { home: R[home] || null, away: R[away] || null } : null;
+}
+
+/** «Σε αγώνες σαν αυτόν ήρθε Χ τόσο συχνά», από τον πίνακα της καρτέλας Κριτήρια. */
+function histRate(key, v) {
+  const t = state.criteria?.leagues?.ALL?.crit?.find((c) => c.key === key);
+  const r = t ? rateAt(t.buckets, v) : null;
+  return r == null ? '' : ` · σε τέτοιους αγώνες ήρθε Χ ~${Math.round(r * 100)} στους 100`;
+}
+
+function equivHtml(x) {
+  const { f } = x, code = x.league.code, r = matchRatings(code, f.home, f.away);
+  const v = ratingCrit(r?.home, r?.away);
+  const p1 = x.ev.noVig?.p1, p2 = x.ev.noVig?.p2;
+  const lg = UNDERSTAT[code];
+  const xgLink = lg ? `<a href="https://understat.com/league/${lg}" target="_blank" rel="noopener">Understat</a>` : '';
+  const xgLine = (name, t) => (t?.xgN ? `${esc(name)}: δημιουργεί ${fmtNum(t.xgF, 2)} · δέχεται ${fmtNum(t.xgA, 2)} xG ανά αγώνα (τελευταίοι ${t.xgN})${t.xgOld ? ' · παλιότερα στοιχεία' : ''}` : `${esc(name)}: λίγοι αγώνες με xG ακόμα`);
+  return `<h3>Ισοδυναμία ομάδων & xG</h3>
+      <ul class="plain">
+        <li><b>Από τις αποδόσεις</b>: 1 ${esc(fmtPct(p1))} vs 2 ${esc(fmtPct(p2))}${p1 != null && p2 != null ? ` · διαφορά ${esc(fmtPct(Math.abs(p1 - p2)))}${histRate('close', Math.abs(p1 - p2))}` : ''}</li>
+        <li><b>Από τα αποτελέσματα (Elo)</b>: ${r?.home && r?.away ? `${esc(f.home)} ${r.home.elo} · ${esc(f.away)} ${r.away.elo}${v.elo != null ? ` · διαφορά με την έδρα <b>${Math.round(v.elo)}</b>${esc(histRate('elo', v.elo))}` : ' · λίγοι αγώνες ακόμα'}` : 'δεν βρέθηκαν οι ομάδες'}</li>
+        ${lg ? `<li>${xgLine(f.home, r?.home)}</li><li>${xgLine(f.away, r?.away)}</li>
+        <li><b>Αναμενόμενα γκολ (xG)</b>: ${v.xg != null ? `<b>${esc(fmtNum(v.xg, 1))}</b>${esc(histRate('xg', v.xg))}` : 'εκκρεμεί'}</li>`
+        : `<li class="muted small">xG: δεν υπάρχει δωρεάν πηγή για αυτό το πρωτάθλημα.</li>`}
+      </ul>
+      <p class="muted small">Elo: βαθμοί από τα αποτελέσματα (μέσος όρος 1500), χωρίς αποδόσεις. Ενημερώνονται μία φορά τη μέρα.${lg ? ` Για να ελέγξεις μόνος σου το xG: ${xgLink}.` : ''}</p>`;
+}
+
 function card(x) {
   const { f, ev } = x, o = f.odds || {}, c = ev.crit;
   cardOdds.set(matchKey(x.league.code, f.home, f.away, f.kickoff), o);
@@ -507,6 +539,7 @@ function card(x) {
       ${booksHtml(o, matchKey(x.league.code, f.home, f.away, f.kickoff))}
       ${myOddsBox(matchKey(x.league.code, f.home, f.away, f.kickoff), c.ev.pEst)}
       ${preMatchHtml(x)}
+      ${equivHtml(x)}
       ${betButton({ key: matchKey(x.league.code, f.home, f.away, f.kickoff), league: x.league.code, leagueName: x.league.name, flag: x.league.flag, home: f.home, away: f.away, kickoff: f.kickoff, hasTime: f.hasTime !== false, odds: o.d, pX: c.ev.pEst })}
       <h3>Προφίλ Χ</h3>
       ${x.league.drawBase ? `<p class="muted small">Μέσο Χ πρωταθλήματος (${x.league.calib?.seasons?.length > 1 ? `σεζόν ${esc(x.league.calib.seasons[0].slice(0, 2))}/${esc(x.league.calib.seasons[0].slice(2))} έως ${esc(x.league.calib.seasons.at(-1).slice(0, 2))}/${esc(x.league.calib.seasons.at(-1).slice(2))}, ενημερώνεται μόνο του κάθε σεζόν` : '5 σεζόν'}): ${(x.league.drawBase * 100).toFixed(1)}%. «Συχνό Χ» εδώ: 1 ανά ≤ ${leagueSettings(state.settings, x.league.drawBase).nGood} αγώνες, «σπάνιο»: πάνω από 1 ανά ${leagueSettings(state.settings, x.league.drawBase).nBad}.</p>` : ''}
@@ -1073,7 +1106,7 @@ function critCard(a, rank, maxLift) {
     </summary>
     <div class="detail">
       <p class="muted small">Όλοι οι αγώνες (${a.n}) χωρισμένοι σε ${parts} ίσες ομάδες ανάλογα με την τιμή. Πρώτη γραμμή = η πιο ευνοϊκή για Χ.</p>
-      <table class="jtable crit-table"><thead><tr><th>${c.fmt === 'pct' ? 'Τιμή' : 'Αγώνες χωρίς Χ'}</th><th class="num">Αγώνες</th><th class="num">Χ στους 100</th><th class="num">Περίμεναν</th></tr></thead><tbody>${rows}</tbody></table>
+      <table class="jtable crit-table"><thead><tr><th>${c.fmt === 'pct' ? 'Τιμή' : c.unit ? `Τιμή (${esc(c.unit)})` : 'Αγώνες χωρίς Χ'}</th><th class="num">Αγώνες</th><th class="num">Χ στους 100</th><th class="num">Περίμεναν</th></tr></thead><tbody>${rows}</tbody></table>
       ${seasons}
     </div></details></li>`;
 }

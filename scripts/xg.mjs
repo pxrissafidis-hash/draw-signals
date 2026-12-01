@@ -2,7 +2,8 @@
 // Η Super League 1 και οι Β' κατηγορίες ΔΕΝ υπάρχουν σε καμία δωρεάν πηγή με xG ανά αγώνα, άρα εκεί το κριτήριο μένει κενό.
 // Αν το Understat δεν απαντήσει, η ανάλυση συνεχίζει χωρίς xG (και κρατιούνται τα προηγούμενα στοιχεία ομάδων).
 
-export const UNDERSTAT = { E0: 'EPL', SP1: 'La_liga', I1: 'Serie_A', F1: 'Ligue_1' };
+import { UNDERSTAT } from '../public/xg-leagues.js';
+export { UNDERSTAT };
 const BASE = process.env.UNDERSTAT_BASE || 'https://understat.com';
 
 /** '2425' → 2024 (το Understat ονομάζει τη σεζόν από τη χρονιά που ξεκινά). */
