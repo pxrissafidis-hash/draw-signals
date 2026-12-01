@@ -137,13 +137,18 @@ export function parseUpcoming(json) {
     const over = pickTotal(o?.total?.over), under = pickTotal(o?.total?.under);
     const ouOk = !!(over && under);
     const prov = o?.provider?.displayName || o?.provider?.name || 'ESPN';
+    const v = c.venue;
     out.push({
+      id: e.id ?? null,
       date: new Date(e.date).toISOString(),
+      // Γήπεδο (πόλη/χώρα) για την πρόγνωση καιρού στο κινητό
+      venue: v?.address?.city ? { name: v.fullName || null, city: v.address.city, country: v.address.country || null } : null,
       home: home.team?.displayName || home.team?.name, away: away.team?.displayName || away.team?.name,
       odds: {
         h: ok ? h : null, d: ok ? d : null, a: ok ? a : null,
         over: ouOk ? over : null, under: ouOk ? under : null,
         src1x2: ok ? `${prov} μέσω ESPN` : null, srcOU: ouOk ? `${prov} μέσω ESPN` : null, dMax: null,
+        books: ok ? { [prov]: d } : {},
       },
     });
   }
@@ -185,13 +190,16 @@ export async function addEspnFixtures(data, { now = new Date(), fetcher, days = 
       const same = (L.fixtures || []).find((f) => f.kickoff && Math.abs(Date.parse(f.kickoff) - Date.parse(ev.date)) <= 36 * 3600e3
         && similarity(f.home, ev.home) >= 0.6 && similarity(f.away, ev.away) >= 0.6);
       if (same) {
-        if (!(same.odds?.h && same.odds?.d && same.odds?.a) && ev.odds.d) { same.odds = { ...same.odds, ...ev.odds }; filled++; }
+        if (!(same.odds?.h && same.odds?.d && same.odds?.a) && ev.odds.d) { same.odds = { ...same.odds, ...ev.odds, books: { ...(same.odds?.books || {}), ...ev.odds.books } }; filled++; }
+        else if (same.odds) same.odds.books = { ...ev.odds.books, ...(same.odds.books || {}) }; // + DraftKings στη σύγκριση
+        if (ev.venue && !same.venue) same.venue = ev.venue;
+        if (ev.id && !same.espnId) Object.assign(same, { espnId: ev.id, espnHome: ev.home, espnAway: ev.away });
         continue;
       }
       const home = mapTeam(ev.home, known), away = mapTeam(ev.away, known);
       if (!home) unmapped.add(ev.home);
       if (!away) unmapped.add(ev.away);
-      (L.fixtures ||= []).push({ kickoff: ev.date, hasTime: true, home: home || ev.home, away: away || ev.away, odds: ev.odds, source: 'espn' });
+      (L.fixtures ||= []).push({ kickoff: ev.date, hasTime: true, home: home || ev.home, away: away || ev.away, odds: ev.odds, source: 'espn', venue: ev.venue, espnId: ev.id, espnHome: ev.home, espnAway: ev.away });
       added++;
     }
     if (added || filled) {

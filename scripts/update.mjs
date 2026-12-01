@@ -7,6 +7,9 @@ import { fileURLToPath } from 'node:url';
 import path from 'node:path';
 import { updateHistory } from './history.mjs';
 import { addEspnResults, addEspnFixtures } from './espn.mjs';
+import { booksFromRow } from '../public/books.js';
+import { addEspnNews } from './news.mjs';
+import { addOddsApi } from './oddsapi.mjs';
 
 // drawBase: ποσοστό ισοπαλιών 5 σεζόν (2021/22–2025/26), από scripts/draw-rates.mjs (30/11/2026).
 // Τα πρωταθλήματα που προστέθηκαν επιλέχθηκαν επειδή έχουν πάνω από ~27.5% Χ.
@@ -99,6 +102,8 @@ export function pickOdds(r) {
     src1x2: x?.src ?? null, srcOU: ou?.src ?? null,
     // Καλύτερη απόδοση Χ ανάμεσα στις εταιρείες
     dMax: num(r.MaxD) ?? num(r.BbMxD) ?? null,
+    // Απόδοση Χ ανά εταιρεία, για τη σύγκριση στοιχηματικών
+    books: booksFromRow(r),
   };
 }
 
@@ -124,6 +129,13 @@ async function fetchText(url) {
   const res = await fetch(url, { headers: { 'User-Agent': 'draw-signals-updater' } });
   if (!res.ok) throw new Error(`HTTP ${res.status} για ${url}`);
   return res.text();
+}
+
+/** JSON με headers. Το σφάλμα ΔΕΝ περιέχει το URL, ώστε να μη φαίνεται ποτέ κλειδί API στα δημόσια logs. */
+async function fetchJson(url) {
+  const res = await fetch(url, { headers: { 'User-Agent': 'draw-signals-updater' } });
+  if (!res.ok) throw new Error(`HTTP ${res.status}`);
+  return { json: await res.json(), headers: res.headers };
 }
 
 export async function build({ now = new Date(), previous = null, fetcher = fetchText } = {}) {
@@ -176,6 +188,8 @@ if (process.argv[1] && fileURLToPath(import.meta.url) === path.resolve(process.a
   try { hist = JSON.parse(await readFile(hfile, 'utf8')); } catch {}
   for (const line of await addEspnResults(data, hist, { fetcher: fetchText })) console.log(line);
   for (const line of await addEspnFixtures(data, { fetcher: fetchText })) console.log(line);
+  for (const line of await addOddsApi(data, previous, { fetchJson })) console.log(line);
+  for (const line of await addEspnNews(data, { fetcher: fetchText })) console.log(line);
   await writeFile(file, JSON.stringify(data));
   const newHist = updateHistory(hist, data);
   await writeFile(hfile, JSON.stringify(newHist, null, 1));

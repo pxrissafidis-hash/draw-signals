@@ -1,0 +1,136 @@
+// Ειδοποιήσεις στο κινητό μέσω ntfy (https://ntfy.sh, δωρεάν, χωρίς λογαριασμό).
+// Τρέχει μετά από κάθε ενημέρωση δεδομένων στο GitHub Actions και στέλνει ΕΝΑ μήνυμα με ό,τι άλλαξε:
+//   • νέο STRONG ή FULL σήμα,
+//   • άνοδος της καλύτερης απόδοσης Χ σε αγώνα με σήμα (τουλάχιστον 5% από την τελευταία ειδοποίηση),
+//   • σήμα που χάθηκε (για να μην ποντάρεις σε κάτι που δεν ισχύει πια).
+// Χρησιμοποιεί τα προεπιλεγμένα όρια (όπως το ιστορικό του μοντέλου), όχι τις ρυθμίσεις του κινητού.
+// Το θέμα (topic) του ntfy είναι στο GitHub secret NTFY_TOPIC και δεν τυπώνεται ποτέ. Χωρίς αυτό, οι αλλαγές
+// καταγράφονται μόνο στο public/alerts.json και φαίνονται στο app («Τελευταίες αλλαγές»).
+// Ώρες ησυχίας 23:00–08:00 Ελλάδας: τίποτα δεν στέλνεται, οι αλλαγές φεύγουν στην πρώτη ενημέρωση μετά τις 08:00.
+import { readFile, writeFile } from 'node:fs/promises';
+import { fileURLToPath } from 'node:url';
+import path from 'node:path';
+import { DEFAULT_SETTINGS, evaluateMatch, matchKey, leagueSettings } from '../public/logic.js';
+import { bestX } from '../public/books.js';
+
+export const MIN_RISE = 0.05;
+const AHEAD_DAYS = 8;
+const LOG_MAX = 60;
+const APP_URL = 'https://pxrissafidis-hash.github.io/draw-signals/';
+const isSig = (s) => s === 'FULL' || s === 'STRONG';
+
+export function athensHour(d) {
+  return +new Intl.DateTimeFormat('en-GB', { timeZone: 'Europe/Athens', hour: '2-digit', hour12: false }).format(d) % 24;
+}
+export const isQuiet = (d) => { const h = athensHour(d); return h >= 23 || h < 8; };
+
+/** Συγκρίνει την τωρινή εικόνα με την προηγούμενη. Δεν αλλάζει το prev. */
+export function computeAlerts(prev, data, { now = new Date(), minRise = MIN_RISE } = {}) {
+  const old = prev?.state || {};
+  const state = {}, events = [];
+  for (const L of data.leagues || []) {
+    for (const f of L.fixtures || []) {
+      const t = Date.parse(f.kickoff);
+      if (!(t > now.getTime()) || t > now.getTime() + AHEAD_DAYS * 864e5) continue;
+      const key = matchKey(L.code, f.home, f.away, f.kickoff);
+      const prior = (L.results || []).filter((r) => !r.kickoff || r.kickoff < f.kickoff);
+      const ev = evaluateMatch(f, prior, leagueSettings(DEFAULT_SETTINGS, L.drawBase));
+      const bx = bestX(f.odds);
+      const o = old[key] || {};
+      const s = { signal: ev.signal, best: bx?.odds ?? null, book: bx?.name ?? null, kickoff: f.kickoff, sentSignal: o.sentSignal ?? null, sentBest: o.sentBest ?? null };
+      state[key] = s;
+      const base = { key, league: L.code, leagueName: L.name, flag: L.flag, home: f.home, away: f.away, kickoff: f.kickoff, signal: ev.signal, odds: s.best, book: s.book };
+      if (isSig(ev.signal) && !isSig(s.sentSignal)) events.push({ ...base, type: 'new' });
+      else if (ev.signal === 'FULL' && s.sentSignal === 'STRONG') events.push({ ...base, type: 'upgrade' });
+      else if (isSig(ev.signal) && s.best && s.sentBest && s.best >= s.sentBest * (1 + minRise) - 1e-9) events.push({ ...base, type: 'rise', prevOdds: s.sentBest });
+      else if (!isSig(ev.signal) && isSig(s.sentSignal)) events.push({ ...base, type: 'lost', prevSignal: s.sentSignal });
+    }
+  }
+  return { events, state };
+}
+
+/** Σημειώνει ως «ειδοποιήθηκε» ό,τι στάλθηκε, ώστε να μην ξαναφύγει. */
+export function markSent(state, events) {
+  for (const e of events) {
+    const s = state[e.key]; if (!s) continue;
+    if (e.type === 'lost') { s.sentSignal = null; s.sentBest = null; }
+    else { s.sentSignal = e.signal; s.sentBest = e.odds ?? s.sentBest; }
+  }
+  return state;
+}
+
+const LABEL = { new: '🆕', upgrade: '⬆️', rise: '📈', lost: '⚠️' };
+const fmtOdds = (x) => (x == null ? '—' : Number(x).toFixed(2));
+function when(iso) {
+  return new Intl.DateTimeFormat('el-GR', { timeZone: 'Europe/Athens', weekday: 'short', day: '2-digit', month: '2-digit', hour: '2-digit', minute: '2-digit', hour12: false }).format(new Date(iso));
+}
+export function eventLine(e) {
+  const m = `${e.home} – ${e.away} (${e.leagueName}, ${when(e.kickoff)})`;
+  const odds = e.odds ? ` · Χ ${fmtOdds(e.odds)}${e.book ? ` (${e.book})` : ''}` : '';
+  if (e.type === 'new') return `${LABEL.new} ${e.signal}: ${m}${odds}`;
+  if (e.type === 'upgrade') return `${LABEL.upgrade} Έγινε FULL: ${m}${odds}`;
+  if (e.type === 'rise') return `${LABEL.rise} Χ ${fmtOdds(e.prevOdds)} → ${fmtOdds(e.odds)}${e.book ? ` (${e.book})` : ''}: ${m}`;
+  return `${LABEL.lost} Δεν είναι πια σήμα (ήταν ${e.prevSignal}): ${m}`;
+}
+
+/** Το μήνυμα του ntfy (JSON publish, ώστε να περνάνε σωστά τα ελληνικά). */
+export function buildMessage(events, topic) {
+  const n = (t) => events.filter((e) => e.type === t).length;
+  const parts = [];
+  if (n('new')) parts.push(`${n('new')} νέο${n('new') > 1 ? 'α' : ''} σήμα${n('new') > 1 ? 'τα' : ''}`);
+  if (n('upgrade')) parts.push(`${n('upgrade')} έγινε FULL`);
+  if (n('rise')) parts.push(`${n('rise')} άνοδος απόδοσης`);
+  if (n('lost')) parts.push(`${n('lost')} χάθηκε`);
+  const order = { lost: 0, upgrade: 1, new: 2, rise: 3 };
+  const lines = [...events].sort((a, b) => order[a.type] - order[b.type] || a.kickoff.localeCompare(b.kickoff)).map(eventLine);
+  const shown = lines.slice(0, 12);
+  if (lines.length > shown.length) shown.push(`…και ${lines.length - shown.length} ακόμα στο app`);
+  return {
+    topic, title: `Draw Signals: ${parts.join(', ')}`, message: shown.join('\n'),
+    tags: ['soccer'], priority: n('lost') ? 4 : 3, click: APP_URL,
+  };
+}
+
+export async function run({ prev, data, now = new Date(), topic = '', send }) {
+  const { events, state } = computeAlerts(prev, data, { now });
+  const log = Array.isArray(prev?.log) ? prev.log : [];
+  let push = 'none';
+  if (events.length && isQuiet(now)) {
+    // Ώρες ησυχίας: δεν σημειώνουμε τίποτα ως σταλμένο, φεύγουν στην επόμενη ενημέρωση.
+    return { out: { updatedAt: now.toISOString(), push: 'quiet', state: carryOld(prev, state), log }, events, push: 'quiet' };
+  }
+  if (events.length) {
+    if (topic) {
+      try { await send(buildMessage(events, topic)); push = 'sent'; } catch (e) { push = 'error'; console.log(`ntfy σφάλμα: ${e.message || e}`); }
+    } else push = 'off';
+    // Αν η αποστολή απέτυχε, ξαναδοκιμάζει την επόμενη φορά.
+    if (push !== 'error') {
+      markSent(state, events);
+      log.unshift(...events.map((e) => ({ ...e, at: now.toISOString(), push })));
+    }
+  }
+  return { out: { updatedAt: now.toISOString(), push, state: push === 'error' ? carryOld(prev, state) : state, log: log.slice(0, LOG_MAX) }, events, push };
+}
+/** Κρατάει τα «σταλμένα» της προηγούμενης φοράς (για ώρες ησυχίας / αποτυχία αποστολής). */
+function carryOld(prev, state) {
+  for (const [k, s] of Object.entries(state)) { const o = prev?.state?.[k]; s.sentSignal = o?.sentSignal ?? null; s.sentBest = o?.sentBest ?? null; }
+  return state;
+}
+
+async function ntfySend(msg) {
+  const res = await fetch('https://ntfy.sh/', { method: 'POST', headers: { 'Content-Type': 'application/json' }, body: JSON.stringify(msg) });
+  if (!res.ok) throw new Error(`HTTP ${res.status}`);
+}
+
+// Εκτέλεση από γραμμή εντολών (GitHub Actions)
+if (process.argv[1] && fileURLToPath(import.meta.url) === path.resolve(process.argv[1])) {
+  const dir = path.resolve(path.dirname(fileURLToPath(import.meta.url)), '../public');
+  const data = JSON.parse(await readFile(path.join(dir, 'data.json'), 'utf8'));
+  let prev = null;
+  try { prev = JSON.parse(await readFile(path.join(dir, 'alerts.json'), 'utf8')); } catch {}
+  const topic = (process.env.NTFY_TOPIC || '').trim();
+  const { out, events, push } = await run({ prev, data, topic, send: ntfySend });
+  await writeFile(path.join(dir, 'alerts.json'), JSON.stringify(out, null, 1));
+  console.log(`Ειδοποιήσεις: ${events.length} αλλαγές · αποστολή: ${{ none: 'τίποτα για αποστολή', sent: 'στάλθηκε', off: 'δεν έχει ρυθμιστεί NTFY_TOPIC', quiet: 'ώρες ησυχίας, αργότερα', error: 'σφάλμα, ξανά την επόμενη φορά' }[push]}`);
+  for (const e of events) console.log('  ' + eventLine(e));
+}
