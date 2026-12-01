@@ -1,0 +1,25 @@
+name: Έρευνα ισοδυναμίας & xG
+on:
+  workflow_dispatch: {}
+  push:
+    branches: ['claude/project-thread-x8jaye']
+    paths: ['scripts/equiv-xg-research.mjs', 'scripts/xg.mjs', 'public/criteria.js', '.github/workflows/equiv-xg.yml']
+permissions:
+  contents: read
+jobs:
+  research:
+    runs-on: ubuntu-latest
+    steps:
+      - uses: actions/checkout@v4
+      - uses: actions/setup-node@v4
+        with:
+          node-version: 22
+      - run: node scripts/equiv-xg-research.mjs
+      - run: FORCE=1 node scripts/criteria.mjs && cp public/criteria.json criteria-new.json
+      - uses: actions/upload-artifact@v4
+        if: always()
+        with:
+          name: equiv-xg
+          path: |
+            equiv-xg.json
+            criteria-new.json
