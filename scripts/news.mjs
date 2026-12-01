@@ -5,6 +5,7 @@ import { ESPN_SLUG, similarity } from './espn.mjs';
 
 const MAX_AGE_DAYS = 5;
 const PER_MATCH = 4;
+const MAX_TEAMS = 3; // άρθρα με πολλές ομάδες είναι γενικές λίστες/ανασκοπήσεις, όχι ειδήσεις για τον αγώνα
 
 /** Άρθρα με ετικέτες ομάδων: [{title, url, at, teams:[...]}] */
 export function parseNews(json) {
@@ -12,7 +13,7 @@ export function parseNews(json) {
   for (const a of json?.articles || []) {
     const teams = (a.categories || []).filter((c) => c.type === 'team' && c.description).map((c) => c.description);
     const url = a.links?.web?.href || a.links?.mobile?.href || null;
-    if (!a.headline || !url || !a.published || !teams.length) continue;
+    if (!a.headline || !url || !a.published || !teams.length || teams.length > MAX_TEAMS) continue;
     out.push({ title: a.headline, url, at: new Date(a.published).toISOString(), teams });
   }
   return out;

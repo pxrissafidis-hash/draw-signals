@@ -271,10 +271,10 @@ function renderSummary(all) {
 const ALERT_ICON = { new: '🆕', upgrade: '⬆️', rise: '📈', lost: '⚠️' };
 function alertText(a) {
   const m = `${a.home} – ${a.away}`;
-  const odds = a.odds ? ` · Χ ${fmtNum(a.odds)}${a.book ? ` (${a.book})` : ''}` : '';
+  const odds = a.odds ? ` · Χ ${odds2(a.odds)}${a.book ? ` (${a.book})` : ''}` : '';
   if (a.type === 'new') return `Νέο ${a.signal}: ${m}${odds}`;
   if (a.type === 'upgrade') return `Έγινε FULL: ${m}${odds}`;
-  if (a.type === 'rise') return `Χ ${fmtNum(a.prevOdds)} → ${fmtNum(a.odds)}${a.book ? ` (${a.book})` : ''}: ${m}`;
+  if (a.type === 'rise') return `Χ ${odds2(a.prevOdds)} → ${odds2(a.odds)}${a.book ? ` (${a.book})` : ''}: ${m}`;
   return `Δεν είναι πια σήμα (ήταν ${a.prevSignal}): ${m}`;
 }
 function recentAlerts() {
@@ -324,21 +324,25 @@ function myOddsBox(key, p) {
 // ---------- Σύγκριση στοιχηματικών ----------
 const pct1 = (x) => `${x >= 0 ? '+' : '−'}${Math.abs(x * 100).toFixed(1)}%`;
 /** Μία γραμμή στην κάρτα (χωρίς άνοιγμα): ποια εταιρεία δίνει τα περισσότερα στο Χ. */
+const odds2 = (x) => (x == null ? '—' : Number(x).toFixed(2));
 function bookLine(o) {
   const c = compareBooks(o, state.myBooks);
+  const bookies = c.rows.filter((r) => !r.exchange);
+  if (!c.best) return '';
+  if (bookies.length === 1) return `<div class="book-line">🏷 <b>${esc(c.best.name)} ${odds2(c.best.odds)}</b> <span class="muted">(μόνο αυτή προς το παρόν)</span></div>`;
+  const vs = (b) => (c.avg ? ` <span class="muted">(${pct1(b.odds / c.avg - 1)} από τον μέσο όρο)</span>` : '');
+  if (state.myBooks.length && !c.bestMine) return `<div class="book-line">🏷 Οι δικές σου δεν έχουν ακόμη απόδοση · καλύτερη: <b>${esc(c.best.name)} ${odds2(c.best.odds)}</b>${vs(c.best)}</div>`;
   const b = state.myBooks.length ? c.bestMine : c.best;
-  if (!b) return '';
-  const vs = c.avg ? ` <span class="muted">(${pct1(b.odds / c.avg - 1)} από τον μέσο όρο)</span>` : '';
   const who = state.myBooks.length ? 'Καλύτερη από τις δικές σου' : 'Καλύτερη εταιρεία';
-  return `<div class="book-line">🏷 ${who}: <b>${esc(b.name)} ${esc(fmtNum(b.odds))}</b>${vs}</div>`;
+  return `<div class="book-line">🏷 ${who}: <b>${esc(b.name)} ${odds2(b.odds)}</b>${vs(b)}</div>`;
 }
 function booksHtml(o) {
   const c = compareBooks(o, state.myBooks);
   if (!c.rows.length) return `<h3>Σύγκριση στοιχηματικών (Χ)</h3><p class="muted small">Δεν υπάρχουν ακόμη αποδόσεις ανά εταιρεία για αυτόν τον αγώνα. Έρχονται όταν το football-data ανεβάσει τον αγώνα (συνήθως Πέμπτη/Παρασκευή).</p>`;
-  const rows = c.rows.map((r) => `<tr class="${r.best ? 'best' : ''}${r.mine ? '' : ' not-mine'}"><td>${r.best ? '★ ' : ''}${esc(r.name)}${r.exchange ? ' <small class="muted">ανταλλακτήριο</small>' : ''}</td><td class="num">${esc(fmtNum(r.odds))}</td><td class="num ${r.vsAvg > 0.005 ? 'lv-pass' : r.vsAvg < -0.005 ? 'lv-fail' : ''}">${r.vsAvg == null ? '—' : pct1(r.vsAvg)}</td></tr>`).join('');
+  const rows = c.rows.map((r) => `<tr class="${r.best ? 'best' : ''}${r.mine ? '' : ' not-mine'}"><td>${r.best ? '★ ' : ''}${esc(r.name)}${r.exchange ? ' <small class="muted">ανταλλακτήριο</small>' : ''}</td><td class="num">${odds2(r.odds)}</td><td class="num ${r.vsAvg > 0.005 ? 'lv-pass' : r.vsAvg < -0.005 ? 'lv-fail' : ''}">${r.vsAvg == null ? '—' : pct1(r.vsAvg)}</td></tr>`).join('');
   return `<h3>Σύγκριση στοιχηματικών (Χ)</h3>
     <table class="jtable books-table"><thead><tr><th>Εταιρεία</th><th class="num">Χ</th><th class="num">vs μέσο</th></tr></thead><tbody>${rows}</tbody></table>
-    <p class="muted small">Μέσος όρος αγοράς: ${c.avg ? esc(fmtNum(c.avg)) : 'εκκρεμεί'}${c.marketMax ? ` · Μέγιστη αγοράς: ${esc(fmtNum(c.marketMax))} (από όλη την αγορά, δεν λέει ποια εταιρεία)` : ''}.
+    <p class="muted small">Μέσος όρος αγοράς: ${c.avg ? odds2(c.avg) : 'εκκρεμεί'}${c.marketMax ? ` · Μέγιστη αγοράς: ${odds2(c.marketMax)} (από όλη την αγορά, δεν λέει ποια εταιρεία)` : ''}.
     Το ανταλλακτήριο (Betfair Exchange) φαίνεται πριν από την προμήθεια, γι' αυτό δεν μετράει ως «καλύτερη». ${state.myBooks.length ? 'Με γκρι: εταιρείες που δεν έχεις.' : 'Διάλεξε τις εταιρείες σου στις ⚙.'}</p>`;
 }
 

@@ -231,3 +231,8 @@ test('καιρός: σωστή πόλη (ίδια χώρα, μεγαλύτερη
   assert.equal(tooFar('2026-12-30T00:00:00Z', Date.parse('2026-12-01T00:00:00Z')), true);
   assert.equal(tooFar('2026-12-10T00:00:00Z', Date.parse('2026-12-01T00:00:00Z')), false);
 });
+
+test('ειδήσεις: γενικές λίστες με πολλές ομάδες αγνοούνται', () => {
+  const many = { articles: [{ headline: 'Transfer window preview', published: '2026-12-01T10:00:00Z', links: { web: { href: 'https://espn.com/9' } }, categories: ['Arsenal', 'Chelsea', 'Everton', 'Fulham'].map((d) => ({ type: 'team', description: d })) }] };
+  assert.equal(parseNews(many).length, 0);
+});
