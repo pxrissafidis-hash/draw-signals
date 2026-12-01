@@ -1,4 +1,5 @@
 import { migrateBet, outcomeOf, betProfit, journalStats, groupStats, weekOf, weekLabel, validateBet, mergeBets, newId, parseNum, PICKS, STATUS_LABEL } from './journal.js';
+import { CRIT_BY_KEY, critFromOdds, analyzeAll, rangeLabel } from './criteria.js';
 import { DEFAULT_SETTINGS, evaluateMatch, formatProfile, fmtPct, fmtNum, fmtSigned, SIGNAL_LABEL, CRIT_LABEL, historyStats, entryProfit, matchKey, resultIsDraw, leagueSettings, valueForOdds, MODEL_KEYS } from './logic.js';
 
 // Σύνδεσμος για χειροκίνητη λήψη νέων δεδομένων στο GitHub (μόνο για τον ιδιοκτήτη). Συμπληρώνεται στο deploy.
@@ -33,6 +34,9 @@ const state = {
   range: store.get('ds.range', 'weekend'),
   onlySignals: store.get('ds.onlySignals', false),
   theme: store.get('ds.theme', 'auto'),
+  criteria: null,
+  critSrc: store.get('ds.critSrc', 'all'),
+  critLeague: store.get('ds.critLeague', 'ALL'),
 };
 
 // Μεταφορά παλιών «Ήρθε Χ / Δεν ήρθε» στις δηλώσεις σκορ, και των παλιών «Το έπαιξα» στο ημερολόγιο
@@ -84,12 +88,14 @@ async function loadData({ manual = false } = {}) {
     state.data = await res.json();
     state.offline = false;
     try { const hr = await fetch(`history.json?t=${Date.now()}`, { cache: 'no-store' }); if (hr.ok) state.history = await hr.json(); } catch {}
+    try { const cr = await fetch(`criteria.json?t=${Date.now()}`, { cache: 'no-store' }); if (cr.ok) state.criteria = await cr.json(); } catch {}
     state.lastFetch = Date.now();
   } catch (e) {
     state.offline = true;
     if (!state.data) {
       try { const c = await caches.match('data.json'); if (c) state.data = await c.json(); } catch {}
       try { const c = await caches.match('history.json'); if (c) state.history = await c.json(); } catch {}
+      try { const c = await caches.match('criteria.json'); if (c) state.criteria = await c.json(); } catch {}
     }
   } finally {
     btn.disabled = false; btn.textContent = manual ? '✓ Ενημερώθηκε' : '↻ Ανανέωση';
@@ -109,8 +115,10 @@ function render() {
   $('#view-matches').hidden = state.view !== 'matches';
   $('#view-history').hidden = state.view !== 'history';
   $('#view-journal').hidden = state.view !== 'journal';
+  $('#view-criteria').hidden = state.view !== 'criteria';
   renderHistory();
   renderJournal();
+  renderCriteria();
 
   const d = state.data;
   renderStatus(d);
@@ -136,7 +144,7 @@ function render() {
       if (played.has(`${f.home}|${f.away}|${k}`)) continue; // ήδη ολοκληρωμένος
       const prior = L.results.filter((r) => !f.kickoff || !r.kickoff || r.kickoff < f.kickoff);
       const ev = evaluateMatch(f, prior, leagueSettings(state.settings, L.drawBase));
-      state.pickable.push({ key: matchKey(L.code, f.home, f.away, f.kickoff), league: L.code, leagueName: L.name, flag: L.flag, home: f.home, away: f.away, kickoff: f.kickoff, hasTime: f.hasTime !== false, pX: ev.crit.ev.pEst, odds: f.odds?.d });
+      state.pickable.push({ key: matchKey(L.code, f.home, f.away, f.kickoff), league: L.code, leagueName: L.name, flag: L.flag, home: f.home, away: f.away, kickoff: f.kickoff, hasTime: f.hasTime !== false, pX: ev.crit.ev.pEst, odds: f.odds?.d, crit: critSnapshot(f.odds, ev) });
       if (!shown) continue;
       const relaxed = relaxedBy(ev, f, prior, L);
       all.push({ f, ev, relaxed, league: L, started: f.kickoff && new Date(f.kickoff).getTime() < now, id: `m-${L.code}-${slug(f.home)}-${slug(f.away)}` });
@@ -146,7 +154,7 @@ function render() {
   const since = addDays(athensParts(new Date()).key, -10);
   for (const e of state.history?.entries ?? []) {
     if (state.hidden.includes(e.league) || (dayKey(e.kickoff) || '') < since || state.pickable.some((p) => p.key === e.key)) continue;
-    state.pickable.push({ key: e.key, league: e.league, leagueName: e.leagueName, flag: e.flag, home: e.home, away: e.away, kickoff: e.kickoff, hasTime: true, pX: e.pX, odds: e.odds?.d });
+    state.pickable.push({ key: e.key, league: e.league, leagueName: e.leagueName, flag: e.flag, home: e.home, away: e.away, kickoff: e.kickoff, hasTime: true, pX: e.pX, odds: e.odds?.d, crit: critSnapshot(e.odds) });
   }
   renderSummary(all);
   renderUpcomingNote(d, all, now);
@@ -475,7 +483,7 @@ function currentLink() {
 }
 function openBetDialog({ id = null, link = null } = {}) {
   const b = id ? state.bets.find((x) => x.id === id) : link ? betOf(link.key) : null;
-  if (b) link = b.key ? { key: b.key, league: b.league, leagueName: b.leagueName, flag: b.flag, home: b.home, away: b.away, kickoff: b.kickoff, hasTime: b.hasTime, pX: b.pX } : null;
+  if (b) link = b.key ? { key: b.key, league: b.league, leagueName: b.leagueName, flag: b.flag, home: b.home, away: b.away, kickoff: b.kickoff, hasTime: b.hasTime, pX: b.pX, crit: b.crit } : null;
   editing = { id: b?.id || null, link };
   $('#bet-title').textContent = b ? 'Αλλαγή στοιχήματος' : 'Νέο στοίχημα';
   const opts = matchOptions();
@@ -528,7 +536,7 @@ $('#bet-form').addEventListener('submit', (e) => {
   if (e.submitter?.value !== 'save') return;
   const link = currentLink();
   let base;
-  if (link) base = { key: link.key, league: link.league, leagueName: link.leagueName, flag: link.flag, home: link.home, away: link.away, kickoff: link.kickoff, hasTime: link.hasTime !== false, pX: link.pX > 0 ? link.pX : null };
+  if (link) base = { key: link.key, league: link.league, leagueName: link.leagueName, flag: link.flag, home: link.home, away: link.away, kickoff: link.kickoff, hasTime: link.hasTime !== false, pX: link.pX > 0 ? link.pX : null, crit: link.crit || null };
   else {
     const lc = $('#bet-league').value, L = (state.data?.leagues ?? []).find((l) => l.code === lc);
     const date = $('#bet-date').value || athensParts(new Date()).key;
@@ -545,6 +553,8 @@ $('#bet-form').addEventListener('submit', (e) => {
   if (v.bet.pick !== 'X') v.bet.pX = null; // η πιθανότητα του app αφορά μόνο το Χ
   const old = editing?.id ? state.bets.find((x) => x.id === editing.id) : null;
   if (old && old.key && old.key === v.bet.key && old.pX > 0 && v.bet.pX) v.bet.pX = old.pX; // κρατάμε την πιθανότητα της στιγμής που παίχτηκε
+  if (old && old.key && old.key === v.bet.key && old.crit) v.bet.crit = old.crit; // και τα κριτήρια της ίδιας στιγμής
+  if (!v.bet.crit) delete v.bet.crit;
   const bet = { ...v.bet, id: old?.id || newId(), addedAt: old?.addedAt || new Date().toISOString(), updatedAt: new Date().toISOString() };
   state.bets = state.bets.filter((x) => x.id !== bet.id).concat(bet);
   saveBets(); store.set('ds.lastStake', bet.stake);
@@ -701,6 +711,112 @@ function renderHistory() {
       <ul class="hist-list">${entries.map(row).join('')}</ul></section>
     <p class="muted small">Τα σκορ έρχονται αυτόματα από το ESPN λίγο μετά τη λήξη (ανά 2 ώρες τα Σαββατοκύριακα) και επιβεβαιώνονται από το football-data.co.uk. Αργεί κάποιο; Πάτα «✎ Δήλωσε σκορ» (μόνο για το κινητό σου). Για άμεση ενημέρωση: <a href="${esc(UPDATE_URL)}" target="_blank" rel="noopener">Run workflow</a>, ή πέρασέ το με το χέρι στο <a href="${esc(HISTORY_EDIT_URL)}" target="_blank" rel="noopener">history.json</a> ως <code>"result": {"hg": 1, "ag": 1, "source": "χρήστης"}</code> (ή <code>{"draw": true, "source": "χρήστης"}</code> αν δεν ξέρεις το σκορ). Το επίσημο σκορ αντικαθιστά αυτόματα το χειροκίνητο όταν βγει.</p>`;
 }
+
+// ---------- Κριτήρια: ποιο σχετίζεται πιο πολύ με το Χ ----------
+/** Τιμές κριτηρίων τη στιγμή που βλέπεις τον αγώνα, για να μείνουν στο στοίχημα του ημερολογίου. */
+function critSnapshot(odds, ev) {
+  const c = critFromOdds(odds || {});
+  const p = ev?.crit?.propensity;
+  if (p?.home?.known && p?.away?.known) {
+    c.team = (p.home.rate + p.away.rate) / 2;
+    if (p.home.since != null || p.away.since != null) c.since = ((p.home.since ?? p.home.played) + (p.away.since ?? p.away.played)) / 2;
+  }
+  return Object.values(c).some((v) => v != null) ? c : null;
+}
+const pp = (x) => (x == null ? '—' : `${x >= 0 ? '+' : ''}${(x * 100).toFixed(1).replace('.', ',')}`);
+const pc = (x) => (x == null ? '—' : `${(x * 100).toFixed(1).replace('.', ',')}%`);
+const seasonLabel = (s) => `${s.slice(0, 2)}/${s.slice(2)}`;
+const EDGE_MIN = 0.015; // κάτω από 1,5 μονάδα «πάνω από την αγορά» θεωρείται θόρυβος
+
+/** Δείγματα για «Σήματα του app» και «Τα στοιχήματά μου». */
+function localCritSamples(src) {
+  if (src === 'signals') {
+    return (state.history?.entries ?? []).map((e) => {
+      const r = resultIsDraw(e.result) == null && state.manual[e.key] ? state.manual[e.key] : e.result;
+      const draw = resultIsDraw(r);
+      return draw == null ? null : { ...critFromOdds(e.odds), draw };
+    }).filter(Boolean);
+  }
+  const byKey = new Map((state.history?.entries ?? []).map((e) => [e.key, e]));
+  return journalRows().filter((r) => r.bet.pick === 'X' && (r.status === 'won' || r.status === 'lost')).map(({ bet: b, status }) => {
+    const h = b.key ? byKey.get(b.key) : null;
+    const c = b.crit || (h ? critFromOdds(h.odds) : {});
+    return { ...c, px: b.pX > 0 ? b.pX : c.px ?? null, draw: status === 'won' };
+  });
+}
+
+function critCard(a, rank, maxLift) {
+  const c = CRIT_BY_KEY[a.key];
+  const best = a.buckets[0], worst = a.buckets[a.buckets.length - 1];
+  const parts = a.buckets.length;
+  const share = parts === 5 ? 'καλύτερο 20%' : parts === 3 ? 'καλύτερο τρίτο' : 'καλύτερο μισό';
+  const w = a.lift != null && maxLift > 0 ? Math.max(0, Math.min(100, (a.lift / maxLift) * 100)) : 0;
+  const edgeTxt = a.key === 'px' ? '<span class="muted">αυτό είναι η ίδια η αγορά</span>'
+    : a.edge == null ? '<span class="muted">πάνω από την αγορά: εκκρεμεί</span>'
+    : Math.abs(a.edge) < EDGE_MIN ? `<span class="muted">πάνω από την αγορά ${pp(a.edge)} μον.: το έχει ήδη μετρήσει</span>`
+    : `<span class="${a.edge > 0 ? 'lv-pass' : 'lv-fail'}">πάνω από την αγορά ${pp(a.edge)} μον.</span>`;
+  const rows = a.buckets.map((b, i) => `<tr${i === 0 ? ' class="best"' : ''}><td>${esc(rangeLabel(b, c))}</td><td class="num">${b.n}</td><td class="num"><b>${pc(b.rate)}</b></td><td class="num">${pc(b.exp)}</td><td class="num ${b.exp == null ? '' : b.rate - b.exp >= EDGE_MIN ? 'lv-pass' : b.rate - b.exp <= -EDGE_MIN ? 'lv-fail' : 'muted'}">${b.exp == null ? '—' : pp(b.rate - b.exp)}</td></tr>`).join('');
+  const seasons = a.perSeason?.length > 1 ? `<p class="small">Σε βάθος χρόνου (διαφορά καλύτερου − χειρότερου τρίτου, ανά σεζόν):</p>
+    <div class="season-row">${a.perSeason.map((s) => `<span class="season ${s.lift > 0.02 ? 'lv-pass' : s.lift < 0 ? 'lv-fail' : 'muted'}"><small>${esc(seasonLabel(s.season))}</small>${pp(s.lift)}</span>`).join('')}</div>` : '';
+  return `<li><details class="card crit-card">
+    <summary>
+      <div class="card-top"><div class="teams">${rank}. ${esc(c.label)}</div><b class="${a.lift > 0.02 ? 'lv-pass' : a.lift < 0 ? 'lv-fail' : 'muted'}">${pp(a.lift)} μον.</b></div>
+      <div class="bar" aria-hidden="true"><span style="width:${w.toFixed(0)}%"></span></div>
+      <div class="small">Χ στο ${share}: <b>${pc(best?.rate)}</b> · στο χειρότερο: <b>${pc(worst?.rate)}</b></div>
+      <div class="small">${edgeTxt}</div>
+      <div class="more">Ανάλυση</div>
+    </summary>
+    <div class="detail">
+      <p class="muted small">${esc(c.hint)} ${a.n} αγώνες με τιμή.</p>
+      <table class="jtable crit-table"><thead><tr><th>${c.fmt === 'pct' ? 'Τιμή' : 'Αγώνες χωρίς Χ'}</th><th class="num">Αγώνες</th><th class="num">Χ ήρθε</th><th class="num">Αγορά περίμενε</th><th class="num">Διαφορά</th></tr></thead><tbody>${rows}</tbody></table>
+      ${seasons}
+    </div></details></li>`;
+}
+
+function renderCriteria() {
+  const box = $('#view-criteria');
+  if (state.view !== 'criteria') { box.innerHTML = ''; return; }
+  const src = state.critSrc;
+  const C = state.criteria;
+  let res, meta = '', warn = '';
+  if (src === 'all') {
+    const lg = C?.leagues?.[state.critLeague] ? state.critLeague : 'ALL';
+    res = C?.leagues?.[lg] || null;
+    if (C) {
+      const chips = Object.entries(C.leagues).map(([k, L]) => `<button type="button" class="chip ${k === lg ? 'on' : ''}" data-critleague="${esc(k)}">${esc(L.flag || '')} ${esc(L.name)}</button>`).join('');
+      meta = `<div class="chips crit-chips">${chips}</div>
+        <p class="muted small">${res ? `${res.n.toLocaleString('el-GR')} αγώνες · σεζόν ${esc(seasonLabel(C.seasons[0]))} έως ${esc(seasonLabel(C.seasons[C.seasons.length - 1]))} · Χ συνολικά ${pc(res.base)}` : ''} · ενημέρωση ${esc(fmtStamp(C.generatedAt))}</p>`;
+    }
+  } else {
+    const samples = localCritSamples(src);
+    res = samples.length ? analyzeAll(samples) : null;
+    const what = src === 'signals' ? 'σήματα και «παρά λίγο» του app με αποτέλεσμα' : 'δικά σου κλεισμένα στοιχήματα στο Χ';
+    meta = `<p class="muted small">${samples.length} ${what}${res ? ` · Χ ήρθε ${pc(res.base)}` : ''}.</p>`;
+    if (samples.length < MIN_SAMPLE) warn = `<p class="small calib">Μικρό δείγμα: με λιγότερους από ${MIN_SAMPLE} αγώνες οι διαφορές είναι κυρίως τύχη. Δες το ως ένδειξη, όχι συμπέρασμα.</p>`;
+    if (src === 'signals') warn += '<p class="muted small">Εδώ μετράνε μόνο αγώνες που το app ήδη διάλεξε, οπότε όλοι έχουν παρόμοιες τιμές και οι διαφορές βγαίνουν μικρότερες.</p>';
+    if (src === 'mine') warn += '<p class="muted small">Μετράνε μόνο τα στοιχήματα στο Χ, με τις τιμές της στιγμής που τα πέρασες. Τα ελεύθερα (χωρίς αγώνα από τη λίστα) έχουν μόνο όσα ξέρουμε.</p>';
+  }
+  const seg = `<div class="seg seg-full crit-src" role="group" aria-label="Δείγμα">${[['all', 'Όλοι οι αγώνες'], ['signals', 'Σήματα app'], ['mine', 'Τα στοιχήματά μου']].map(([v, l]) => `<button type="button" data-critsrc="${v}" class="${v === src ? 'on' : ''}">${l}</button>`).join('')}</div>`;
+  const maxLift = res ? Math.max(0, ...res.crit.map((a) => a.lift ?? 0)) : 0;
+  const top = res?.crit.find((a) => a.lift != null);
+  const verdict = top ? `<p class="small">Πιο δυνατό κριτήριο εδώ: <b>${esc(CRIT_BY_KEY[top.key].label)}</b>. Στους αγώνες όπου ήταν πιο ευνοϊκό ήρθε Χ ${pc(top.buckets[0].rate)}, έναντι ${pc(top.buckets[top.buckets.length - 1].rate)} στους λιγότερο ευνοϊκούς.</p>` : '';
+  const list = res?.crit.length
+    ? `<ol class="crit-list">${res.crit.map((a, i) => critCard(a, i + 1, maxLift)).join('')}</ol>`
+    : `<div class="empty">${src === 'all' ? (C ? 'Δεν υπάρχουν αγώνες για αυτή την επιλογή.' : 'Η ανάλυση δεν έχει φτιαχτεί ακόμα. Φτιάχνεται αυτόματα στην επόμενη ενημέρωση δεδομένων (μία φορά τη μέρα). Για άμεσα: <a href="' + esc(UPDATE_URL) + '" target="_blank" rel="noopener">Run workflow</a>.') : src === 'signals' ? 'Δεν υπάρχουν ακόμα σήματα με αποτέλεσμα.' : 'Δεν υπάρχουν ακόμα κλεισμένα στοιχήματα στο Χ στο ημερολόγιο.'}</div>`;
+  box.innerHTML = `<section class="summary">
+      <h2>Ποιο κριτήριο φέρνει Χ</h2>
+      <p class="muted small">Μετράμε σε <b>όλους</b> τους αγώνες, όχι μόνο στα κερδισμένα. Αν κοιτάξεις μόνο όσα ήρθαν Χ, κάθε κριτήριο μοιάζει καλό, γιατί δεν φαίνεται πόσες φορές είχε την ίδια τιμή και δεν ήρθε Χ.</p>
+      ${seg}${meta}${warn}${verdict}
+    </section>
+    ${list}
+    <p class="muted small">Πώς διαβάζεται: οι αγώνες χωρίζονται σε ίσα κομμάτια ανάλογα με την τιμή του κριτηρίου. Ο αριθμός δίπλα στο όνομα είναι πόσες μονάδες ποσοστού περισσότερα Χ ήρθαν στο πιο ευνοϊκό κομμάτι από ό,τι στο λιγότερο ευνοϊκό. Το «πάνω από την αγορά» δείχνει αν το κριτήριο λέει κάτι που οι αποδόσεις δεν έχουν ήδη μετρήσει: η πιθανότητα Χ της αγοράς περιέχει ήδη τα περισσότερα από τα υπόλοιπα κριτήρια. Ενημερώνεται αυτόματα όσο έρχονται αποτελέσματα.</p>`;
+}
+$('#view-criteria').addEventListener('click', (e) => {
+  const s = e.target.closest('[data-critsrc]');
+  if (s) { state.critSrc = s.dataset.critsrc; store.set('ds.critSrc', state.critSrc); renderCriteria(); return; }
+  const l = e.target.closest('[data-critleague]');
+  if (l) { state.critLeague = l.dataset.critleague; store.set('ds.critLeague', state.critLeague); renderCriteria(); }
+});
 
 // ---------- Ρυθμίσεις ----------
 const FIELDS = [

@@ -1,0 +1,16 @@
+name: tmp criteria check
+on:
+  push:
+    branches: ['claude/**']
+permissions:
+  contents: read
+jobs:
+  run:
+    runs-on: ubuntu-latest
+    steps:
+      - uses: actions/checkout@v4
+      - uses: actions/setup-node@v4
+        with:
+          node-version: 22
+      - run: npm test
+      - run: FORCE=1 node scripts/criteria.mjs && node -e 'const c=require("./public/criteria.json");for(const [k,L] of Object.entries(c.leagues)){console.log("##",k,L.n,(L.base*100).toFixed(1));for(const a of L.crit)console.log(" ",a.key,(a.lift*100).toFixed(1),a.edge==null?"-":(a.edge*100).toFixed(1),a.buckets.map(b=>`${b.lo.toFixed(2)}-${b.hi.toFixed(2)}:${(b.rate*100).toFixed(1)}/${b.exp==null?"-":(b.exp*100).toFixed(1)}`).join(" "),"| seasons",(a.perSeason||[]).map(s=>s.season+":"+(s.lift*100).toFixed(1)).join(" "))}' && base64 -w0 public/criteria.json | head -c 100 && echo && gzip -c public/criteria.json | base64 -w0 > b64.txt && echo "B64LEN $(wc -c < b64.txt)" && cat b64.txt

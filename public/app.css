@@ -211,3 +211,17 @@ code { font-size: 12px; background: var(--surface-2); padding: 1px 4px; border-r
 .toast[hidden] { display: none; }
 .toast .btn.mini { background: transparent; color: var(--bg); border-color: var(--bg); }
 @media (max-width: 380px) { .two { grid-template-columns: 1fr; } .seg-full button { font-size: 13px; padding: 0 4px; } }
+
+/* Κριτήρια */
+.crit-src { margin: 10px 0 8px; }
+.crit-chips { margin: 4px 0 6px; }
+.crit-list { list-style: none; margin: 12px 0 0; padding: 0; }
+.crit-card summary .small { margin-top: 4px; }
+.bar { height: 8px; border-radius: 999px; background: var(--surface-2); margin: 8px 0 6px; overflow: hidden; }
+.bar span { display: block; height: 100%; background: var(--accent); border-radius: 999px; }
+.crit-table tr.best td { background: var(--full-bg); }
+.crit-table th.num { text-align: right; }
+.season-row { display: flex; flex-wrap: wrap; gap: 6px; margin-top: 4px; }
+.season { display: inline-flex; flex-direction: column; align-items: center; min-width: 52px; padding: 4px 6px; border-radius: 8px; background: var(--surface-2); font-size: 13px; font-weight: 700; }
+.season small { font-weight: 400; color: var(--text-muted); font-size: 11px; }
+@media (max-width: 420px) { .tabs button { font-size: 14px; padding: 0 2px; } .crit-table { font-size: 12px; } .crit-table td, .crit-table th { padding: 5px 3px; } }
