@@ -10,8 +10,12 @@ import { addEspnResults, addEspnFixtures } from './espn.mjs';
 import { booksFromRow } from '../public/books.js';
 import { addEspnNews } from './news.mjs';
 import { addOddsApi } from './oddsapi.mjs';
+import { seasonCode, activeSeason, shiftSeason, seasonsBefore, seasonSummary, isNotFound } from './season.mjs';
+
+export { seasonCode };
 
 // drawBase: ποσοστό ισοπαλιών 5 σεζόν (2021/22–2025/26), από scripts/draw-rates.mjs (30/11/2026).
+// Είναι μόνο η εφεδρική τιμή: κάθε νέα σεζόν το build() το ξαναϋπολογίζει από τις 5 προηγούμενες (calib).
 // Τα πρωταθλήματα που προστέθηκαν επιλέχθηκαν επειδή έχουν πάνω από ~27.5% Χ.
 export const LEAGUES = [
   { code: 'SP1', name: 'La Liga', flag: '🇪🇸', drawBase: 0.262 },
@@ -26,13 +30,6 @@ export const LEAGUES = [
 ];
 
 const BASE = process.env.FD_BASE || 'https://www.football-data.co.uk';
-
-export function seasonCode(d = new Date()) {
-  // Η σεζόν ξεκινά τον Ιούλιο: Νοέμβριος 2026 -> "2627"
-  const y = d.getUTCFullYear();
-  const start = d.getUTCMonth() >= 6 ? y : y - 1;
-  return String(start % 100).padStart(2, '0') + String((start + 1) % 100).padStart(2, '0');
-}
 
 export function parseCsv(text) {
   const rows = [];
@@ -138,8 +135,37 @@ async function fetchJson(url) {
   return { json: await res.json(), headers: res.headers };
 }
 
-export async function build({ now = new Date(), previous = null, fetcher = fetchText } = {}) {
-  const season = seasonCode(now);
+const CALIB_SEASONS = 5;      // πόσες σεζόν μετράνε για το μέσο Χ του πρωταθλήματος
+const CALIB_MIN_MATCHES = 300; // κάτω από αυτό κρατάμε το σταθερό drawBase
+
+/**
+ * Μία φορά ανά σεζόν και πρωτάθλημα: (α) μέσο Χ των 5 προηγούμενων σεζόν (βαθμονόμηση ορίων),
+ * (β) προφίλ Χ κάθε ομάδας την περσινή σεζόν, για τις πρώτες αγωνιστικές.
+ * Αν το προηγούμενο data.json τα έχει ήδη για την ίδια σεζόν, δεν ξανακατεβάζει τίποτα.
+ */
+export async function seasonContext(L, season, prevL, fetcher) {
+  const last = shiftSeason(season, -1);
+  if (prevL?.calib?.upTo === last && prevL?.prior?.season === last) return { calib: prevL.calib, prior: prevL.prior, fetched: false };
+  const seasons = seasonsBefore(season, CALIB_SEASONS);
+  let matches = 0, draws = 0, prior = null;
+  const got = [];
+  for (const s of seasons) {
+    try {
+      const sum = seasonSummary(toResults(parseCsv(await fetcher(`${BASE}/mmz4281/${s}/${L.code}.csv`))));
+      if (!sum.matches) continue;
+      matches += sum.matches; draws += sum.draws; got.push(s);
+      if (s === last) prior = { season: last, matches: sum.matches, teams: sum.teams };
+    } catch {}
+  }
+  const rate = matches >= CALIB_MIN_MATCHES ? +(draws / matches).toFixed(3) : null;
+  // Αποθηκεύεται (και δεν ξαναζητιέται) μόνο αν κατέβηκε η περσινή σεζόν
+  const calib = { upTo: prior ? last : null, seasons: got, matches, rate };
+  if (!prior && prevL?.prior) prior = prevL.prior; // καλύτερα η παλιά σύνοψη από καμία
+  return { calib, prior, fetched: true };
+}
+
+export async function build({ now = new Date(), previous = null, fetcher = fetchText, env = process.env } = {}) {
+  const season = activeSeason(now, env);
   let fixtureRows = null, fixturesError = null;
   try {
     const txt = await fetcher(`${BASE}/fixtures.csv`);
@@ -153,15 +179,30 @@ export async function build({ now = new Date(), previous = null, fetcher = fetch
   const leagues = [];
   for (const L of LEAGUES) {
     const prev = previous?.leagues?.find((x) => x.code === L.code);
-    const out = { ...L, results: [], fixtures: [], resultsStatus: 'ok', fixturesStatus: 'ok', errors: [] };
+    // Τα προηγούμενα αποτελέσματα ξαναχρησιμοποιούνται μόνο αν είναι της ίδιας σεζόν
+    const prevSame = prev && (prev.season ?? previous?.season) === season ? prev : null;
+    const out = { ...L, season, results: [], fixtures: [], resultsStatus: 'ok', fixturesStatus: 'ok', errors: [] };
+    const ctx = await seasonContext(L, season, prev, fetcher);
+    out.calib = ctx.calib;
+    if (ctx.calib.rate) out.drawBase = ctx.calib.rate;
+    out.prior = ctx.prior ? { ...ctx.prior, base: out.drawBase } : null;
     try {
       out.results = toResults(parseCsv(await fetcher(`${BASE}/mmz4281/${season}/${L.code}.csv`)));
       out.resultsUpdatedAt = now.toISOString();
     } catch (e) {
-      out.errors.push(`Αποτελέσματα: ${e.message || e}`);
-      out.resultsStatus = prev?.results?.length ? 'stale' : 'missing';
-      out.results = prev?.results ?? [];
-      out.resultsUpdatedAt = prev?.resultsUpdatedAt ?? null;
+      if (prevSame?.results?.length) {
+        out.errors.push(`Αποτελέσματα: ${e.message || e}`);
+        out.resultsStatus = 'stale';
+        out.results = prevSame.results;
+        out.resultsUpdatedAt = prevSame.resultsUpdatedAt ?? null;
+      } else if (isNotFound(e)) {
+        // Νέα σεζόν που δεν έχει ανέβει ακόμη: δεν είναι βλάβη, το προφίλ Χ στηρίζεται στην περσινή
+        out.resultsStatus = 'waiting';
+        out.results = (prevSame?.results ?? []).filter((r) => r.source === 'espn');
+      } else {
+        out.errors.push(`Αποτελέσματα: ${e.message || e}`);
+        out.resultsStatus = 'missing';
+      }
     }
     if (fixtureRows) {
       out.fixtures = toFixtures(fixtureRows, L.code);
@@ -174,7 +215,7 @@ export async function build({ now = new Date(), previous = null, fetcher = fetch
     }
     leagues.push(out);
   }
-  return { generatedAt: now.toISOString(), season, source: 'football-data.co.uk', leagues };
+  return { generatedAt: now.toISOString(), season, seasonAuto: !String(env?.DS_SEASON ?? '').trim(), source: 'football-data.co.uk', leagues };
 }
 
 // Εκτέλεση από γραμμή εντολών

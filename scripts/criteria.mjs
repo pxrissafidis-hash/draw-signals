@@ -5,15 +5,16 @@
 import { readFile, writeFile } from 'node:fs/promises';
 import { fileURLToPath } from 'node:url';
 import path from 'node:path';
-import { parseCsv, seasonCode, LEAGUES, pickOdds, ukToIso } from './update.mjs';
+import { parseCsv, LEAGUES, pickOdds, ukToIso } from './update.mjs';
+import { activeSeason } from './season.mjs';
 import { analyzeAll, samplesFromSeason } from '../public/criteria.js';
 
 const BASE = process.env.FD_BASE || 'https://www.football-data.co.uk';
 const OUT = path.join(path.dirname(fileURLToPath(import.meta.url)), '..', 'public', 'criteria.json');
 const FRESH_HOURS = 20;
 
-export function seasonsUpTo(now = new Date(), back = 5) {
-  const cur = seasonCode(now), y = 2000 + parseInt(cur.slice(0, 2), 10);
+export function seasonsUpTo(now = new Date(), back = 5, env = process.env) {
+  const cur = activeSeason(now, env), y = 2000 + parseInt(cur.slice(0, 2), 10);
   const out = [];
   for (let s = y - back; s <= y; s++) out.push(String(s % 100).padStart(2, '0') + String((s + 1) % 100).padStart(2, '0'));
   return out;

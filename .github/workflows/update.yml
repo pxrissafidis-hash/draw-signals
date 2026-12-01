@@ -7,7 +7,12 @@ on:
     - cron: '0 15 * * 1-5'         # καθημερινές απόγευμα: football-data ανεβάζει συνήθως Πέμ/Παρ
     - cron: '30 22 * * 5,6,0'      # βράδυ, για τα σκορ της ημέρας
     - cron: '20 12-22/2 * * 6,0'   # Σάββατο & Κυριακή ανά 2 ώρες: γρήγορα σκορ από ESPN
-  workflow_dispatch: {}   # χειροκίνητο κουμπί «Run workflow»
+  workflow_dispatch:      # χειροκίνητο κουμπί «Run workflow»
+    inputs:
+      season:
+        description: 'Σεζόν (π.χ. 2728 ή 27/28). Άφησέ το κενό: διαλέγεται μόνη της από την ημερομηνία (αλλάζει 1η Ιουλίου).'
+        required: false
+        default: ''
   push:
     branches: [main]   # κάθε αλλαγή στο main κατεβάζει και φρέσκα δεδομένα (τα commit του bot δεν ξανατρέχουν το workflow)
 
@@ -20,6 +25,12 @@ concurrency:
   group: pages
   cancel-in-progress: false
 
+env:
+  # Χειροκίνητη σεζόν: για ένα τρέξιμο από το κουμπί «Run workflow», ή μόνιμα από
+  # Settings → Secrets and variables → Actions → Variables → DS_SEASON (σβήσ' το για να γυρίσει στο αυτόματο).
+  # Κενό = αυτόματα από την ημερομηνία.
+  DS_SEASON: ${{ github.event.inputs.season || vars.DS_SEASON || '' }}
+
 jobs:
   update:
     runs-on: ubuntu-latest
@@ -29,6 +40,8 @@ jobs:
         with:
           node-version: 22
       - name: Tests
+        env:
+          DS_SEASON: ''
         run: npm test
       - name: Λήψη δεδομένων
         env:

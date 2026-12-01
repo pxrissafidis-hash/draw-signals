@@ -17,7 +17,7 @@ export function updateHistory(history, data) {
       if (!f.kickoff || !(snap < Date.parse(f.kickoff))) continue; // μόνο στιγμιότυπα πριν τη σέντρα
       const key = matchKey(L.code, f.home, f.away, f.kickoff);
       const prior = (L.results || []).filter((r) => !r.kickoff || r.kickoff < f.kickoff);
-      const ev = evaluateMatch(f, prior, leagueSettings(DEFAULT_SETTINGS, L.drawBase));
+      const ev = evaluateMatch(f, prior, leagueSettings(DEFAULT_SETTINGS, L.drawBase), L.prior);
       const kind = ev.signal !== 'NONE' ? ev.signal : ev.near ? 'NEAR' : null;
       const old = byKey.get(key);
       if (!kind) { if (old && !old.result) byKey.delete(key); continue; }

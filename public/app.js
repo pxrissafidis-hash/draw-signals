@@ -169,7 +169,7 @@ function render() {
       if (!k || k < win.from || k > win.to) continue;
       if (played.has(`${f.home}|${f.away}|${k}`)) continue; // ήδη ολοκληρωμένος
       const prior = L.results.filter((r) => !f.kickoff || !r.kickoff || r.kickoff < f.kickoff);
-      const ev = evaluateMatch(f, prior, leagueSettings(state.settings, L.drawBase));
+      const ev = evaluateMatch(f, prior, leagueSettings(state.settings, L.drawBase), L.prior);
       state.pickable.push({ key: matchKey(L.code, f.home, f.away, f.kickoff), league: L.code, leagueName: L.name, flag: L.flag, home: f.home, away: f.away, kickoff: f.kickoff, hasTime: f.hasTime !== false, pX: ev.crit.ev.pEst, odds: f.odds?.d, crit: critSnapshot(f.odds, ev), signal: ev.signal, near: ev.near || null, pMkt: ev.noVig?.px ?? null });
       if (!shown) continue;
       const relaxed = relaxedBy(ev, f, prior, L);
@@ -221,7 +221,7 @@ const settingLabel = (k) => (FIELDS.find((f) => f[0] === k) || [k, k])[1];
 function relaxedBy(ev, f, prior, L) {
   const custom = customKeys();
   if (!custom.length) return null;
-  const base = evaluateMatch(f, prior, leagueSettings(DEFAULT_SETTINGS, L.drawBase));
+  const base = evaluateMatch(f, prior, leagueSettings(DEFAULT_SETTINGS, L.drawBase), L.prior);
   if (SIGNAL_ORDER[ev.signal] >= SIGNAL_ORDER[base.signal]) return null;
   const reasons = [];
   for (const [crit, keys] of Object.entries(CRIT_KEYS)) {
@@ -242,8 +242,12 @@ function renderStatus(d) {
   if (d) {
     const ageDays = (Date.now() - new Date(d.generatedAt).getTime()) / 864e5;
     if (ageDays > STALE_DAYS) msgs.push(`Τα δεδομένα είναι ${Math.floor(ageDays)} ημερών. Η αυτόματη ενημέρωση ίσως δεν έτρεξε.`);
+    const lbl = (c) => (c ? `${c.slice(0, 2)}/${c.slice(2)}` : '');
+    if (d.season && d.seasonAuto === false) msgs.push(`Σεζόν ${lbl(d.season)} επιλεγμένη χειροκίνητα στην τελευταία ενημέρωση.`);
+    const waiting = d.leagues.filter((L) => L.resultsStatus === 'waiting' && !state.hidden.includes(L.code));
+    if (waiting.length) msgs.push(`Νέα σεζόν ${lbl(d.season)}: ακόμη χωρίς φετινά αποτελέσματα σε ${waiting.map((L) => L.name).join(', ')}. Το προφίλ Χ στηρίζεται στην περσινή σεζόν, και η εφαρμογή περνάει μόνη της στα νέα αποτελέσματα μόλις ανέβουν.`);
     for (const L of d.leagues) {
-      if (L.resultsStatus === 'missing') msgs.push(`${L.name}: τα αποτελέσματα σεζόν δεν βρέθηκαν, άρα το προφίλ Χ είναι άγνωστο.`);
+      if (L.resultsStatus === 'missing') msgs.push(L.prior ? `${L.name}: τα φετινά αποτελέσματα δεν κατέβηκαν, το προφίλ Χ στηρίζεται στην περσινή σεζόν.` : `${L.name}: τα αποτελέσματα σεζόν δεν βρέθηκαν, άρα το προφίλ Χ είναι άγνωστο.`);
       else if (L.resultsStatus === 'stale') msgs.push(`${L.name}: αποτελέσματα από προηγούμενη λήψη (${fmtStamp(L.resultsUpdatedAt)}).`);
       if (L.fixturesStatus === 'missing') msgs.push(`${L.name}: πρόγραμμα και αποδόσεις εκκρεμούν.`);
       else if (L.fixturesStatus === 'stale') msgs.push(`${L.name}: αποδόσεις από προηγούμενη λήψη (${fmtStamp(L.fixturesUpdatedAt)}).`);
@@ -486,7 +490,8 @@ function card(x) {
       ${preMatchHtml(x)}
       ${betButton({ key: matchKey(x.league.code, f.home, f.away, f.kickoff), league: x.league.code, leagueName: x.league.name, flag: x.league.flag, home: f.home, away: f.away, kickoff: f.kickoff, hasTime: f.hasTime !== false, odds: o.d, pX: c.ev.pEst })}
       <h3>Προφίλ Χ</h3>
-      ${x.league.drawBase ? `<p class="muted small">Μέσο Χ πρωταθλήματος (5 σεζόν): ${(x.league.drawBase * 100).toFixed(1)}%. «Συχνό Χ» εδώ: 1 ανά ≤ ${leagueSettings(state.settings, x.league.drawBase).nGood} αγώνες, «σπάνιο»: πάνω από 1 ανά ${leagueSettings(state.settings, x.league.drawBase).nBad}.</p>` : ''}
+      ${x.league.drawBase ? `<p class="muted small">Μέσο Χ πρωταθλήματος (${x.league.calib?.seasons?.length > 1 ? `σεζόν ${esc(x.league.calib.seasons[0].slice(0, 2))}/${esc(x.league.calib.seasons[0].slice(2))} έως ${esc(x.league.calib.seasons.at(-1).slice(0, 2))}/${esc(x.league.calib.seasons.at(-1).slice(2))}, ενημερώνεται μόνο του κάθε σεζόν` : '5 σεζόν'}): ${(x.league.drawBase * 100).toFixed(1)}%. «Συχνό Χ» εδώ: 1 ανά ≤ ${leagueSettings(state.settings, x.league.drawBase).nGood} αγώνες, «σπάνιο»: πάνω από 1 ανά ${leagueSettings(state.settings, x.league.drawBase).nBad}.</p>` : ''}
+      ${ph.prior || pa.prior ? `<p class="muted small">Αρχή σεζόν: μέχρι τους ${leagueSettings(state.settings, x.league.drawBase).priorGames} αγώνες, το προφίλ Χ συμπληρώνεται από την περσινή σεζόν της ομάδας (ή από τον μέσο όρο του πρωταθλήματος για όσες ανέβηκαν). Όσο παίζονται φετινοί αγώνες, η περσινή μετράει όλο και λιγότερο.</p>` : ''}
       <ul class="plain">
         <li>${esc(f.home)}: ${esc(formatProfile(ph))}${ph.since != null ? ` · τελευταίο Χ πριν από ${ph.since} αγώνες` : ''}</li>
         <li>${esc(f.away)}: ${esc(formatProfile(pa))}${pa.since != null ? ` · τελευταίο Χ πριν από ${pa.since} αγώνες` : ''}</li>

@@ -1,13 +1,14 @@
 // Έρευνα: ποσοστό ισοπαλιών ανά πρωτάθλημα του football-data.co.uk στις τελευταίες σεζόν.
 // Τρέχει στο GitHub Actions (workflow «Έρευνα ισοπαλιών») και γράφει το public/draw-rates.json.
 import { writeFile } from 'node:fs/promises';
-import { parseCsv, seasonCode } from './update.mjs';
+import { parseCsv } from './update.mjs';
+import { activeSeason } from './season.mjs';
 
 const CODES = { E0: 'Premier League', E1: 'Championship', E2: 'League One', E3: 'League Two', EC: 'National League', SC0: 'Σκωτία Premiership', SC1: 'Σκωτία Championship',
   D1: 'Bundesliga', D2: '2. Bundesliga', I1: 'Serie A', I2: 'Serie B', SP1: 'La Liga', SP2: 'La Liga 2', F1: 'Ligue 1', F2: 'Ligue 2',
   N1: 'Eredivisie', B1: 'Βέλγιο Pro League', P1: 'Πορτογαλία Liga', T1: 'Τουρκία Super Lig', G1: 'Super League 1' };
 const now = new Date();
-const cur = seasonCode(now);
+const cur = activeSeason(now);
 const start = 2000 + parseInt(cur.slice(0, 2), 10);
 const seasons = [];
 for (let y = start - 5; y < start; y++) seasons.push(String(y % 100).padStart(2, '0') + String((y + 1) % 100).padStart(2, '0'));

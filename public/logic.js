@@ -8,6 +8,9 @@ export const DEFAULT_SETTINGS = {
   wMarket: 1,
   // Ελάχιστοι αγώνες για να θεωρηθεί γνωστό το προφίλ Χ μιας ομάδας
   minGames: 4,
+  // Αρχή σεζόν: μέχρι να παίξει τόσους αγώνες μια ομάδα, το προφίλ Χ συμπληρώνεται από την περσινή της
+  // σεζόν (ή, για ομάδα που ανέβηκε, από τον μέσο όρο του πρωταθλήματος). Μετά μετράει μόνο η φετινή.
+  priorGames: 10,
   // Προφίλ Χ: «συχνό Χ» όταν N <= nGood (π.χ. 1 Χ ανά 3.5 αγώνες), «σπάνιο» όταν N > nBad ή 0 Χ
   nGood: 3.5,
   nBad: 5,
@@ -61,8 +64,23 @@ export function noVigUnder(oOver, oUnder) {
   return { under: 1 / oUnder / s, over: 1 / oOver / s, overround: s };
 }
 
-/** Προφίλ Χ ομάδας από αποτελέσματα σεζόν. */
-export function teamDrawProfile(team, results, settings = DEFAULT_SETTINGS) {
+/**
+ * Πού «ακουμπάει» το προφίλ Χ μιας ομάδας στην αρχή της σεζόν.
+ * prior: { base, teams: { Ομάδα: [αγώνες, ισοπαλίες] } } από την περσινή σεζόν (data.json → league.prior).
+ * Η περσινή επίδοση μαζεύεται λίγο προς τον μέσο όρο (10 «εικονικοί» αγώνες), γιατί το Χ μιας ομάδας
+ * αλλάζει πολύ από χρονιά σε χρονιά. Ομάδα που δεν ήταν πέρσι στην κατηγορία (ανέβηκε/έπεσε) → μέσος όρος.
+ */
+export function priorRate(team, prior) {
+  const base = prior?.base;
+  if (!(base > 0)) return null;
+  const t = prior.teams?.[team];
+  if (Array.isArray(t) && t[0] > 0) return { rate: (t[1] + 10 * base) / (t[0] + 10), src: 'last', lastPlayed: t[0], lastDraws: t[1] };
+  return { rate: base, src: 'league' };
+}
+
+/** Προφίλ Χ ομάδας από αποτελέσματα σεζόν (και, στις πρώτες αγωνιστικές, από την περσινή). */
+export function teamDrawProfile(team, results, settings = DEFAULT_SETTINGS, prior = null) {
+  const s = { ...DEFAULT_SETTINGS, ...settings };
   let played = 0, draws = 0, since = 0;
   const list = results.filter((r) => (r.home === team || r.away === team) && typeof r.hg === 'number' && typeof r.ag === 'number')
     .sort((a, b) => String(a.kickoff).localeCompare(String(b.kickoff)));
@@ -70,19 +88,31 @@ export function teamDrawProfile(team, results, settings = DEFAULT_SETTINGS) {
     played++;
     if (r.hg === r.ag) { draws++; since = 0; } else since++;
   }
-  const known = played >= settings.minGames;
-  const n = draws > 0 ? played / draws : null; // null = καμία ισοπαλία
+  // Συμπλήρωση με «εικονικούς» αγώνες που σβήνουν όσο παίζονται οι φετινοί
+  const pr = played < s.priorGames ? priorRate(team, prior) : null;
+  const w = pr ? s.priorGames - played : 0;
+  const effP = played + w, effD = draws + (pr ? w * pr.rate : 0);
+  const known = effP >= s.minGames;
+  const n = effD > 0 ? effP / effD : null; // null = καμία ισοπαλία
   let level = UNKNOWN;
   if (known) {
-    if (draws === 0 || n > settings.nBad) level = FAIL;
-    else if (n <= settings.nGood) level = PASS;
+    if (effD === 0 || n > s.nBad) level = FAIL;
+    else if (n <= s.nGood) level = PASS;
     else level = PARTIAL;
   }
   // since: αγώνες από την τελευταία ισοπαλία (μόνο πληροφορία, δεν επηρεάζει το σήμα)
-  return { team, played, draws, rate: played ? draws / played : null, n, known, level, since: draws ? since : null };
+  return {
+    team, played, draws, rate: effP ? effD / effP : null, n, known, level, since: draws ? since : null,
+    prior: pr ? { ...pr, weight: w } : null,
+  };
 }
 
 export function formatProfile(p) {
+  if (p?.prior && p.known) {
+    const now = p.played ? `${p.draws} Χ σε ${p.played} φέτος` : 'κανένας αγώνας φέτος';
+    const from = p.prior.src === 'last' ? `μαζί με την περσινή (${p.prior.lastDraws} Χ σε ${p.prior.lastPlayed})` : 'νέα στην κατηγορία, μαζί με τον μέσο όρο του πρωταθλήματος';
+    return `${now} · ${from} ≈ 1 Χ ανά ${fmtNum(p.n, 1)} αγώνες`;
+  }
   if (!p || !p.known) {
     const extra = p && p.played ? ` (μόνο ${p.played} αγώνες)` : '';
     return `άγνωστη / ουδέτερη τάση${extra}`;
@@ -95,14 +125,17 @@ export const fmtPct = (x) => (x == null ? 'εκκρεμεί' : `${(x * 100).toFi
 export const fmtNum = (x, d = 2) => (x == null ? 'εκκρεμεί' : Number(x).toFixed(d).replace(/\.0+$/, '').replace(/(\.\d*[1-9])0+$/, '$1'));
 export const fmtSigned = (x) => (x == null ? 'εκκρεμεί' : `${x >= 0 ? '+' : ''}${(x * 100).toFixed(1)}%`);
 
-/** Αξιολόγηση ενός αγώνα. fixture: {home, away, odds:{h,d,a,over,under}} */
-export function evaluateMatch(fixture, results, settings = DEFAULT_SETTINGS) {
+/**
+ * Αξιολόγηση ενός αγώνα. fixture: {home, away, odds:{h,d,a,over,under}}
+ * prior (προαιρετικό): league.prior από το data.json, για τις πρώτες αγωνιστικές της σεζόν.
+ */
+export function evaluateMatch(fixture, results, settings = DEFAULT_SETTINGS, prior = null) {
   const s = { ...DEFAULT_SETTINGS, ...settings };
   const o = fixture.odds || {};
   const m = noVig1x2(o.h, o.d, o.a);
   const u = noVigUnder(o.over, o.under);
-  const ph = teamDrawProfile(fixture.home, results, s);
-  const pa = teamDrawProfile(fixture.away, results, s);
+  const ph = teamDrawProfile(fixture.home, results, s, prior);
+  const pa = teamDrawProfile(fixture.away, results, s, prior);
 
   const crit = {};
   const passes = [], partials = [], cuts = [], pending = [];
@@ -279,7 +312,7 @@ const LEVEL_MARK = { pass: '✓', partial: '≈', fail: '✗', unknown: '⏳' };
 export function critChecklist(ev, settings = DEFAULT_SETTINGS) {
   const s = { ...DEFAULT_SETTINGS, ...settings };
   const c = ev.crit;
-  const prof = (p) => (!p.known ? 'άγνωστο' : p.draws === 0 ? `0 Χ σε ${p.played}` : `1 Χ ανά ${fmtNum(p.n, 1)}`);
+  const prof = (p) => (!p.known ? 'άγνωστο' : p.prior ? `1 Χ ανά ${fmtNum(p.n, 1)} (με πέρσι)` : p.draws === 0 ? `0 Χ σε ${p.played}` : `1 Χ ανά ${fmtNum(p.n, 1)}`);
   const rows = [
     { key: 'closeness', value: c.closeness.value == null ? 'εκκρεμεί' : `1: ${pctR(c.closeness.p1)} · 2: ${pctR(c.closeness.p2)} (διαφορά ${pctR(c.closeness.value)})`,
       rule: `περνάει αν η διαφορά ≤ ${pctR(s.closeGood)}, κόβεται αν > ${pctR(s.closeMax)}` },
