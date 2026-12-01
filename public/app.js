@@ -1,5 +1,5 @@
 import { migrateBet, outcomeOf, betProfit, journalStats, groupStats, weekOf, weekLabel, validateBet, mergeBets, newId, parseNum, PICKS, STATUS_LABEL } from './journal.js';
-import { allocate, summary as stakeSummary, defaultPicks } from './stake.js';
+import { allocate, summary as stakeSummary, rankMatches, compareN } from './stake.js';
 import { CRIT_BY_KEY, critFromOdds, analyzeAll, rangeLabel } from './criteria.js';
 import { DEFAULT_SETTINGS, evaluateMatch, formatProfile, fmtPct, fmtNum, fmtSigned, SIGNAL_LABEL, CRIT_LABEL, historyStats, entryProfit, matchKey, resultIsDraw, leagueSettings, valueForOdds, MODEL_KEYS, critChecklist, signalReason } from './logic.js';
 
@@ -148,7 +148,7 @@ function render() {
       if (played.has(`${f.home}|${f.away}|${k}`)) continue; // ήδη ολοκληρωμένος
       const prior = L.results.filter((r) => !f.kickoff || !r.kickoff || r.kickoff < f.kickoff);
       const ev = evaluateMatch(f, prior, leagueSettings(state.settings, L.drawBase));
-      state.pickable.push({ key: matchKey(L.code, f.home, f.away, f.kickoff), league: L.code, leagueName: L.name, flag: L.flag, home: f.home, away: f.away, kickoff: f.kickoff, hasTime: f.hasTime !== false, pX: ev.crit.ev.pEst, odds: f.odds?.d, crit: critSnapshot(f.odds, ev), signal: ev.signal, pMkt: ev.noVig?.px ?? null });
+      state.pickable.push({ key: matchKey(L.code, f.home, f.away, f.kickoff), league: L.code, leagueName: L.name, flag: L.flag, home: f.home, away: f.away, kickoff: f.kickoff, hasTime: f.hasTime !== false, pX: ev.crit.ev.pEst, odds: f.odds?.d, crit: critSnapshot(f.odds, ev), signal: ev.signal, near: ev.near || null, pMkt: ev.noVig?.px ?? null });
       if (!shown) continue;
       const relaxed = relaxedBy(ev, f, prior, L);
       all.push({ f, ev, relaxed, league: L, started: f.kickoff && new Date(f.kickoff).getTime() < now, id: `m-${L.code}-${slug(f.home)}-${slug(f.away)}` });
@@ -875,11 +875,36 @@ function stakeModel() {
   const cands = stakeCandidates();
   const byKey = new Map(cands.map((m) => [m.key, m]));
   let keys = (state.stake.picks || []).filter((k) => byKey.has(k));
-  if (!state.stake.picks || (!keys.length && state.stake.picks.length)) keys = defaultPicks(cands);
-  const sel = keys.map((k) => byKey.get(k));
+  const pool = cands.filter((m) => m.signal === 'FULL' || m.signal === 'STRONG' || (state.stake.near && m.near));
+  const ranked = rankMatches(pool.map((m) => ({ ...m, odds: stakeOdds(m) })), state.criteria?.leagues?.ALL?.crit);
+  const rankOf = new Map(ranked.map((m) => [m.key, m]));
+  const n = state.stake.n || 5;
+  if (!state.stake.picks || (!keys.length && state.stake.picks.length)) keys = ranked.slice(0, n).map((m) => m.key);
+  const sel = keys.map((k) => byKey.get(k)).sort((a, b) => (rankOf.get(a.key)?.rank ?? 999) - (rankOf.get(b.key)?.rank ?? 999));
+  const compare = compareN(ranked.map((m) => ({ odds: m.odds, p: m.pMkt ?? m.pX })), state.stake.budget, state.stake.method);
+  const topKeys = (k) => ranked.slice(0, k).map((m) => m.key).sort().join('|');
+  const activeN = [...sel.map((x) => x.key)].sort().join('|') === topKeys(sel.length) && !Object.keys(state.stake.locks).length ? sel.length : null;
   const picks = sel.map((m) => ({ odds: stakeOdds(m), p: m.pMkt ?? m.pX, locked: state.stake.locks[m.key] != null, stake: state.stake.locks[m.key] }));
   const stakes = allocate(picks, state.stake.budget, state.stake.method);
-  return { cands, sel, picks, stakes, sum: sel.length ? stakeSummary(picks, stakes) : null };
+  return { cands, sel, picks, stakes, ranked, rankOf, compare, activeN, sum: sel.length ? stakeSummary(picks, stakes) : null };
+}
+const WHY_LABEL = { px: 'Χ αγοράς', close: 'Διαφορά 1–2', under: 'Under 2.5', team: 'Χ ομάδων', since: 'Χ που αργεί' };
+function whyHtml(r) {
+  if (!r?.prio?.parts?.length) return r?.prio?.score != null ? `<div class="why-rank muted small">Σειρά με βάση την πιθανότητα Χ της αγοράς.</div>` : '';
+  return `<div class="why-rank small"><span class="muted">Σε τέτοια ματς ήρθε Χ</span> <b>${pct0(r.prio.score)}</b><div class="why-chips">${r.prio.parts.map((p) => `<span class="cchip">${WHY_LABEL[p.key] || p.key} ${p.key === 'since' ? fmtNum(p.value, 1) : pct0(p.value)} → ${pct0(p.rate)}</span>`).join('')}</div></div>`;
+}
+function stakeCompareHtml(model) {
+  const { compare, activeN } = model;
+  if (!compare.length) return '';
+  const best = compare.reduce((a, c) => (c.pProfit != null && (a == null || c.pProfit > a.pProfit + 1e-9) ? c : a), null);
+  const rows = compare.map((c) => `<tr class="${c.n === activeN ? 'be' : ''}" data-stake-n="${c.n}">
+    <td><b>${c.n}</b>${best && c.n === best.n ? ' ★' : ''}</td>
+    <td class="num">${c.breakEven ? `${c.breakEven} Χ` : '—'}</td>
+    <td class="num ${c.net1 > 0 ? 'lv-pass' : 'lv-fail'}">${c.net1 == null ? '—' : eurS(c.net1)}</td>
+    <td class="num ${c.net2 == null ? '' : c.net2 > 0 ? 'lv-pass' : 'lv-fail'}">${c.net2 == null ? '—' : eurS(c.net2)}</td>
+    <td class="num"><b>${pct0(c.pProfit)}</b></td></tr>`).join('');
+  return `<table class="jtable stake-table stake-cmp"><thead><tr><th>Ματς</th><th class="num">Αρκούν</th><th class="num">1 Χ</th><th class="num">2 Χ</th><th class="num">Κέρδος</th></tr></thead><tbody>${rows}</tbody></table>
+    <p class="muted small">Πάντα οι πρώτοι της σειράς, με ${eur(state.stake.budget)} και «${state.stake.method === 'equal' ? 'Ίσα' : 'Ίδια επιστροφή'}». Πάτα μια γραμμή για να τη διαλέξεις. ★ = κερδίζεις πιο συχνά, όχι όμως το μεγαλύτερο ποσό. «Αρκούν» = πόσα Χ φέρνουν κέρδος, «1 Χ» και «2 Χ» = καθαρό αν έρθουν τόσα, «Κέρδος» = πιθανότητα κέρδους.</p>`;
 }
 function stakeResultsHtml(model) {
   const { sel, sum, stakes } = model;
@@ -921,15 +946,24 @@ function renderStake() {
   const box = $('#view-stake'); if (!box) return;
   const model = stakeModel();
   state.stakeModel = model;
-  const { cands, sel, stakes } = model;
+  const { cands, sel, stakes, rankOf, ranked } = model;
   const m = state.stake.method;
+  const nSeg = [1, 2, 3, 4, 5].map((k) => `<button type="button" role="radio" data-stake-n="${k}" aria-checked="${model.activeN === k}" class="${model.activeN === k ? 'on' : ''}" ${k > ranked.length ? 'disabled' : ''}>${k}</button>`).join('');
+  const rankBox = `<div class="rank-box">
+      <h3>Πόσα ματς να παίξω;</h3>
+      <p class="muted small">Τα σήματα μπαίνουν σε σειρά προτεραιότητας: πρώτα όσα μοιάζουν με αγώνες όπου το Χ ήρθε πιο συχνά στα τελευταία 5+ χρόνια (πιθανότητα Χ αγοράς, ισορροπία 1–2, Under 2.5, λίγο και το Χ των ομάδων). Σε ισοβαθμία, πρώτα η μεγαλύτερη απόδοση.</p>
+      <div class="seg seg-full stake-n" role="radiogroup" aria-label="Πόσα ματς">${nSeg}</div>
+      <label class="toggle small"><input type="checkbox" id="stake-near" ${state.stake.near ? 'checked' : ''}> Μαζί και τα «παρά λίγο»</label>
+      <div id="stake-compare">${stakeCompareHtml(model)}</div>
+      <p class="stake-alert warn small">Η σειρά ανεβάζει λίγο το πόσο συχνά έρχεται Χ, δεν εγγυάται κέρδος. Οι αποδόσεις ήδη «ξέρουν» τα περισσότερα από αυτά, γι' αυτό το αναμενόμενο μένει λίγο αρνητικό.</p>
+    </div>`;
   const inJ = (k) => state.bets.some((b) => b.key === k && b.pick === 'X');
   const rows = sel.map((x, i) => {
     const locked = state.stake.locks[x.key] != null;
     return `<li class="stake-row" data-key="${esc(x.key)}">
       <div class="stake-top">
-        <div class="stake-name"><span class="badge ${x.signal}">${SIGNAL_LABEL[x.signal]}</span> <b>${esc(x.home)} – ${esc(x.away)}</b>
-          <div class="muted small">${esc(x.flag || '')} ${esc(x.leagueName || '')} · ${esc(fmtKick(x.kickoff, x.hasTime))}${x.pMkt ? ` · P(Χ) αγοράς ${pct0(x.pMkt)}` : ''}${inJ(x.key) ? ' · <span class="lv-pass">✓ στο ημερολόγιο</span>' : ''}</div></div>
+        <div class="stake-name">${rankOf.get(x.key) ? `<span class="rank-no">#${rankOf.get(x.key).rank}</span> ` : ''}<span class="badge ${x.signal}">${SIGNAL_LABEL[x.signal]}</span> <b>${esc(x.home)} – ${esc(x.away)}</b>
+          <div class="muted small">${esc(x.flag || '')} ${esc(x.leagueName || '')} · ${esc(fmtKick(x.kickoff, x.hasTime))}${x.pMkt ? ` · P(Χ) αγοράς ${pct0(x.pMkt)}` : ''}${inJ(x.key) ? ' · <span class="lv-pass">✓ στο ημερολόγιο</span>' : ''}</div>${whyHtml(rankOf.get(x.key))}</div>
         <button type="button" class="btn icon mini-x" data-stake-remove="${esc(x.key)}" aria-label="Αφαίρεση ${esc(x.home)} – ${esc(x.away)}">✕</button>
       </div>
       <div class="stake-fields">
@@ -938,9 +972,10 @@ function renderStake() {
         <div class="stake-ret"><span class="muted small">Αν έρθει</span><b data-stake-ret="${esc(x.key)}">${eur(stakes[i] * stakeOdds(x))}</b></div>
       </div></li>`;
   }).join('');
-  const others = cands.filter((c) => !sel.includes(c)).sort((a, b) => SIGNAL_ORDER[a.signal] - SIGNAL_ORDER[b.signal] || (b.pMkt ?? 0) - (a.pMkt ?? 0));
+  const rk = (c) => rankOf.get(c.key)?.rank ?? 999;
+  const others = cands.filter((c) => !sel.includes(c)).sort((a, b) => rk(a) - rk(b) || SIGNAL_ORDER[a.signal] - SIGNAL_ORDER[b.signal] || (b.pMkt ?? 0) - (a.pMkt ?? 0));
   const addList = others.length ? `<details class="jgroup stake-add" ${sel.length ? '' : 'open'}><summary><h3>＋ Πρόσθεσε αγώνα (${others.length})</h3></summary>
-    <ul class="stake-add-list">${others.map((c) => `<li><button type="button" class="btn ghost wide" data-stake-add="${esc(c.key)}"><span class="badge ${c.signal}">${SIGNAL_LABEL[c.signal]}</span> <span class="teams">${esc(c.home)} – ${esc(c.away)}</span><span class="muted small">@ ${esc(fmtNum(stakeOdds(c)))}${c.pMkt ? ` · ${pct0(c.pMkt)}` : ''}</span></button></li>`).join('')}</ul></details>` : '';
+    <ul class="stake-add-list">${others.map((c) => `<li><button type="button" class="btn ghost wide" data-stake-add="${esc(c.key)}">${rankOf.get(c.key) ? `<span class="rank-no">#${rankOf.get(c.key).rank}</span>` : ''}<span class="badge ${c.signal}">${SIGNAL_LABEL[c.signal]}</span> <span class="teams">${esc(c.home)} – ${esc(c.away)}</span><span class="muted small">@ ${esc(fmtNum(stakeOdds(c)))}${c.pMkt ? ` · ${pct0(c.pMkt)}` : ''}</span></button></li>`).join('')}</ul></details>` : '';
   box.innerHTML = `<section class="summary mine">
     <h2>Κατανομή πονταρίσματος</h2>
     <p class="muted small">Μοιράζει ένα ποσό σε πολλά Χ. Με «Ίδια επιστροφή» όποιο Χ κι αν έρθει επιστρέφει περίπου το ίδιο ποσό, οπότε ξέρεις από πριν πόσα Χ χρειάζεσαι για κέρδος.</p>
@@ -952,12 +987,13 @@ function renderStake() {
       </div>
     </div>
     <p id="stake-err" class="err small" role="alert"></p>
+    ${rankBox}
     ${sel.length ? '' : `<div class="empty">${cands.length ? 'Δεν έχεις διαλέξει αγώνα. Πρόσθεσε από τη λίστα από κάτω.' : 'Δεν υπάρχουν αγώνες με απόδοση Χ που να μην έχουν ξεκινήσει σε αυτή την περίοδο.'}</div>`}
     <ul class="stake-list">${rows}</ul>
     ${addList}
     ${sel.length ? `<p class="muted small">Γράψε την απόδοση της εταιρείας σου αν διαφέρει (κενό = μέση αγοράς). Αν αλλάξεις ένα ποσό με το χέρι, κλειδώνει 🔒 και τα υπόλοιπα μοιράζουν ό,τι μένει.</p>` : ''}
     <div id="stake-results">${stakeResultsHtml(model)}</div>
-    <button type="button" class="btn ghost" id="btn-stake-reset">↺ Πίσω στα σήματα, χωρίς κλειδώματα</button>
+    <button type="button" class="btn ghost" id="btn-stake-reset">↺ Πίσω στους πρώτους της σειράς, χωρίς κλειδώματα</button>
   </section>`;
 }
 /** Ενημέρωση μόνο των αποτελεσμάτων και των ποσών, χωρίς να χάνεται το πεδίο που γράφεις. */
@@ -970,12 +1006,15 @@ function refreshStakeOutputs() {
     if (r) r.textContent = eur(model.stakes[i] * stakeOdds(x));
   });
   $('#stake-results').innerHTML = stakeResultsHtml(model);
+  $('#stake-compare').innerHTML = stakeCompareHtml(model);
 }
 const stakeKeys = () => state.stakeModel?.sel.map((x) => x.key) ?? [];
 document.addEventListener('click', (e) => {
   const go = e.target.closest('[data-goto]');
   if (go) { state.view = go.dataset.goto; store.set('ds.view', state.view); render(); window.scrollTo(0, 0); return; }
   if (!e.target.closest('#view-stake')) return;
+  const nb = e.target.closest('[data-stake-n]');
+  if (nb && !nb.disabled) { state.stake.n = +nb.dataset.stakeN; state.stake.picks = null; state.stake.locks = {}; saveStake(); renderStake(); return; }
   const meth = e.target.closest('[data-stake-method]');
   if (meth) { state.stake.method = meth.dataset.stakeMethod; saveStake(); renderStake(); return; }
   const rm = e.target.closest('[data-stake-remove]');
@@ -1020,6 +1059,7 @@ document.addEventListener('input', (e) => {
   }
 });
 // Όταν φεύγεις από ένα πεδίο, ξαναχτίζεται η λίστα (κλειδαριές, κενά πεδία)
+document.addEventListener('change', (e) => { if (e.target.id === 'stake-near') { state.stake.near = e.target.checked; state.stake.picks = null; saveStake(); renderStake(); } });
 document.addEventListener('change', (e) => { if (e.target.closest?.('#view-stake') && (e.target.dataset.stakeAmt || e.target.dataset.stakeOdds || e.target.id === 'stake-budget')) render(); });
 
 // ---------- Events ----------

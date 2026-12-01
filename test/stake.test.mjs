@@ -1,6 +1,6 @@
 import test from 'node:test';
 import assert from 'node:assert/strict';
-import { allocate, roundToStep, scenarios, summary, poissonBinomial, defaultPicks } from '../public/stake.js';
+import { allocate, roundToStep, scenarios, summary, poissonBinomial } from '../public/stake.js';
 
 const sum = (a) => Math.round(a.reduce((x, y) => x + y, 0) * 100) / 100;
 const P = (odds, p = 1 / odds / 1.06) => ({ odds, p });
@@ -64,9 +64,42 @@ test('σενάρια με ίσα ποσά: εύρος επιστροφής αν�
   assert.equal(rows[2].min, 65);
 });
 
-test('προεπιλογή: FULL πρώτα, μετά STRONG με το πιο πιθανό Χ, ως 5', () => {
-  const m = (key, signal, pMkt, odds = 3) => ({ key, signal, pMkt, odds });
-  const keys = defaultPicks([m('a', 'STRONG', 0.28), m('b', 'NONE', 0.4), m('c', 'FULL', 0.25), m('d', 'STRONG', 0.31), m('e', 'STRONG', 0.3, null),
-    m('f', 'STRONG', 0.2), m('g', 'STRONG', 0.21), m('h', 'STRONG', 0.22)]);
-  assert.deepEqual(keys, ['c', 'd', 'a', 'h', 'g']);
+import { rateAt, priority, rankMatches, compareN } from '../public/stake.js';
+const TABLE = [
+  { key: 'px', lift: 0.15, buckets: [{ lo: 0.3, hi: 0.48, n: 10, rate: 0.33 }, { lo: 0.28, hi: 0.3, n: 10, rate: 0.31 }, { lo: 0.06, hi: 0.24, n: 10, rate: 0.18 }] },
+  { key: 'close', lift: 0.14, buckets: [{ lo: 0, hi: 0.08, n: 10, rate: 0.32 }, { lo: 0.4, hi: 0.9, n: 10, rate: 0.18 }] },
+  { key: 'since', lift: -0.01, buckets: [{ lo: 0, hi: 1, n: 10, rate: 0.9 }] },
+];
+
+test('ποσοστό Χ ζώνης: παρεμβολή ανάμεσα στα κέντρα, σταθερό στις άκρες', () => {
+  const b = TABLE[0].buckets;
+  assert.equal(rateAt(b, 0.5), 0.33); assert.equal(rateAt(b, 0.1), 0.18);
+  assert.ok(Math.abs(rateAt(b, 0.29) - 0.31) < 1e-12);
+  assert.ok(rateAt(b, 0.35) > 0.31 && rateAt(b, 0.35) < 0.33);
+  assert.equal(rateAt(b, null), null);
+});
+
+test('σκορ: μέσος όρος με βάρος το lift, χωρίς τα κριτήρια με αρνητικό lift', () => {
+  const p = priority({ px: 0.5, close: 0.0, since: 0.5 }, TABLE);
+  assert.ok(Math.abs(p.score - (0.15 * 0.33 + 0.14 * 0.32) / 0.29) < 1e-12);
+  assert.deepEqual(p.parts.map((x) => x.key), ['px', 'close']);
+  assert.equal(priority({ px: 0.27 }, null).score, 0.27); // χωρίς πίνακα: αγορά
+});
+
+test('κατάταξη: πρώτα το σκορ, σε ισοπαλία η μεγαλύτερη απόδοση', () => {
+  const r = rankMatches([
+    { key: 'low', crit: { px: 0.2, close: 0.6 }, odds: 4 },
+    { key: 'a', crit: { px: 0.4, close: 0.02 }, odds: 3.0 },
+    { key: 'b', crit: { px: 0.45, close: 0.01 }, odds: 3.2 },
+  ], TABLE);
+  assert.deepEqual(r.map((m) => m.key), ['b', 'a', 'low']); // a,b ίδιο σκορ (άκρη ζώνης) → μεγαλύτερη απόδοση
+  assert.equal(r[0].rank, 1);
+});
+
+test('σύγκριση 1..5: με 2 ή 3 ματς ένα Χ αρκεί, με 4–5 χρειάζονται 2', () => {
+  const picks = [3.1, 3.1, 3.1, 3.1, 3.1].map((o) => ({ odds: o, p: 0.3 }));
+  const c = compareN(picks, 50);
+  assert.deepEqual(c.map((x) => x.breakEven), [1, 1, 1, 2, 2]);
+  assert.ok(Math.abs(c[1].pProfit - (1 - 0.7 ** 2)) < 1e-9);
+  assert.ok(c[2].net1 > 0 && c[2].net1 < 3); // 3 ματς: 1 Χ = μικρό κέρδος
 });
