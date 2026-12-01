@@ -182,9 +182,6 @@ export function liveIndicators({ code, f, prior = [], other = [], manual = {} })
   return out;
 }
 
-// ---------- Αποτελέσματα ελέγχου ----------
-// Συμπληρώνονται από τα αποτελέσματα του scripts/indicators-research.mjs (εκπαίδευση 21/22–23/24, έλεγχος 24/25 και μετά).
-// rank: true = μπαίνει στην κατάταξη σημάτων. Μπαίνει μόνο ό,τι πρόσθεσε Χ πέρα από την ίδια απόδοση στον έλεγχο.
-export const RESEARCH = {
-  date: null,
-};
+// Αποτελέσματα ελέγχου: scripts/indicators-research.mjs (Actions → «Έρευνα νέων δεικτών»), 1/12/2026,
+// εκπαίδευση 21/22–23/24, έλεγχος 24/25–26/27. Οι ετυμηγορίες είναι στα CRITERIA (criteria.js, πεδίο note)
+// και η μόνη αλλαγή στην κατάταξη είναι το STAKES_PENALTY (stake.js).

@@ -1178,7 +1178,7 @@ function critCard(a, rank, maxLift) {
     </summary>
     <div class="detail">
       <p class="muted small">Όλοι οι αγώνες (${a.n}) χωρισμένοι σε ${parts} ίσες ομάδες ανάλογα με την τιμή. Πρώτη γραμμή = η πιο ευνοϊκή για Χ.</p>
-      <table class="jtable crit-table"><thead><tr><th>${c.fmt === 'pct' ? 'Τιμή' : c.unit ? `Τιμή (${esc(c.unit)})` : 'Αγώνες χωρίς Χ'}</th><th class="num">Αγώνες</th><th class="num">Χ στους 100</th><th class="num">Περίμεναν</th></tr></thead><tbody>${rows}</tbody></table>
+      <table class="jtable crit-table"><thead><tr><th>${c.key === 'since' ? 'Αγώνες χωρίς Χ' : c.unit ? `Τιμή (${esc(c.unit)})` : 'Τιμή'}</th><th class="num">Αγώνες</th><th class="num">Χ στους 100</th><th class="num">Περίμεναν</th></tr></thead><tbody>${rows}</tbody></table>
       ${seasons}
     </div></details></li>`;
 }
@@ -1356,8 +1356,8 @@ function stakeModel() {
 }
 const WHY_LABEL = { px: 'Χ αγοράς', close: 'Διαφορά 1–2', under: 'Under 2.5', team: 'Χ ομάδων', since: 'Χ που αργεί' };
 function whyHtml(r) {
-  if (!r?.prio?.parts?.length) return r?.prio?.score != null ? `<div class="why-rank muted small">Σειρά με βάση την πιθανότητα Χ της αγοράς.</div>` : '';
-  return `<div class="why-rank small"><span class="muted">Σε τέτοια ματς ήρθε Χ</span> <b>${pct0(r.prio.score)}</b><div class="why-chips">${r.prio.parts.map((p) => `<span class="cchip">${WHY_LABEL[p.key] || p.key} ${p.key === 'since' ? fmtNum(p.value, 1) : pct0(p.value)} → ${pct0(p.rate)}</span>`).join('')}</div></div>`;
+  if (!r?.prio?.parts?.length && !r?.prio?.adj?.length) return r?.prio?.score != null ? `<div class="why-rank muted small">Σειρά με βάση την πιθανότητα Χ της αγοράς.</div>` : '';
+  return `<div class="why-rank small"><span class="muted">Σε τέτοια ματς ήρθε Χ</span> <b>${pct0(r.prio.score)}</b><div class="why-chips">${r.prio.parts.map((p) => `<span class="cchip">${WHY_LABEL[p.key] || p.key} ${p.key === 'since' ? fmtNum(p.value, 1) : pct0(p.value)} → ${pct0(p.rate)}</span>`).join('')}${(r.prio.adj || []).map(() => '<span class="cchip lv-fail">Μόνο η μία παίζει για κάτι −5</span>').join('')}</div></div>`;
 }
 function stakeCompareHtml(model) {
   const { compare, activeN } = model;

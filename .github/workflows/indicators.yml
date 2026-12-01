@@ -1,8 +1,6 @@
 name: Έρευνα νέων δεικτών
 on:
   workflow_dispatch: {}   # χειροκίνητα: Actions → «Έρευνα νέων δεικτών» → Run workflow
-  push:
-    branches: ['claude/project-thread-a4whfr']   # ΠΡΟΣΩΡΙΝΟ: για τον πρώτο έλεγχο, αφαιρείται πριν το merge
 permissions:
   contents: read
 jobs:

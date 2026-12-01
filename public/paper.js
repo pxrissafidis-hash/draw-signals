@@ -4,6 +4,7 @@
 // Καθαρές συναρτήσεις (χωρίς DOM, χωρίς δίκτυο): κοινές για το script, το app και τα tests.
 import { DEFAULT_SETTINGS, evaluateMatch, matchKey, leagueSettings } from './logic.js';
 import { critSnapshot } from './criteria.js';
+import { stakesCount } from './indicators.js';
 import { rankMatches, allocate } from './stake.js';
 import { weekOf } from './journal.js';
 
@@ -56,7 +57,7 @@ export function paperCandidates(data, critTable, now, win = weekendWindow(now)) 
         key: matchKey(L.code, f.home, f.away, f.kickoff), league: L.code, leagueName: L.name, flag: L.flag,
         home: f.home, away: f.away, kickoff: f.kickoff, signal: ev.signal,
         odds: odds.d, dMax: odds.dMax ?? null, src: odds.src1x2 ?? null, pMkt: ev.noVig?.px ?? null,
-        crit: critSnapshot(odds, ev),
+        crit: critSnapshot(odds, { ...ev, ind: { stakes: stakesCount(L.code, prior, f.home, f.away) } }),
       });
     }
   }

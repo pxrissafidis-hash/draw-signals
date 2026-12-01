@@ -74,7 +74,7 @@ test('Κριτήρια: η κίνηση συγκρίνεται με την αγ�
   for (let i = 0; i < 100; i++) list.push({ move: -0.02, px: 0.27, pxc: 0.25, draw: i < 25 });
   const a = analyzeCriterion(list, CRIT_BY_KEY.move, 2);
   near(a.buckets[0].exp, 0.28); near(a.edge, 0.02);
-  assert.equal(rangeLabel({ lo: 0.012, hi: 0.03 }, CRIT_BY_KEY.move), '+1,2–+3,0');
+  assert.equal(rangeLabel({ lo: 0.012, hi: 0.03 }, CRIT_BY_KEY.move), '+1,2 έως +3,0');
   assert.equal(rangeLabel({ lo: 1, hi: 1 }, CRIT_BY_KEY.derby), 'Ναι');
   assert.equal(rangeLabel({ lo: 0, hi: 2 }, CRIT_BY_KEY.stakes), '0–2');
 });
@@ -126,4 +126,14 @@ test('δείκτες αγώνα στο app: χειροκίνητα ντέρμπ�
   const b = liveIndicators({ code: 'G1', f, manual: { derby: false, tiredH: true, attA: true } });
   assert.equal(b.derby, 0); assert.equal(b.rest, null, 'μόνο η μία ομάδα γνωστή'); assert.equal(b.abs, 1);
   assert.equal(b.detail.rest.home.rest.days, 3);
+});
+
+test('κατάταξη: μόνο η μία ομάδα χωρίς κίνητρο κατεβαίνει 5 μονάδες, οι άλλοι δείκτες δεν αλλάζουν τίποτα', async () => {
+  const { priority, STAKES_PENALTY } = await import('../public/stake.js');
+  const table = [{ key: 'px', lift: 0.15, buckets: [{ lo: 0.2, hi: 0.2, n: 10, rate: 0.2 }, { lo: 0.3, hi: 0.3, n: 10, rate: 0.3 }] },
+    { key: 'derby', lift: 0.5, buckets: [{ lo: 0, hi: 0, n: 10, rate: 0.1 }, { lo: 1, hi: 1, n: 10, rate: 0.9 }] }];
+  const a = priority({ px: 0.3, derby: 1 }, table), b = priority({ px: 0.3, derby: 0, stakes: 1 }, table);
+  near(a.score, 0.3, 1e-9);
+  near(b.score, 0.3 - STAKES_PENALTY, 1e-9); assert.equal(b.adj.length, 1);
+  near(priority({ px: 0.3, stakes: 2 }, table).score, 0.3);
 });
