@@ -95,9 +95,18 @@ export async function run({ prev, data, now = new Date(), topic = '', send }) {
   const { events, state } = computeAlerts(prev, data, { now });
   const log = Array.isArray(prev?.log) ? prev.log : [];
   let push = 'none';
-  if (events.length && isQuiet(now)) {
+  const welcome = !!topic && !prev?.topicSet;
+  if ((events.length || welcome) && isQuiet(now)) {
     // Ώρες ησυχίας: δεν σημειώνουμε τίποτα ως σταλμένο, φεύγουν στην επόμενη ενημέρωση.
-    return { out: { updatedAt: now.toISOString(), push: 'quiet', state: carryOld(prev, state), log }, events, push: 'quiet' };
+    return { out: { updatedAt: now.toISOString(), push: 'quiet', topicSet: !!prev?.topicSet, state: carryOld(prev, state), log }, events, push: 'quiet' };
+  }
+  if (welcome) {
+    // Πρώτη φορά με θέμα ntfy: ένα μήνυμα επιβεβαίωσης με τα σήματα που ισχύουν τώρα.
+    try { await send(welcomeMessage(state, data, topic)); } catch (e) { console.log(`ntfy σφάλμα: ${e.message || e}`); return { out: { updatedAt: now.toISOString(), push: 'error', topicSet: false, state: carryOld(prev, state), log }, events, push: 'error' }; }
+    markSent(state, events);
+    for (const s of Object.values(state)) if (isSig(s.signal)) { s.sentSignal = s.signal; s.sentBest = s.best; }
+    log.unshift(...events.map((e) => ({ ...e, at: now.toISOString(), push: 'sent' })));
+    return { out: { updatedAt: now.toISOString(), push: 'welcome', topicSet: true, state, log: log.slice(0, LOG_MAX) }, events, push: 'welcome' };
   }
   if (events.length) {
     if (topic) {
@@ -109,7 +118,15 @@ export async function run({ prev, data, now = new Date(), topic = '', send }) {
       log.unshift(...events.map((e) => ({ ...e, at: now.toISOString(), push })));
     }
   }
-  return { out: { updatedAt: now.toISOString(), push, state: push === 'error' ? carryOld(prev, state) : state, log: log.slice(0, LOG_MAX) }, events, push };
+  return { out: { updatedAt: now.toISOString(), push, topicSet: !!topic, state: push === 'error' ? carryOld(prev, state) : state, log: log.slice(0, LOG_MAX) }, events, push };
+}
+/** Μήνυμα ενεργοποίησης: επιβεβαιώνει ότι το GitHub φτάνει στο κινητό και δείχνει τα σήματα που ισχύουν. */
+export function welcomeMessage(state, data, topic) {
+  const name = {}; for (const L of data.leagues || []) name[L.code] = L.name;
+  const sig = Object.entries(state).filter(([, s]) => isSig(s.signal)).sort((a, b) => a[1].kickoff.localeCompare(b[1].kickoff));
+  const lines = sig.slice(0, 12).map(([k, s]) => { const [code, home, away] = k.split('|'); return `${s.signal}: ${home} – ${away} (${name[code] || code}, ${when(s.kickoff)})${s.best ? ` · Χ ${fmtOdds(s.best)}` : ''}`; });
+  if (sig.length > lines.length) lines.push(`…και ${sig.length - lines.length} ακόμα στο app`);
+  return { topic, title: 'Draw Signals: οι ειδοποιήσεις ενεργοποιήθηκαν ✅', message: `Από εδώ και πέρα θα έρχεται μήνυμα για κάθε νέο σήμα, άνοδο απόδοσης ή σήμα που χάθηκε.\n${sig.length ? `Σήματα τώρα (${sig.length}):\n${lines.join('\n')}` : 'Αυτή τη στιγμή δεν υπάρχει σήμα.'}`, tags: ['soccer'], priority: 3, click: APP_URL };
 }
 /** Κρατάει τα «σταλμένα» της προηγούμενης φοράς (για ώρες ησυχίας / αποτυχία αποστολής). */
 function carryOld(prev, state) {
@@ -131,6 +148,6 @@ if (process.argv[1] && fileURLToPath(import.meta.url) === path.resolve(process.a
   const topic = (process.env.NTFY_TOPIC || '').trim();
   const { out, events, push } = await run({ prev, data, topic, send: ntfySend });
   await writeFile(path.join(dir, 'alerts.json'), JSON.stringify(out, null, 1));
-  console.log(`Ειδοποιήσεις: ${events.length} αλλαγές · αποστολή: ${{ none: 'τίποτα για αποστολή', sent: 'στάλθηκε', off: 'δεν έχει ρυθμιστεί NTFY_TOPIC', quiet: 'ώρες ησυχίας, αργότερα', error: 'σφάλμα, ξανά την επόμενη φορά' }[push]}`);
+  console.log(`Ειδοποιήσεις: ${events.length} αλλαγές · αποστολή: ${{ none: 'τίποτα για αποστολή', sent: 'στάλθηκε', welcome: 'στάλθηκε μήνυμα ενεργοποίησης', off: 'δεν έχει ρυθμιστεί NTFY_TOPIC', quiet: 'ώρες ησυχίας, αργότερα', error: 'σφάλμα, ξανά την επόμενη φορά' }[push]}`);
   for (const e of events) console.log('  ' + eventLine(e));
 }

@@ -1095,6 +1095,7 @@ function renderNotify() {
   const t = state.ntfyTopic;
   const last = state.alerts?.log?.[0];
   const status = !state.alerts ? 'Δεν έχει τρέξει ακόμη ο έλεγχος αλλαγών.'
+    : state.alerts.topicSet ? `Οι ειδοποιήσεις είναι ενεργές.${last?.push === 'sent' ? ` Τελευταία αλλαγή: ${fmtStamp(last.at)}.` : ''}`
     : last?.push === 'sent' ? `Οι ειδοποιήσεις είναι ενεργές. Τελευταία αποστολή: ${fmtStamp(last.at)}.`
     : last?.push === 'off' ? 'Οι ειδοποιήσεις δεν έχουν ενεργοποιηθεί ακόμη στο GitHub (λείπει το NTFY_TOPIC). Οι αλλαγές φαίνονται στη «Σύνοψη» → «Τελευταίες αλλαγές».'
     : 'Ο έλεγχος αλλαγών τρέχει σε κάθε ενημέρωση δεδομένων.';
