@@ -42,6 +42,7 @@ const state = {
   league: store.get('ds.league', 'ALL'),
   range: store.get('ds.range', 'weekend'),
   onlySignals: store.get('ds.onlySignals', false),
+  sigSort: store.get('ds.sigSort', 'x'), // σειρά σημάτων στη Σύνοψη: x = πιο πιθανό Χ, tier = FULL πρώτα, time = ώρα
   theme: store.get('ds.theme', 'auto'),
   criteria: null,
   critSrc: store.get('ds.critSrc', 'all'),
@@ -174,7 +175,7 @@ function render() {
       if (!shown) continue;
       const relaxed = relaxedBy(ev, f, prior, L);
       const stakes = matchStakes(L.code, prior, f.home, f.away);
-      all.push({ f, ev, relaxed, stakes, league: L, started: f.kickoff && new Date(f.kickoff).getTime() < now, id: `m-${L.code}-${slug(f.home)}-${slug(f.away)}` });
+      all.push({ key: matchKey(L.code, f.home, f.away, f.kickoff), f, ev, relaxed, stakes, league: L, started: f.kickoff && new Date(f.kickoff).getTime() < now, id: `m-${L.code}-${slug(f.home)}-${slug(f.away)}` });
     }
   }
   // Και πρόσφατοι αγώνες του ιστορικού, για όσους καταγράφουν μετά τη σέντρα
@@ -183,6 +184,8 @@ function render() {
     if (state.hidden.includes(e.league) || (dayKey(e.kickoff) || '') < since || state.pickable.some((p) => p.key === e.key)) continue;
     state.pickable.push({ key: e.key, league: e.league, leagueName: e.leagueName, flag: e.flag, home: e.home, away: e.away, kickoff: e.kickoff, hasTime: true, pX: e.pX, odds: e.odds?.d, crit: critSnapshot(e.odds) });
   }
+  const ranks = signalRanking();
+  for (const x of all) { const r = ranks.get(x.key); if (r) { x.rank = r.rank; x.prio = r.prio; } }
   renderSummary(all);
   renderUpcomingNote(d, all, now);
   renderLeagues(all);
@@ -264,13 +267,28 @@ function renderChips() {
 }
 
 const nearLine = (x) => `<li><a href="#${x.id}"><span class="badge NEAR">ΠΑΡΑ ΛΙΓΟ · κόπηκε: ${esc(CRIT_LABEL[x.ev.near])}</span><span class="teams">${esc(x.f.home)} – ${esc(x.f.away)}</span><span class="muted small">${esc(x.league.name)} · ${esc(fmtKick(x.f.kickoff, x.f.hasTime))}</span></a></li>`;
+const SIG_SORTS = [['x', 'Πιο πιθανό Χ'], ['tier', 'FULL πρώτα'], ['time', 'Ώρα αγώνα']];
+const TOP_N = 3;
+const byKick = (a, b) => String(a.f.kickoff).localeCompare(String(b.f.kickoff));
+const byRank = (a, b) => (a.rank ?? 999) - (b.rank ?? 999) || byKick(a, b);
+/** Σειρά σημάτων στη Σύνοψη. Όσα ξεκίνησαν πάνε πάντα στο τέλος (δεν παίζονται πια). */
+function sortSignals(list, mode) {
+  const cmp = mode === 'time' ? byKick : mode === 'tier' ? (a, b) => SIGNAL_ORDER[a.ev.signal] - SIGNAL_ORDER[b.ev.signal] || byRank(a, b) : byRank;
+  return [...list].sort((a, b) => (a.started - b.started) || cmp(a, b));
+}
 function renderSummary(all) {
   const full = all.filter((x) => x.ev.signal === 'FULL');
   const strong = all.filter((x) => x.ev.signal === 'STRONG');
   const near = all.filter((x) => x.ev.signal === 'NONE' && x.ev.near);
   const none = all.length - full.length - strong.length;
-  const line = (x) => `<li><a href="#${x.id}"><span class="badge ${x.ev.signal}">${SIGNAL_LABEL[x.ev.signal]}</span>${x.relaxed ? '<span class="badge RELAXED">⚠ χαλαρωμένο όριο</span>' : ''}<span class="teams">${esc(x.f.home)} – ${esc(x.f.away)}</span><span class="muted small">${esc(x.league.name)} · ${esc(fmtKick(x.f.kickoff, x.f.hasTime))}</span></a></li>`;
-  const sorted = [...full, ...strong].sort((a, b) => SIGNAL_ORDER[a.ev.signal] - SIGNAL_ORDER[b.ev.signal] || String(a.f.kickoff).localeCompare(String(b.f.kickoff)));
+  const mode = SIG_SORTS.some(([k]) => k === state.sigSort) ? state.sigSort : 'x';
+  const rankTag = (x) => (x.rank ? `<span class="rank ${x.rank <= TOP_N ? 'top' : ''}" title="Θέση στην κατάταξη">#${x.rank}</span>` : '');
+  const chance = (x) => (x.prio?.score != null ? ` · Χ <span class="xchance">~${(x.prio.score * 100).toFixed(1).replace('.', ',')}%</span>` : '');
+  const line = (x) => `<li class="${x.rank && x.rank <= TOP_N ? 'top3' : ''}${x.started ? ' started' : ''}"><a href="#${x.id}">${rankTag(x)}<span class="badge ${x.ev.signal}">${SIGNAL_LABEL[x.ev.signal]}</span>${x.relaxed ? '<span class="badge RELAXED">⚠ χαλαρωμένο όριο</span>' : ''}<span class="teams">${esc(x.f.home)} – ${esc(x.f.away)}</span><span class="muted small">${esc(x.league.name)} · ${esc(fmtKick(x.f.kickoff, x.f.hasTime))}${x.started ? ' · ξεκίνησε' : chance(x)}</span></a></li>`;
+  const sorted = sortSignals([...full, ...strong], mode);
+  const sortRow = sorted.length > 1 ? `<div class="sort-row" role="group" aria-label="Σειρά σημάτων"><span class="muted small">Σειρά:</span>${SIG_SORTS.map(([k, l]) => `<button type="button" class="chip ${mode === k ? 'on' : ''}" data-sigsort="${k}" aria-pressed="${mode === k}">${l}</button>`).join('')}</div>` : '';
+  const hasScore = sorted.some((x) => x.prio?.score != null);
+  const note = sorted.length ? `<p class="muted small">#1 = το πιο ισχυρό σήμα, δηλαδή το πιο πιθανό Χ${hasScore && state.criteria ? ' (σε παρόμοιους αγώνες των τελευταίων σεζόν ήρθε Χ τόσο συχνά)' : ' (πιθανότητα Χ της αγοράς)'}. Τα ${TOP_N} πρώτα έχουν χρωματιστή γραμμή. Η αρίθμηση μετράει όλα τα πρωταθλήματα που βλέπεις και είναι ίδια με την «Κατανομή».</p>` : '';
   $('#summary').innerHTML = `
     <h2>Σύνοψη</h2>
     <div class="counts">
@@ -279,7 +297,8 @@ function renderSummary(all) {
       <span class="badge NONE">NO SIGNAL: ${none}</span>
       <span class="badge NEAR">ΠΑΡΑ ΛΙΓΟ: ${near.length}</span>
     </div>
-    ${sorted.length ? `<ul>${sorted.map(line).join('')}</ul><button type="button" class="btn wide stake-go" data-goto="stake">💶 Κατανομή ποσού στα σήματα →</button>` : `<p class="muted small">${all.length ? 'Κανένα FULL ή STRONG σήμα σε αυτή την περίοδο.' : 'Δεν υπάρχουν αγώνες με πρόγραμμα σε αυτή την περίοδο.'}</p>`}
+    ${sortRow}
+    ${sorted.length ? `<ul>${sorted.map(line).join('')}</ul>${note}<button type="button" class="btn wide stake-go" data-goto="stake">💶 Κατανομή ποσού στα σήματα →</button>` : `<p class="muted small">${all.length ? 'Κανένα FULL ή STRONG σήμα σε αυτή την περίοδο.' : 'Δεν υπάρχουν αγώνες με πρόγραμμα σε αυτή την περίοδο.'}</p>`}
     ${near.length ? `<h3 class="sub">Παρά λίγο <span class="muted small">(κόβονται σε ένα μόνο κριτήριο, δεν είναι σήμα)</span></h3><ul>${near.map(nearLine).join('')}</ul>` : ''}
     ${alertsHtml()}
     <p class="muted small">Ενημέρωση δεδομένων: ${esc(fmtStamp(state.data.generatedAt))}</p>`;
@@ -468,7 +487,7 @@ function card(x) {
     <summary>
       <div class="card-top">
         <div><div class="teams">${esc(f.home)} – ${esc(f.away)}</div><div class="when">${esc(fmtKick(f.kickoff, f.hasTime))}${x.started ? ' · ξεκίνησε, αναμένεται αποτέλεσμα' : ''}</div></div>
-        <span class="badge ${ev.signal}">${SIGNAL_LABEL[ev.signal]}</span>
+        <span class="tags">${x.rank ? `<span class="rank ${x.rank <= TOP_N ? 'top' : ''}" title="Θέση στην κατάταξη σημάτων">#${x.rank}</span>` : ''}<span class="badge ${ev.signal}">${SIGNAL_LABEL[ev.signal]}</span></span>
       </div>
       ${ev.near ? `<div class="near-note">Παρά λίγο: θα ήταν σήμα, αλλά κόπηκε σε ένα κριτήριο: <b>${esc(CRIT_LABEL[ev.near])}</b></div>` : ''}
       ${x.relaxed ? `<div class="relaxed-note">⚠ Σήμα μόνο χάρη σε χαλαρωμένο όριο. Με τα προεπιλεγμένα όρια θα ήταν <b>${SIGNAL_LABEL[x.relaxed.baseSignal]}</b>.<br>Πατάει σε: ${x.relaxed.reasons.map(esc).join(' · ') || 'συνδυασμό αλλαγμένων ορίων'}</div>` : ''}
@@ -1207,6 +1226,12 @@ function stakeCandidates() {
 }
 /** Η απόδοσή σου (ίδια με το «Η απόδοσή μου στο Χ» της κάρτας), αλλιώς η μέση της αγοράς. */
 function stakeOdds(m) { const o = parseNum(state.myOdds[m.key]); return o > 1 ? o : m.odds; }
+/** Κατάταξη των σημάτων (FULL/STRONG που δεν ξεκίνησαν), με το ίδιο σκορ που χρησιμοποιεί η «Κατανομή». */
+function signalRanking() {
+  const now = Date.now();
+  const pool = (state.pickable || []).filter((m) => (m.signal === 'FULL' || m.signal === 'STRONG') && !(Date.parse(m.kickoff) < now));
+  return new Map(rankMatches(pool.map((m) => ({ ...m, odds: stakeOdds(m) })), state.criteria?.leagues?.ALL?.crit).map((m) => [m.key, m]));
+}
 function stakeModel() {
   const cands = stakeCandidates();
   const byKey = new Map(cands.map((m) => [m.key, m]));
@@ -1381,6 +1406,8 @@ function refreshStakeOutputs() {
 }
 const stakeKeys = () => state.stakeModel?.sel.map((x) => x.key) ?? [];
 document.addEventListener('click', (e) => {
+  const ss = e.target.closest('[data-sigsort]');
+  if (ss) { state.sigSort = ss.dataset.sigsort; store.set('ds.sigSort', state.sigSort); render(); return; }
   const go = e.target.closest('[data-goto]');
   if (go) {
     state.view = go.dataset.goto; store.set('ds.view', state.view);
