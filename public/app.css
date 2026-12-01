@@ -225,3 +225,12 @@ code { font-size: 12px; background: var(--surface-2); padding: 1px 4px; border-r
 .season { display: inline-flex; flex-direction: column; align-items: center; min-width: 52px; padding: 4px 6px; border-radius: 8px; background: var(--surface-2); font-size: 13px; font-weight: 700; }
 .season small { font-weight: 400; color: var(--text-muted); font-size: 11px; }
 @media (max-width: 420px) { .tabs button { font-size: 14px; padding: 0 2px; } .crit-table { font-size: 12px; } .crit-table td, .crit-table th { padding: 5px 3px; } }
+/* Κάρτα: κριτήρια με μια ματιά */
+.crit-chips-row { display: flex; flex-wrap: wrap; gap: 4px; margin-top: 8px; }
+.cchip { font-size: 12px; padding: 2px 8px; border-radius: 999px; background: var(--surface-2); white-space: nowrap; }
+.cchip.near { outline: 2px solid var(--near); background: var(--near-bg); }
+.why-list { list-style: none; margin: 6px 0 0; padding: 0; }
+.detail .why-list li { display: flex; gap: 8px; padding: 6px 8px; margin: 4px 0; border-radius: 8px; background: var(--surface-2); }
+.detail .why-list li::before { content: none; }
+.why-list li.near { outline: 2px solid var(--near); }
+.why-list .mark { font-weight: 700; width: 14px; flex-shrink: 0; }

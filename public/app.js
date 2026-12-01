@@ -1,6 +1,6 @@
 import { migrateBet, outcomeOf, betProfit, journalStats, groupStats, weekOf, weekLabel, validateBet, mergeBets, newId, parseNum, PICKS, STATUS_LABEL } from './journal.js';
 import { CRIT_BY_KEY, critFromOdds, analyzeAll, rangeLabel } from './criteria.js';
-import { DEFAULT_SETTINGS, evaluateMatch, formatProfile, fmtPct, fmtNum, fmtSigned, SIGNAL_LABEL, CRIT_LABEL, historyStats, entryProfit, matchKey, resultIsDraw, leagueSettings, valueForOdds, MODEL_KEYS } from './logic.js';
+import { DEFAULT_SETTINGS, evaluateMatch, formatProfile, fmtPct, fmtNum, fmtSigned, SIGNAL_LABEL, CRIT_LABEL, historyStats, entryProfit, matchKey, resultIsDraw, leagueSettings, valueForOdds, MODEL_KEYS, critChecklist, signalReason } from './logic.js';
 
 // Σύνδεσμος για χειροκίνητη λήψη νέων δεδομένων στο GitHub (μόνο για τον ιδιοκτήτη). Συμπληρώνεται στο deploy.
 const UPDATE_URL = 'https://github.com/pxrissafidis-hash/draw-signals/actions/workflows/update.yml';
@@ -287,8 +287,12 @@ function myOddsBox(key, p) {
 function card(x) {
   const { f, ev } = x, o = f.odds || {}, c = ev.crit;
   const kpi = (label, val, lv) => `<div class="kpi"><b class="lv-${lv}${val === 'εκκρεμεί' ? ' kpi-pend' : ''}">${esc(val)}</b><span>${esc(label)}</span></div>`;
-  const list = (cls, title, arr) => (arr.length ? `<h3>${title}</h3><ul class="${cls}">${arr.map((t) => `<li>${esc(t)}</li>`).join('')}</ul>` : '');
   const ph = c.propensity.home, pa = c.propensity.away;
+  const checks = critChecklist(ev, leagueSettings(state.settings, x.league.drawBase));
+  const chips = `<div class="crit-chips-row" aria-label="Κριτήρια">${checks.map((r) => `<span class="cchip lv-${r.level}${r.key === ev.near ? ' near' : ''}">${r.mark} ${esc(r.label)}</span>`).join('')}</div>`;
+  const why = `<h3>Γιατί αυτό το σήμα</h3><p class="small">${esc(signalReason(ev))}</p>
+      <ul class="why-list">${checks.map((r) => `<li class="${r.key === ev.near ? 'near' : ''}"><span class="lv-${r.level} mark">${r.mark}</span><div><b>${esc(r.label)}</b>: ${esc(r.value)}<div class="muted small">${esc(r.rule)}</div></div></li>`).join('')}</ul>
+      <p class="muted small">✓ περνάει · ≈ οριακό · ✗ κόβεται · ⏳ εκκρεμεί. Τα όρια αλλάζουν από τις ⚙.</p>`;
   return `<details class="card" id="${x.id}" data-signal="${ev.signal}">
     <summary>
       <div class="card-top">
@@ -297,6 +301,7 @@ function card(x) {
       </div>
       ${ev.near ? `<div class="near-note">Παρά λίγο: θα ήταν σήμα, αλλά κόπηκε σε ένα κριτήριο: <b>${esc(CRIT_LABEL[ev.near])}</b></div>` : ''}
       ${x.relaxed ? `<div class="relaxed-note">⚠ Σήμα μόνο χάρη σε χαλαρωμένο όριο. Με τα προεπιλεγμένα όρια θα ήταν <b>${SIGNAL_LABEL[x.relaxed.baseSignal]}</b>.<br>Πατάει σε: ${x.relaxed.reasons.map(esc).join(' · ') || 'συνδυασμό αλλαγμένων ορίων'}</div>` : ''}
+      ${chips}
       <div class="kpis">
         ${kpi('Δίκαιη Χ', c.ev.fair ? fmtNum(c.ev.fair) : 'εκκρεμεί', c.px.level)}
         ${kpi('Καλύτερη Χ', c.ev.best ? fmtNum(c.ev.best) : 'εκκρεμεί', c.ev.level)}
@@ -306,12 +311,9 @@ function card(x) {
       <div class="more">Ανάλυση</div>
     </summary>
     <div class="detail">
+      ${why}
       ${myOddsBox(matchKey(x.league.code, f.home, f.away, f.kickoff), c.ev.pEst)}
       ${betButton({ key: matchKey(x.league.code, f.home, f.away, f.kickoff), league: x.league.code, leagueName: x.league.name, flag: x.league.flag, home: f.home, away: f.away, kickoff: f.kickoff, hasTime: f.hasTime !== false, odds: o.d, pX: c.ev.pEst })}
-      ${list('ok', 'Τι περνάει', ev.passes)}
-      ${list('mid', 'Οριακά (περνάει με ένσταση)', ev.partials)}
-      ${list('cut', 'Τι δεν περνάει', ev.cuts)}
-      ${list('pend', 'Εκκρεμεί', ev.pending)}
       <h3>Προφίλ Χ</h3>
       ${x.league.drawBase ? `<p class="muted small">Μέσο Χ πρωταθλήματος (5 σεζόν): ${(x.league.drawBase * 100).toFixed(1)}%. «Συχνό Χ» εδώ: 1 ανά ≤ ${leagueSettings(state.settings, x.league.drawBase).nGood} αγώνες, «σπάνιο»: πάνω από 1 ανά ${leagueSettings(state.settings, x.league.drawBase).nBad}.</p>` : ''}
       <ul class="plain">
@@ -723,10 +725,8 @@ function critSnapshot(odds, ev) {
   }
   return Object.values(c).some((v) => v != null) ? c : null;
 }
-const pp = (x) => (x == null ? '—' : `${x >= 0 ? '+' : ''}${(x * 100).toFixed(1).replace('.', ',')}`);
 const pc = (x) => (x == null ? '—' : `${(x * 100).toFixed(1).replace('.', ',')}%`);
 const seasonLabel = (s) => `${s.slice(0, 2)}/${s.slice(2)}`;
-const EDGE_MIN = 0.015; // κάτω από 1,5 μονάδα «πάνω από την αγορά» θεωρείται θόρυβος
 
 /** Δείγματα για «Σήματα του app» και «Τα στοιχήματά μου». */
 function localCritSamples(src) {
@@ -749,26 +749,29 @@ function critCard(a, rank, maxLift) {
   const c = CRIT_BY_KEY[a.key];
   const best = a.buckets[0], worst = a.buckets[a.buckets.length - 1];
   const parts = a.buckets.length;
-  const share = parts === 5 ? 'καλύτερο 20%' : parts === 3 ? 'καλύτερο τρίτο' : 'καλύτερο μισό';
+  const share = parts === 5 ? 'Στο 20% των αγώνων' : parts === 3 ? 'Στο 1/3 των αγώνων' : 'Στους μισούς αγώνες';
+  const per100 = (x) => (x == null ? '—' : String(Math.round(x * 100)));
   const w = a.lift != null && maxLift > 0 ? Math.max(0, Math.min(100, (a.lift / maxLift) * 100)) : 0;
-  const edgeTxt = a.key === 'px' ? '<span class="muted">αυτό είναι η ίδια η αγορά</span>'
-    : a.edge == null || a.lift == null ? '<span class="muted">πάνω από την αγορά: εκκρεμεί</span>'
-    : Math.abs(a.edge) < EDGE_MIN ? `<span class="muted">πάνω από την αγορά ${pp(a.edge)} μον.: το έχει ήδη μετρήσει</span>`
-    : `<span class="${a.edge > 0 ? 'lv-pass' : 'lv-fail'}">πάνω από την αγορά ${pp(a.edge)} μον.</span>`;
-  const rows = a.buckets.map((b, i) => `<tr${i === 0 ? ' class="best"' : ''}><td>${esc(rangeLabel(b, c))}</td><td class="num">${b.n}</td><td class="num"><b>${pc(b.rate)}</b></td><td class="num">${pc(b.exp)}</td><td class="num ${b.exp == null ? '' : b.rate - b.exp >= EDGE_MIN ? 'lv-pass' : b.rate - b.exp <= -EDGE_MIN ? 'lv-fail' : 'muted'}">${b.exp == null ? '—' : pp(b.rate - b.exp)}</td></tr>`).join('');
-  const seasons = a.perSeason?.length > 1 ? `<p class="small">Σε βάθος χρόνου (διαφορά καλύτερου − χειρότερου τρίτου, ανά σεζόν):</p>
-    <div class="season-row">${a.perSeason.map((s) => `<span class="season ${s.lift > 0.02 ? 'lv-pass' : s.lift < 0 ? 'lv-fail' : 'muted'}"><small>${esc(seasonLabel(s.season))}</small>${pp(s.lift)}</span>`).join('')}</div>` : '';
+  const ex = best?.exp;
+  const extra = best && ex != null ? Math.round(best.rate * 100) - Math.round(ex * 100) : null;
+  const edgeTxt = a.key === 'px' ? '<span class="muted">Αυτό είναι η ίδια η πρόβλεψη των στοιχηματικών.</span>'
+    : a.lift == null || ex == null ? ''
+    : `<span class="${extra >= 2 ? 'lv-pass' : 'muted'}">Οι στοιχηματικές περίμεναν εκεί ${per100(ex)} Χ στους 100. ${extra >= 2 ? `Ήρθαν ${extra} παραπάνω.` : extra <= -2 ? `Ήρθαν ${-extra} λιγότερα.` : 'Ήρθαν περίπου όσα περίμεναν: το είχαν ήδη υπολογίσει.'}</span>`;
+  const rows = a.buckets.map((b, i) => `<tr${i === 0 ? ' class="best"' : ''}><td>${esc(rangeLabel(b, c))}</td><td class="num">${b.n}</td><td class="num"><b>${per100(b.rate)}</b></td><td class="num">${per100(b.exp)}</td></tr>`).join('');
+  const seasons = a.perSeason?.length > 1 ? `<p class="small">Ανά σεζόν: πόσα περισσότερα Χ στους 100 έφερε το καλύτερο 1/3 σε σχέση με το χειρότερο 1/3 (πράσινο = δούλεψε εκείνη τη σεζόν):</p>
+    <div class="season-row">${a.perSeason.map((s) => `<span class="season ${s.lift > 0.02 ? 'lv-pass' : s.lift < 0 ? 'lv-fail' : 'muted'}"><small>${esc(seasonLabel(s.season))}</small>${s.lift == null ? '—' : (s.lift >= 0 ? '+' : '') + Math.round(s.lift * 100)}</span>`).join('')}</div>` : '';
   return `<li><details class="card crit-card">
     <summary>
-      <div class="card-top"><div class="teams">${rank}. ${esc(c.label)}</div><b class="${a.lift > 0.02 ? 'lv-pass' : a.lift < 0 ? 'lv-fail' : 'muted'}">${pp(a.lift)} μον.</b></div>
+      <div class="card-top"><div class="teams">${rank}. ${esc(c.label)}</div></div>
+      <div class="muted small">${esc(c.hint)}</div>
       <div class="bar" aria-hidden="true"><span style="width:${w.toFixed(0)}%"></span></div>
-      <div class="small">${a.lift == null ? `Λίγοι αγώνες με τιμή (${a.n}) για σύγκριση.` : `Χ στο ${share}: <b>${pc(best?.rate)}</b> · στο χειρότερο: <b>${pc(worst?.rate)}</b>`}</div>
+      <div class="small">${a.lift == null ? `Λίγοι αγώνες με τιμή (${a.n}) για σύγκριση.` : `${share} όπου ήταν <b>πιο ευνοϊκό</b>: <b>${per100(best.rate)} Χ στους 100</b>. Όπου ήταν <b>λιγότερο ευνοϊκό</b>: <b>${per100(worst.rate)} στους 100</b>.`}</div>
       <div class="small">${edgeTxt}</div>
       <div class="more">Ανάλυση</div>
     </summary>
     <div class="detail">
-      <p class="muted small">${esc(c.hint)} ${a.n} αγώνες με τιμή.</p>
-      <table class="jtable crit-table"><thead><tr><th>${c.fmt === 'pct' ? 'Τιμή' : 'Αγώνες χωρίς Χ'}</th><th class="num">Αγώνες</th><th class="num">Χ ήρθε</th><th class="num">Αγορά περίμενε</th><th class="num">Διαφορά</th></tr></thead><tbody>${rows}</tbody></table>
+      <p class="muted small">Όλοι οι αγώνες (${a.n}) χωρισμένοι σε ${parts} ίσες ομάδες ανάλογα με την τιμή. Πρώτη γραμμή = η πιο ευνοϊκή για Χ.</p>
+      <table class="jtable crit-table"><thead><tr><th>${c.fmt === 'pct' ? 'Τιμή' : 'Αγώνες χωρίς Χ'}</th><th class="num">Αγώνες</th><th class="num">Χ στους 100</th><th class="num">Περίμεναν</th></tr></thead><tbody>${rows}</tbody></table>
       ${seasons}
     </div></details></li>`;
 }
@@ -799,7 +802,7 @@ function renderCriteria() {
   const seg = `<div class="seg seg-full crit-src" role="group" aria-label="Δείγμα">${[['all', 'Όλοι οι αγώνες'], ['signals', 'Σήματα'], ['mine', 'Δικά μου']].map(([v, l]) => `<button type="button" data-critsrc="${v}" class="${v === src ? 'on' : ''}">${l}</button>`).join('')}</div>`;
   const maxLift = res ? Math.max(0, ...res.crit.map((a) => a.lift ?? 0)) : 0;
   const top = src === 'all' || (res && res.n >= MIN_SAMPLE) ? res?.crit.find((a) => a.lift != null) : null;
-  const verdict = top ? `<p class="small">Πιο δυνατό κριτήριο εδώ: <b>${esc(CRIT_BY_KEY[top.key].label)}</b>. Στους αγώνες όπου ήταν πιο ευνοϊκό ήρθε Χ ${pc(top.buckets[0].rate)}, έναντι ${pc(top.buckets[top.buckets.length - 1].rate)} στους λιγότερο ευνοϊκούς.</p>` : '';
+  const verdict = top ? `<p class="small">Πιο δυνατό κριτήριο εδώ: <b>${esc(CRIT_BY_KEY[top.key].label)}</b>. Όπου ήταν πιο ευνοϊκό ήρθαν ${Math.round(top.buckets[0].rate * 100)} Χ στους 100 αγώνες, ενώ όπου ήταν λιγότερο ευνοϊκό μόνο ${Math.round(top.buckets[top.buckets.length - 1].rate * 100)}.</p>` : '';
   const list = res?.crit.length
     ? `<ol class="crit-list">${res.crit.map((a, i) => critCard(a, i + 1, maxLift)).join('')}</ol>`
     : `<div class="empty">${src === 'all' ? (C ? 'Δεν υπάρχουν αγώνες για αυτή την επιλογή.' : 'Η ανάλυση δεν έχει φτιαχτεί ακόμα. Φτιάχνεται αυτόματα στην επόμενη ενημέρωση δεδομένων (μία φορά τη μέρα). Για άμεσα: <a href="' + esc(UPDATE_URL) + '" target="_blank" rel="noopener">Run workflow</a>.') : src === 'signals' ? 'Δεν υπάρχουν ακόμα σήματα με αποτέλεσμα.' : 'Δεν υπάρχουν ακόμα κλεισμένα στοιχήματα στο Χ στο ημερολόγιο.'}</div>`;
@@ -809,7 +812,7 @@ function renderCriteria() {
       ${seg}${meta}${warn}${verdict}
     </section>
     ${list}
-    <p class="muted small">Πώς διαβάζεται: οι αγώνες χωρίζονται σε ίσα κομμάτια ανάλογα με την τιμή του κριτηρίου. Ο αριθμός δίπλα στο όνομα είναι πόσες μονάδες ποσοστού περισσότερα Χ ήρθαν στο πιο ευνοϊκό κομμάτι από ό,τι στο λιγότερο ευνοϊκό. Το «πάνω από την αγορά» δείχνει αν το κριτήριο λέει κάτι που οι αποδόσεις δεν έχουν ήδη μετρήσει: η πιθανότητα Χ της αγοράς περιέχει ήδη τα περισσότερα από τα υπόλοιπα κριτήρια. Προσοχή: η «Αγορά περίμενε» είναι χωρίς γκανιότα· οι αποδόσεις που παίζεις έχουν περίπου 1–2 μονάδες γκανιότα στο Χ, οπότε μια μικρή θετική διαφορά δεν σημαίνει κέρδος. Ενημερώνεται αυτόματα όσο έρχονται αποτελέσματα.</p>`;
+    <p class="muted small">Πώς διαβάζεται: για κάθε κριτήριο χωρίζουμε τους αγώνες σε ίσες ομάδες, από τους πιο ευνοϊκούς για Χ (π.χ. πολύ ψηλό Under) ως τους λιγότερο ευνοϊκούς, και μετράμε πόσα Χ ήρθαν σε κάθε ομάδα στους 100 αγώνες. Όσο μεγαλύτερη η απόσταση ανάμεσα στην καλύτερη και τη χειρότερη ομάδα, τόσο πιο ψηλά στη λίστα. Το «περίμεναν» είναι πόσα Χ στους 100 έδιναν οι αποδόσεις των στοιχηματικών. Αν ήρθαν περίπου όσα περίμεναν, το κριτήριο δεν σου δίνει πλεονέκτημα στην απόδοση, γιατί οι στοιχηματικές το έχουν ήδη μετρήσει. Ενημερώνεται αυτόματα όσο έρχονται αποτελέσματα.</p>`;
 }
 $('#view-criteria').addEventListener('click', (e) => {
   const s = e.target.closest('[data-critsrc]');

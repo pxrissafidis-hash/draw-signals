@@ -267,3 +267,45 @@ export function leagueSettings(settings, drawBase) {
   if (Number(s.nBad) === DEFAULT_SETTINGS.nBad) s.nBad = +(1 / (0.77 * drawBase)).toFixed(1);
   return s;
 }
+
+// ---------- Γιατί αυτό το σήμα ----------
+const pctR = (x) => (x == null ? 'εκκρεμεί' : `${Math.round(x * 100)}%`);
+const LEVEL_MARK = { pass: '✓', partial: '≈', fail: '✗', unknown: '⏳' };
+
+/**
+ * Λίστα κριτηρίων για την κάρτα: για το καθένα η τιμή του αγώνα και το όριο, με απλά λόγια.
+ * settings: τα όρια που ισχύουν (με τη βαθμονόμηση του πρωταθλήματος).
+ */
+export function critChecklist(ev, settings = DEFAULT_SETTINGS) {
+  const s = { ...DEFAULT_SETTINGS, ...settings };
+  const c = ev.crit;
+  const prof = (p) => (!p.known ? 'άγνωστο' : p.draws === 0 ? `0 Χ σε ${p.played}` : `1 Χ ανά ${fmtNum(p.n, 1)}`);
+  const rows = [
+    { key: 'closeness', value: c.closeness.value == null ? 'εκκρεμεί' : `1: ${pctR(c.closeness.p1)} · 2: ${pctR(c.closeness.p2)} (διαφορά ${pctR(c.closeness.value)})`,
+      rule: `περνάει αν η διαφορά ≤ ${pctR(s.closeGood)}, κόβεται αν > ${pctR(s.closeMax)}` },
+    { key: 'under', value: pctR(c.under.value), rule: `περνάει από ${pctR(s.underGood)}, κόβεται κάτω από ${pctR(s.underMin)}` },
+    { key: 'px', value: pctR(c.px.value), rule: `περνάει από ${pctR(s.pxGood)}, κόβεται κάτω από ${pctR(s.pxMin)}` },
+    { key: 'ev', value: c.ev.value == null ? 'εκκρεμεί (λείπει η καλύτερη απόδοση)' : `${fmtSigned(c.ev.value)} στην απόδοση ${fmtNum(c.ev.best)}`,
+      rule: `περνάει από ${fmtSigned(s.evGood)}, κόβεται κάτω από ${fmtSigned(s.evMin)}` },
+    { key: 'propensity', value: `${prof(c.propensity.home)} · ${prof(c.propensity.away)}`,
+      rule: `συχνό αν 1 Χ ανά ≤ ${s.nGood} αγώνες, σπάνιο αν > ${s.nBad}` },
+  ];
+  return rows.map((r) => ({ ...r, label: CRIT_LABEL[r.key], level: c[r.key].level, mark: LEVEL_MARK[c[r.key].level] }));
+}
+
+/** Μία πρόταση: γιατί ο αγώνας πήρε αυτό το σήμα (ή γιατί όχι). */
+export function signalReason(ev) {
+  const c = ev.crit, L = (k) => CRIT_LABEL[k];
+  if (c.px.level === UNKNOWN) return 'Χωρίς αποδόσεις 1-X-2 δεν βγαίνει σήμα.';
+  if (ev.signal === SIGNAL.FULL) return 'FULL: περνάνε και τα 5 κριτήρια.';
+  const hard = ['closeness', 'px', 'ev', 'under'].filter((k) => c[k].level === FAIL);
+  const rule = 'Για STRONG χρειάζεται: κανένα από Ισορροπία, Πιθανότητα Χ, Under 2.5, EV να μην κόβεται, και να περνάει τουλάχιστον ένα από Under 2.5 ή Προφίλ Χ (χωρίς να κόβεται το Προφίλ Χ).';
+  if (ev.signal === SIGNAL.STRONG) {
+    const why = [c.under.level === PASS && 'το Under 2.5 περνάει', c.propensity.level === PASS && 'το Προφίλ Χ περνάει'].filter(Boolean).join(' και ');
+    return `STRONG: κανένα βασικό κριτήριο δεν κόβεται και ${why}.`;
+  }
+  if (ev.near) return `Παρά λίγο: κόβεται μόνο στο «${L(ev.near)}». Αν περνούσε αυτό, θα ήταν σήμα. ${rule}`;
+  if (hard.length) return `Χωρίς σήμα: κόβεται σε ${hard.map((k) => `«${L(k)}»`).join(', ')}. ${rule}`;
+  if (c.propensity.level === FAIL) return `Χωρίς σήμα: κόβεται στο «${L('propensity')}». ${rule}`;
+  return `Χωρίς σήμα: τίποτα δεν κόβεται, αλλά ούτε το Under 2.5 ούτε το Προφίλ Χ περνάει καθαρά. ${rule}`;
+}
