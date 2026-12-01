@@ -6,6 +6,7 @@ import { CRIT_BY_KEY, critFromOdds, critSnapshot, analyzeAll, rangeLabel, rating
 import { XG_LINKS } from './xg-leagues.js';
 import { compareBooks, allBookNames } from './books.js';
 import { matchStakes, STAKES_BACKTEST } from './motivation.js';
+import { liveIndicators, AVG_SRC } from './indicators.js';
 import { geocodeUrl, pickPlace, forecastUrl, pickHour, weatherText, tooFar } from './weather.js';
 import { DEFAULT_SETTINGS, evaluateMatch, formatProfile, fmtPct, fmtNum, fmtSigned, SIGNAL_LABEL, CRIT_LABEL, historyStats, entryProfit, matchKey, resultIsDraw, leagueSettings, valueForOdds, MODEL_KEYS, critChecklist, signalReason } from './logic.js';
 
@@ -34,6 +35,8 @@ const state = {
   history: null,
   bets: store.get('ds.bets', []),
   manual: store.get('ds.manual', {}),
+  // Χειροκίνητες σημειώσεις ανά αγώνα για τους νέους δείκτες: { key: { derby, tiredH, tiredA, attH, attA } }
+  manualInd: store.get('ds.ind', {}),
   hidden: store.get('ds.hiddenLeagues', []),
   myOdds: store.get('ds.myOdds', {}),
   view: store.get('ds.view', 'matches'),
@@ -111,6 +114,7 @@ async function loadData({ manual = false } = {}) {
     try { const pr = await fetch(`paper.json?t=${Date.now()}`, { cache: 'no-store' }); if (pr.ok) state.paper = await pr.json(); } catch {}
     try { const cl = await fetch(`closing.json?t=${Date.now()}`, { cache: 'no-store' }); if (cl.ok) state.closing = await cl.json(); } catch {}
     try { const ar = await fetch(`alerts.json?t=${Date.now()}`, { cache: 'no-store' }); if (ar.ok) state.alerts = await ar.json(); } catch {}
+    try { const oc = await fetch(`othercomps.json?t=${Date.now()}`, { cache: 'no-store' }); if (oc.ok) state.other = await oc.json(); } catch {}
     state.lastFetch = Date.now();
   } catch (e) {
     state.offline = true;
@@ -121,6 +125,7 @@ async function loadData({ manual = false } = {}) {
       try { const c = await caches.match('paper.json'); if (c) state.paper = await c.json(); } catch {}
       try { const c = await caches.match('closing.json'); if (c) state.closing = await c.json(); } catch {}
       try { const c = await caches.match('alerts.json'); if (c) state.alerts = await c.json(); } catch {}
+      try { const c = await caches.match('othercomps.json'); if (c) state.other = await c.json(); } catch {}
     }
   } finally {
     btn.disabled = false; btn.textContent = manual ? '✓ Ενημερώθηκε' : '↻ Ανανέωση';
@@ -172,11 +177,13 @@ function render() {
       if (played.has(`${f.home}|${f.away}|${k}`)) continue; // ήδη ολοκληρωμένος
       const prior = L.results.filter((r) => !f.kickoff || !r.kickoff || r.kickoff < f.kickoff);
       const ev = evaluateMatch(f, prior, leagueSettings(state.settings, L.drawBase), L.prior);
-      state.pickable.push({ key: matchKey(L.code, f.home, f.away, f.kickoff), league: L.code, leagueName: L.name, flag: L.flag, home: f.home, away: f.away, kickoff: f.kickoff, hasTime: f.hasTime !== false, pX: ev.crit.ev.pEst, odds: f.odds?.d, crit: critSnapshot(f.odds, { ...ev, ratings: matchRatings(L.code, f.home, f.away) }), signal: ev.signal, near: ev.near || null, pMkt: ev.noVig?.px ?? null });
+      const mkey = matchKey(L.code, f.home, f.away, f.kickoff);
+      const ind = liveIndicators({ code: L.code, f, prior, other: state.other?.matches || [], manual: state.manualInd[mkey] || {} });
+      state.pickable.push({ key: mkey, league: L.code, leagueName: L.name, flag: L.flag, home: f.home, away: f.away, kickoff: f.kickoff, hasTime: f.hasTime !== false, pX: ev.crit.ev.pEst, odds: f.odds?.d, crit: critSnapshot(f.odds, { ...ev, ratings: matchRatings(L.code, f.home, f.away), ind }), signal: ev.signal, near: ev.near || null, pMkt: ev.noVig?.px ?? null });
       if (!shown) continue;
       const relaxed = relaxedBy(ev, f, prior, L);
       const stakes = matchStakes(L.code, prior, f.home, f.away);
-      all.push({ key: matchKey(L.code, f.home, f.away, f.kickoff), f, ev, relaxed, stakes, league: L, started: f.kickoff && new Date(f.kickoff).getTime() < now, id: `m-${L.code}-${slug(f.home)}-${slug(f.away)}` });
+      all.push({ key: mkey, f, ev, relaxed, stakes, ind, league: L, started: f.kickoff && new Date(f.kickoff).getTime() < now, id: `m-${L.code}-${slug(f.home)}-${slug(f.away)}` });
     }
   }
   // Και πρόσφατοι αγώνες του ιστορικού, για όσους καταγράφουν μετά τη σέντρα
@@ -503,6 +510,71 @@ function equivHtml(x) {
       <p class="muted small">Elo: βαθμοί από τα αποτελέσματα (μέσος όρος 1500), χωρίς αποδόσεις. xG: εκτίμηση από τα σουτ (κάθε σουτ ~0,03 γκολ, στην εστία ~0,25 ακόμα), γιατί το επίσημο xG δεν κατεβαίνει αυτόματα και δεν υπάρχει δωρεάν για τη Super League. Ενημερώνονται μία φορά τη μέρα. Επίσημο xG για να το δεις μόνος σου: <a href="${esc(link.url)}" target="_blank" rel="noopener">${esc(link.name)}</a>.</p>`;
 }
 
+// ---------- Νέοι δείκτες: κίνηση, εταιρείες, κίνητρο, κούραση, ντέρμπι, απουσίες ----------
+const COMP_LABEL = {
+  league: 'πρωτάθλημα', manual: 'δική σου σημείωση', 'uefa.champions': 'Champions League', 'uefa.europa': 'Europa League', 'uefa.europa.conf': 'Conference League',
+  'uefa.champions_qual': 'Champions League (προκρ.)', 'uefa.europa_qual': 'Europa League (προκρ.)', 'uefa.europa.conf_qual': 'Conference League (προκρ.)',
+  'eng.fa': 'Κύπελλο Αγγλίας', 'eng.league_cup': 'Λιγκ Καπ', 'esp.copa_del_rey': 'Κύπελλο Ισπανίας', 'ita.coppa_italia': 'Κύπελλο Ιταλίας',
+  'fra.coupe_de_france': 'Κύπελλο Γαλλίας', 'sco.tennents': 'Κύπελλο Σκωτίας', 'sco.cis': 'Λιγκ Καπ Σκωτίας', 'sco.challenge': 'Challenge Cup',
+};
+const ppTxt = (v) => `${v > 0 ? '+' : v < 0 ? '−' : ''}${Math.abs(v * 100).toFixed(1).replace('.', ',')}`;
+const dayTxt = (iso) => (iso ? new Intl.DateTimeFormat('el-GR', { timeZone: TZ, weekday: 'short', day: 'numeric', month: 'numeric' }).format(new Date(iso)) : '');
+/** Η ετυμηγορία του ελέγχου για έναν δείκτη (από την καρτέλα Κριτήρια). */
+const indNote = (k) => (CRIT_BY_KEY[k]?.note ? `<div class="muted small">${esc(CRIT_BY_KEY[k].note)}</div>` : '');
+function indicatorsHtml(x) {
+  const { f, ind } = x;
+  if (!ind) return '';
+  const key = matchKey(x.league.code, f.home, f.away, f.kickoff);
+  const man = state.manualInd[key] || {};
+  const d = ind.detail;
+  const chk = (field, label, on) => `<label class="ind-toggle"><input type="checkbox" data-ind="${esc(key)}" data-ind-field="${field}" ${on ? 'checked' : ''}> ${label}</label>`;
+  // 1. Κίνηση
+  const moveLines = d.moves.length ? d.moves.map((m) => `<li>${esc(m.src)}: Χ ${odds2(m.open.d)}${m.open.at ? ` (${esc(dayTxt(m.open.at))})` : ' (άνοιγμα)'} → ${odds2(m.now.d)}${m.current ? ' τώρα' : ''} · πιθανότητα Χ <b class="${m.move >= 0.02 ? 'lv-pass' : m.move <= -0.02 ? 'lv-fail' : ''}">${ppTxt(m.move)}</b> μον.${m.move >= 0.005 ? ' (το Χ έπεσε)' : m.move <= -0.005 ? ' (το Χ ανέβηκε)' : ' (σταθερό)'}</li>`).join('')
+    : '<li class="muted">Δεν έχουμε ακόμα πρώτη απόδοση γι\' αυτόν τον αγώνα. Καταγράφεται από την πρώτη ενημέρωση που τον βλέπει.</li>';
+  // 2. Εταιρείες
+  const b = d.books;
+  const mine = Object.entries(state.bookOdds[key] || {}).map(([n, v]) => [n, parseNum(v)]).filter(([, v]) => v > 1);
+  const mineTxt = b.avg && mine.length ? `<li>Οι δικές σου: ${mine.map(([n, v]) => `${esc(n)} ${odds2(v)} (<b class="${v / b.avg - 1 >= 0.05 ? 'lv-pass' : ''}">${ppTxt(v / b.avg - 1)}%</b>)`).join(' · ')} σε σχέση με τον μέσο όρο</li>` : '';
+  const sharpTxt = d.sharp?.px != null && d.sharp.pxAvg != null ? `<li>${esc(d.sharp.src)}: πιθανότητα Χ ${fmtPct(d.sharp.px)} vs εταιρείες ${fmtPct(d.sharp.pxAvg)} → <b class="${ind.sharp >= 0.01 ? 'lv-pass' : ind.sharp <= -0.01 ? 'lv-fail' : ''}">${ppTxt(ind.sharp)}</b> μον.${esc(histRate('sharp', ind.sharp))}</li>` : '';
+  // 4. Κούραση
+  const restLine = (team, side, tiredField) => {
+    const r = side.rest, n = side.next;
+    return `<li>${esc(team)}: ${r ? `${r.days >= 14 ? '14+' : r.days} μέρες ξεκούραση (τελευταίος: ${esc(COMP_LABEL[r.comp] || r.comp)}${r.at ? `, ${esc(dayTxt(r.at))}` : ''})` : 'δεν ξέρουμε τον προηγούμενο αγώνα'}${n ? ` · <span class="lv-partial">παίζει ${esc(COMP_LABEL[n.c] || n.c)} ${esc(dayTxt(n.d))}</span>` : ''}
+      <div>${chk(tiredField, 'Έπαιξε μέσα στην εβδομάδα κάτι που δεν φαίνεται (π.χ. Κύπελλο Ελλάδας)', man[tiredField])}</div></li>`;
+  };
+  const derbyAuto = d.derbyAuto ? 'ναι' : 'όχι';
+  return `<h3>Νέοι δείκτες</h3>
+    <p class="muted small">Κάθε δείκτης ελέγχθηκε σε 5+ σεζόν: σε αγώνες με ίδια απόδοση Χ, φέρνει Χ πιο συχνά; Η ετυμηγορία είναι κάτω από κάθε έναν. Όσοι δεν πρόσθεσαν τίποτα δεν αλλάζουν την κατάταξη.</p>
+    <div class="ind-block"><b>Κίνηση απόδοσης Χ</b>${ind.move != null ? esc(histRate('move', ind.move)) : ''}<ul class="plain">${moveLines}</ul>${indNote('move')}</div>
+    <div class="ind-block"><b>Διαφορά εταιρειών</b><ul class="plain">
+      ${b.best && b.avg ? `<li>Καλύτερη Χ ${odds2(b.best)}${b.bestName ? ` (${esc(b.bestName)})` : ''} vs μέσος όρος ${odds2(b.avg)} → <b class="${ind.spread >= 0.08 ? 'lv-pass' : ''}">${ppTxt(ind.spread)}%</b></li>` : '<li class="muted">Λίγες εταιρείες για σύγκριση.</li>'}
+      ${mineTxt || (b.avg ? '<li class="muted small">Γράψε τις αποδόσεις των δικών σου εταιρειών στο «Σύγκριση στοιχηματικών» πιο πάνω για να δεις αν ξεχωρίζουν.</li>' : '')}
+      ${sharpTxt}
+    </ul>${indNote('spread')}${indNote('sharp')}</div>
+    <div class="ind-block"><b>Βαθμολογικό κίνητρο</b><ul class="plain"><li>${ind.stakes == null ? 'Δεν υπολογίζεται εδώ (λίγοι αγώνες ή play-off / play-out).' : ind.stakes === 0 ? 'Και οι δύο παίζουν ακόμα για κάτι.' : ind.stakes === 1 ? 'Η μία ομάδα δεν παίζει πια για τίποτα.' : 'Καμία από τις δύο δεν παίζει πια για τίποτα.'}</li></ul>${indNote('stakes')}</div>
+    <div class="ind-block"><b>Κούραση</b>${ind.rest != null ? esc(histRate('rest', ind.rest)) : ''}<ul class="plain">${restLine(f.home, d.rest.home, 'tiredH')}${restLine(f.away, d.rest.away, 'tiredA')}</ul>
+      <div class="muted small">Ευρώπη και κύπελλα από το ESPN (Αγγλία, Ισπανία, Ιταλία, Γαλλία, Σκωτία). Το Κύπελλο Ελλάδας δεν υπάρχει εκεί, γι' αυτό υπάρχει ο διακόπτης.</div>${indNote('rest')}</div>
+    <div class="ind-block"><b>Ντέρμπι</b><ul class="plain"><li>${chk('derby', 'Είναι ντέρμπι', ind.derby === 1)} <span class="muted small">(αυτόματα: ${derbyAuto}${typeof man.derby === 'boolean' ? ', το άλλαξες εσύ' : ''})</span></li></ul>${indNote('derby')}</div>
+    <div class="ind-block"><b>Απουσίες βασικών επιθετικών</b><ul class="plain">
+      <li>${chk('attH', `Λείπει βασικός επιθετικός: ${esc(f.home)}`, man.attH)}</li>
+      <li>${chk('attA', `Λείπει βασικός επιθετικός: ${esc(f.away)}`, man.attA)}</li>
+      <li class="muted small">Δεν υπάρχει δωρεάν αξιόπιστη πηγή για τραυματίες, οπότε το σημειώνεις εσύ (δες τις ειδήσεις πιο πάνω). Μένει στο στοίχημα του Ημερολογίου, ώστε στο «Κριτήρια → Δικά μου» να φανεί με τον καιρό αν σε βοηθάει.</li>
+    </ul></div>`;
+}
+document.addEventListener('change', (e) => {
+  const t = e.target.closest?.('[data-ind]');
+  if (!t) return;
+  const key = t.dataset.ind, field = t.dataset.indField;
+  const m = { ...(state.manualInd[key] || {}) };
+  if (field === 'derby') m.derby = t.checked; else if (t.checked) m[field] = true; else delete m[field];
+  if (Object.keys(m).length) state.manualInd[key] = m; else delete state.manualInd[key];
+  store.set('ds.ind', state.manualInd);
+  // Ξανασχεδίαση με την κάρτα ανοιχτή
+  const open = t.closest('details.card')?.id;
+  render();
+  if (open) { const c = document.getElementById(open); if (c) c.open = true; }
+});
+
 function card(x) {
   const { f, ev } = x, o = f.odds || {}, c = ev.crit;
   cardOdds.set(matchKey(x.league.code, f.home, f.away, f.kickoff), o);
@@ -539,6 +611,7 @@ function card(x) {
       ${preMatchHtml(x)}
       ${betButton({ key: matchKey(x.league.code, f.home, f.away, f.kickoff), league: x.league.code, leagueName: x.league.name, flag: x.league.flag, home: f.home, away: f.away, kickoff: f.kickoff, hasTime: f.hasTime !== false, odds: o.d, pX: c.ev.pEst })}
       ${equivHtml(x)}
+      ${indicatorsHtml(x)}
       <h3>Προφίλ Χ</h3>
       ${x.league.drawBase ? `<p class="muted small">Μέσο Χ πρωταθλήματος (${x.league.calib?.seasons?.length > 1 ? `σεζόν ${esc(x.league.calib.seasons[0].slice(0, 2))}/${esc(x.league.calib.seasons[0].slice(2))} έως ${esc(x.league.calib.seasons.at(-1).slice(0, 2))}/${esc(x.league.calib.seasons.at(-1).slice(2))}, ενημερώνεται μόνο του κάθε σεζόν` : '5 σεζόν'}): ${(x.league.drawBase * 100).toFixed(1)}%. «Συχνό Χ» εδώ: 1 ανά ≤ ${leagueSettings(state.settings, x.league.drawBase).nGood} αγώνες, «σπάνιο»: πάνω από 1 ανά ${leagueSettings(state.settings, x.league.drawBase).nBad}.</p>` : ''}
       ${ph.prior || pa.prior ? `<p class="muted small">Αρχή σεζόν: μέχρι τους ${leagueSettings(state.settings, x.league.drawBase).priorGames} αγώνες, το προφίλ Χ συμπληρώνεται από την περσινή σεζόν της ομάδας (ή από τον μέσο όρο του πρωταθλήματος για όσες ανέβηκαν). Όσο παίζονται φετινοί αγώνες, η περσινή μετράει όλο και λιγότερο.</p>` : ''}
@@ -1105,7 +1178,7 @@ function critCard(a, rank, maxLift) {
     </summary>
     <div class="detail">
       <p class="muted small">Όλοι οι αγώνες (${a.n}) χωρισμένοι σε ${parts} ίσες ομάδες ανάλογα με την τιμή. Πρώτη γραμμή = η πιο ευνοϊκή για Χ.</p>
-      <table class="jtable crit-table"><thead><tr><th>${c.fmt === 'pct' ? 'Τιμή' : c.unit ? `Τιμή (${esc(c.unit)})` : 'Αγώνες χωρίς Χ'}</th><th class="num">Αγώνες</th><th class="num">Χ στους 100</th><th class="num">Περίμεναν</th></tr></thead><tbody>${rows}</tbody></table>
+      <table class="jtable crit-table"><thead><tr><th>${c.key === 'since' ? 'Αγώνες χωρίς Χ' : c.unit ? `Τιμή (${esc(c.unit)})` : 'Τιμή'}</th><th class="num">Αγώνες</th><th class="num">Χ στους 100</th><th class="num">Περίμεναν</th></tr></thead><tbody>${rows}</tbody></table>
       ${seasons}
     </div></details></li>`;
 }
@@ -1283,8 +1356,8 @@ function stakeModel() {
 }
 const WHY_LABEL = { px: 'Χ αγοράς', close: 'Διαφορά 1–2', under: 'Under 2.5', team: 'Χ ομάδων', since: 'Χ που αργεί' };
 function whyHtml(r) {
-  if (!r?.prio?.parts?.length) return r?.prio?.score != null ? `<div class="why-rank muted small">Σειρά με βάση την πιθανότητα Χ της αγοράς.</div>` : '';
-  return `<div class="why-rank small"><span class="muted">Σε τέτοια ματς ήρθε Χ</span> <b>${pct0(r.prio.score)}</b><div class="why-chips">${r.prio.parts.map((p) => `<span class="cchip">${WHY_LABEL[p.key] || p.key} ${p.key === 'since' ? fmtNum(p.value, 1) : pct0(p.value)} → ${pct0(p.rate)}</span>`).join('')}</div></div>`;
+  if (!r?.prio?.parts?.length && !r?.prio?.adj?.length) return r?.prio?.score != null ? `<div class="why-rank muted small">Σειρά με βάση την πιθανότητα Χ της αγοράς.</div>` : '';
+  return `<div class="why-rank small"><span class="muted">Σε τέτοια ματς ήρθε Χ</span> <b>${pct0(r.prio.score)}</b><div class="why-chips">${r.prio.parts.map((p) => `<span class="cchip">${WHY_LABEL[p.key] || p.key} ${p.key === 'since' ? fmtNum(p.value, 1) : pct0(p.value)} → ${pct0(p.rate)}</span>`).join('')}${(r.prio.adj || []).map(() => '<span class="cchip lv-fail">Μόνο η μία παίζει για κάτι −5</span>').join('')}</div></div>`;
 }
 function stakeCompareHtml(model) {
   const { compare, activeN } = model;

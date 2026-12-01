@@ -120,6 +120,9 @@ export function summary(picks, stakes) {
 // Βρίσκουμε σε ποιο σημείο πέφτει ο αγώνας (γραμμική παρεμβολή ανάμεσα στα κέντρα των ζωνών)
 // και παίρνουμε μέσο όρο, με βάρος το πόσο ξεχωρίζει το κάθε κριτήριο (lift). Κριτήρια χωρίς θετικό lift αγνοούνται.
 
+/** Πόσο κατεβαίνει το σκορ όταν μόνο η μία ομάδα δεν παίζει για τίποτα (έλεγχος 5 σεζόν, scripts/indicators-research.mjs). */
+export const STAKES_PENALTY = 0.05;
+
 /** Ιστορικό ποσοστό Χ για τιμή v, από τις ζώνες ενός κριτηρίου. */
 export function rateAt(buckets, v) {
   if (v == null || !isFinite(v) || !buckets?.length) return null;
@@ -148,8 +151,10 @@ export function priority(crit, table) {
     if (rate != null) parts.push({ key: c.key, value: v, rate, weight: c.lift });
   }
   const W = parts.reduce((a, p) => a + p.weight, 0);
-  if (W > 0) return { score: parts.reduce((a, p) => a + p.weight * p.rate, 0) / W, parts };
-  return { score: crit?.px ?? null, parts: [] };
+  const base = W > 0 ? parts.reduce((a, p) => a + p.weight * p.rate, 0) / W : crit?.px ?? null;
+  // Ο μόνος νέος δείκτης που επιβεβαιώθηκε εκτός δείγματος: μόνο η μία ομάδα χωρίς κίνητρο = λιγότερα Χ (−5,4 στους 100)
+  const adj = crit?.stakes === 1 && base != null ? -STAKES_PENALTY : 0;
+  return { score: base == null ? null : base + adj, parts, adj: adj ? [{ key: 'stakes', value: adj }] : [] };
 }
 
 /**

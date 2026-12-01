@@ -101,7 +101,46 @@ export function pickOdds(r) {
     dMax: num(r.MaxD) ?? num(r.BbMxD) ?? null,
     // Απόδοση Χ ανά εταιρεία, για τη σύγκριση στοιχηματικών
     books: booksFromRow(r),
+    // «Σοβαρή» αγορά για τον δείκτη «ανταλλακτήριο vs υπόλοιπες»: Betfair Exchange, αλλιώς Pinnacle
+    sharp: sharpTriple(r),
   };
+}
+
+function sharpTriple(r) {
+  for (const [p, src] of [['BFE', 'Betfair Exchange'], ['PS', 'Pinnacle']]) {
+    const h = num(r[p + 'H']), d = num(r[p + 'D']), a = num(r[p + 'A']);
+    if (h && d && a) return { h, d, a, src };
+  }
+  return null;
+}
+
+/**
+ * Κίνηση απόδοσης: κρατάει για κάθε αγώνα τις ΠΡΩΤΕΣ αποδόσεις που είδαμε, ανά πηγή (odds.openBy[πηγή]),
+ * ώστε να φαίνεται αν το Χ «έπεσε» μέσα στην εβδομάδα. Ανά πηγή, γιατί ο μέσος όρος αγοράς και η DraftKings
+ * δεν συγκρίνονται μεταξύ τους. Για την DraftKings (ESPN) υπάρχει και η δική της απόδοση ανοίγματος (odds.dkOpen).
+ */
+export function carryOpen(data, previous, now = new Date()) {
+  let kept = 0, fresh = 0;
+  for (const L of data?.leagues || []) {
+    const prevL = previous?.leagues?.find((x) => x.code === L.code);
+    const prevBy = new Map((prevL?.fixtures || []).map((f) => [`${f.home}|${f.away}|${String(f.kickoff).slice(0, 10)}`, f]));
+    for (const f of L.fixtures || []) {
+      const o = f.odds;
+      if (!o) continue;
+      const p = prevBy.get(`${f.home}|${f.away}|${String(f.kickoff).slice(0, 10)}`);
+      const openBy = { ...(p?.odds?.openBy || {}) };
+      const add = (src, x, at) => { if (src && x?.h > 1 && x?.d > 1 && x?.a > 1 && !openBy[src]) { openBy[src] = { h: x.h, d: x.d, a: x.a, at }; fresh++; } };
+      if (o.dkOpen) add(o.src1x2, o.dkOpen, null); // άνοιγμα DraftKings (χωρίς ώρα)
+      add(o.src1x2, o, now.toISOString());
+      // Και οι άλλες πηγές που είχε ο αγώνας παλιότερα μένουν (π.χ. DraftKings πριν έρθει ο μέσος όρος του football-data)
+      if (p?.odds?.src1x2 && p.odds.src1x2 !== o.src1x2) add(p.odds.src1x2, p.odds, p.odds.openBy?.[p.odds.src1x2]?.at ?? null);
+      if (Object.keys(openBy).length) { o.openBy = openBy; kept++; }
+      // Η τελευταία τιμή της παλιάς πηγής, για να φαίνεται η κίνηση και εκεί
+      if (p?.odds?.src1x2 && p.odds.src1x2 !== o.src1x2 && p.odds.h > 1) o.lastBy = { ...(p.odds.lastBy || {}), [p.odds.src1x2]: { h: p.odds.h, d: p.odds.d, a: p.odds.a } };
+      else if (p?.odds?.lastBy) o.lastBy = p.odds.lastBy;
+    }
+  }
+  return `Κίνηση απόδοσης: ${kept} αγώνες με αποδόσεις ανοίγματος (${fresh} νέες)`;
 }
 
 export function toResults(rows) {
@@ -231,6 +270,7 @@ if (process.argv[1] && fileURLToPath(import.meta.url) === path.resolve(process.a
   for (const line of await addEspnFixtures(data, { fetcher: fetchText })) console.log(line);
   for (const line of await addOddsApi(data, previous, { fetchJson })) console.log(line);
   for (const line of await addEspnNews(data, { fetcher: fetchText })) console.log(line);
+  console.log(carryOpen(data, previous));
   await writeFile(file, JSON.stringify(data));
   const newHist = updateHistory(hist, data);
   await writeFile(hfile, JSON.stringify(newHist, null, 1));

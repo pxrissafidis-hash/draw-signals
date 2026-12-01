@@ -13,6 +13,7 @@ import path from 'node:path';
 import { DEFAULT_SETTINGS, evaluateMatch, matchKey, leagueSettings } from '../public/logic.js';
 import { bestX } from '../public/books.js';
 import { priority } from '../public/stake.js';
+import { stakesCount } from '../public/indicators.js';
 import { critSnapshot } from '../public/criteria.js';
 
 export const MIN_RISE = 0.05;
@@ -40,7 +41,7 @@ export function computeAlerts(prev, data, { now = new Date(), minRise = MIN_RISE
       const ev = evaluateMatch(f, prior, leagueSettings(DEFAULT_SETTINGS, L.drawBase), L.prior);
       const bx = bestX(f.odds);
       const o = old[key] || {};
-      const score = isSig(ev.signal) ? priority(critSnapshot(f.odds, ev) || { px: ev.noVig?.px }, table).score : null;
+      const score = isSig(ev.signal) ? priority(critSnapshot(f.odds, { ...ev, ind: { stakes: stakesCount(L.code, prior, f.home, f.away) } }) || { px: ev.noVig?.px }, table).score : null;
       const s = { signal: ev.signal, best: bx?.odds ?? null, book: bx?.name ?? null, kickoff: f.kickoff, score, sentSignal: o.sentSignal ?? null, sentBest: o.sentBest ?? null };
       state[key] = s;
       const base = { key, league: L.code, leagueName: L.name, flag: L.flag, home: f.home, away: f.away, kickoff: f.kickoff, signal: ev.signal, odds: s.best, book: s.book, score };

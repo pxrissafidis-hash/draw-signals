@@ -62,7 +62,7 @@ jobs:
         run: |
           git config user.name "draw-signals-bot"
           git config user.email "draw-signals-bot@users.noreply.github.com"
-          for f in public/data.json public/history.json public/criteria.json public/paper.json public/closing.json public/alerts.json; do if [ -f "$f" ]; then git add "$f"; fi; done
+          for f in public/data.json public/history.json public/criteria.json public/paper.json public/closing.json public/alerts.json public/othercomps.json; do if [ -f "$f" ]; then git add "$f"; fi; done
           git diff --cached --quiet || git commit -m "Ενημέρωση δεδομένων $(date -u +%F)"
           for i in 1 2 3; do git pull --rebase -q origin main && git push && break; sleep 5; done
       - uses: actions/configure-pages@v5

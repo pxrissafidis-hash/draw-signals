@@ -137,6 +137,8 @@ export function parseUpcoming(json) {
     const over = pickTotal(o?.total?.over), under = pickTotal(o?.total?.under);
     const ouOk = !!(over && under);
     const prov = o?.provider?.displayName || o?.provider?.name || 'ESPN';
+    // Απόδοση ανοίγματος της ίδιας εταιρείας (για την κίνηση απόδοσης)
+    const oh = americanToDecimal(ml?.home?.open?.odds), od = americanToDecimal(ml?.draw?.open?.odds), oa = americanToDecimal(ml?.away?.open?.odds);
     const v = c.venue;
     out.push({
       id: e.id ?? null,
@@ -149,6 +151,7 @@ export function parseUpcoming(json) {
         over: ouOk ? over : null, under: ouOk ? under : null,
         src1x2: ok ? `${prov} μέσω ESPN` : null, srcOU: ouOk ? `${prov} μέσω ESPN` : null, dMax: null,
         books: ok ? { [prov]: d } : {},
+        dkOpen: ok && oh && od && oa ? { h: oh, d: od, a: oa } : null,
       },
     });
   }
