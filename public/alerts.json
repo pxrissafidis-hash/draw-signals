@@ -1,6 +1,6 @@
 {
- "updatedAt": "2026-12-01T14:37:41.834Z",
- "push": "welcome",
+ "updatedAt": "2026-12-01T14:56:25.225Z",
+ "push": "none",
  "topicSet": true,
  "state": {
   "SP1|Sociedad|Real Madrid|2026-12-02": {
@@ -629,7 +629,7 @@
   },
   "SP2|Ceuta|Albacete|2026-12-06": {
    "signal": "NONE",
-   "best": 3.45,
+   "best": 3.35,
    "book": "DraftKings",
    "kickoff": "2026-12-06T17:30:00.000Z",
    "sentSignal": null,
@@ -1022,5 +1022,6 @@
    "at": "2026-12-01T14:19:11.281Z",
    "push": "off"
   }
- ]
+ ],
+ "season": "2627"
 }
