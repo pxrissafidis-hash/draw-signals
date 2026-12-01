@@ -1,6 +1,8 @@
-import { migrateBet, outcomeOf, betProfit, journalStats, groupStats, weekOf, weekLabel, validateBet, mergeBets, newId, parseNum, PICKS, STATUS_LABEL } from './journal.js';
+import { migrateBet, outcomeOf, betProfit, journalStats, groupStats, weekOf, weekLabel, validateBet, mergeBets, newId, parseNum, PICKS, STATUS_LABEL, betClv, clvStats } from './journal.js';
+import { paperStats, weekendWindow, freezeTime } from './paper.js';
+import { weekendDist, lossProb, longestStreak, simulate } from './variance.js';
 import { allocate, summary as stakeSummary, rankMatches, compareN } from './stake.js';
-import { CRIT_BY_KEY, critFromOdds, analyzeAll, rangeLabel } from './criteria.js';
+import { CRIT_BY_KEY, critFromOdds, critSnapshot, analyzeAll, rangeLabel } from './criteria.js';
 import { DEFAULT_SETTINGS, evaluateMatch, formatProfile, fmtPct, fmtNum, fmtSigned, SIGNAL_LABEL, CRIT_LABEL, historyStats, entryProfit, matchKey, resultIsDraw, leagueSettings, valueForOdds, MODEL_KEYS, critChecklist, signalReason } from './logic.js';
 
 // Σύνδεσμος για χειροκίνητη λήψη νέων δεδομένων στο GitHub (μόνο για τον ιδιοκτήτη). Συμπληρώνεται στο deploy.
@@ -39,6 +41,9 @@ const state = {
   critSrc: store.get('ds.critSrc', 'all'),
   stake: { budget: 50, method: 'return', picks: null, locks: {}, ...store.get('ds.stake', {}) },
   critLeague: store.get('ds.critLeague', 'ALL'),
+  paper: null,
+  closing: null,
+  paperN: store.get('ds.paperN', 5),
 };
 
 // Μεταφορά παλιών «Ήρθε Χ / Δεν ήρθε» στις δηλώσεις σκορ, και των παλιών «Το έπαιξα» στο ημερολόγιο
@@ -91,6 +96,8 @@ async function loadData({ manual = false } = {}) {
     state.offline = false;
     try { const hr = await fetch(`history.json?t=${Date.now()}`, { cache: 'no-store' }); if (hr.ok) state.history = await hr.json(); } catch {}
     try { const cr = await fetch(`criteria.json?t=${Date.now()}`, { cache: 'no-store' }); if (cr.ok) state.criteria = await cr.json(); } catch {}
+    try { const pr = await fetch(`paper.json?t=${Date.now()}`, { cache: 'no-store' }); if (pr.ok) state.paper = await pr.json(); } catch {}
+    try { const cl = await fetch(`closing.json?t=${Date.now()}`, { cache: 'no-store' }); if (cl.ok) state.closing = await cl.json(); } catch {}
     state.lastFetch = Date.now();
   } catch (e) {
     state.offline = true;
@@ -98,11 +105,14 @@ async function loadData({ manual = false } = {}) {
       try { const c = await caches.match('data.json'); if (c) state.data = await c.json(); } catch {}
       try { const c = await caches.match('history.json'); if (c) state.history = await c.json(); } catch {}
       try { const c = await caches.match('criteria.json'); if (c) state.criteria = await c.json(); } catch {}
+      try { const c = await caches.match('paper.json'); if (c) state.paper = await c.json(); } catch {}
+      try { const c = await caches.match('closing.json'); if (c) state.closing = await c.json(); } catch {}
     }
   } finally {
     btn.disabled = false; btn.textContent = manual ? '✓ Ενημερώθηκε' : '↻ Ανανέωση';
     if (manual) setTimeout(() => (btn.textContent = '↻ Ανανέωση'), 1800);
   }
+  syncClosing();
   render();
 }
 
@@ -385,6 +395,38 @@ function betResult(b) {
 const scoreBtn = (m) => `<button type="button" class="btn mini" data-score="${esc(JSON.stringify({ key: m.key, home: m.home, away: m.away }))}">✎ Δήλωσε σκορ</button>`;
 const journalRows = () => state.bets.map((bet) => { const result = betResult(bet); return { bet, result, ...outcomeOf(bet, result) }; });
 
+// ----- CLV: απόδοση που πήρες vs απόδοση στην έναρξη -----
+const closingOf = (key) => (key ? state.closing?.entries?.[key] ?? null : null);
+const clvFor = (b) => betClv(b, closingOf(b.key));
+/** Μετά τη σέντρα, κράτα την απόδοση έναρξης μέσα στο στοίχημα (το closing.json κρατάει μόνο 60 μέρες). */
+function syncClosing() {
+  let changed = false;
+  for (const b of state.bets) {
+    const e = closingOf(b.key);
+    if (!e || b.close?.final || !(Date.parse(b.kickoff) < Date.now())) continue;
+    if (b.close && b.close.d === e.d && b.close.h === e.h && b.close.a === e.a && !!b.close.final === !!e.final) continue;
+    b.close = { h: e.h, d: e.d, a: e.a, src: e.src || null, final: !!e.final };
+    changed = true;
+  }
+  if (changed) saveBets();
+}
+const fmtClv = (x) => `${x > 0.0005 ? '+' : x < -0.0005 ? '−' : ''}${Math.abs(x * 100).toFixed(1).replace('.', ',')}%`;
+const clvCls = (x) => (x > 0.0005 ? 'lv-pass' : x < -0.0005 ? 'lv-fail' : 'muted');
+/** Γραμμή CLV για ένα στοίχημα. Πριν τη σέντρα δείχνει την απόδοση «τώρα». */
+function clvLine(b) {
+  const c = clvFor(b); if (!c) return '';
+  const before = !(Date.parse(b.kickoff) < Date.now()) && c.src !== 'δική σου';
+  return `<div class="small clv">${before ? 'Τώρα' : 'Έναρξη'} ${esc(fmtNum(c.close))} · <b class="${clvCls(c.clv)}">${before ? '' : 'CLV '}${fmtClv(c.clv)}</b>${c.src === 'δική σου' ? ' <span class="muted">(δική σου)</span>' : !c.final && !before ? ' <span class="muted">(τελευταία που είδαμε)</span>' : ''}</div>`;
+}
+/** Σύνοψη CLV στα στοιχήματα που έχουν ξεκινήσει. */
+function clvSummary(rows) {
+  const xs = rows.filter((r) => Date.parse(r.bet.kickoff) < Date.now() || r.bet.closeOdds > 1).map((r) => clvFor(r.bet)?.clv);
+  const s = clvStats(xs);
+  if (!s.n) return `<p class="small calib clv-box">📈 <b>CLV</b>: εδώ θα βλέπεις αν πήρες καλύτερη απόδοση από αυτή που είχε η αγορά στην έναρξη. Βγαίνει μόνο του για τα ματς από τη λίστα, μετά τη σέντρα.</p>`;
+  return `<p class="small calib clv-box">📈 <b>CLV</b> (απόδοση που πήρες σε σχέση με την έναρξη): μέσο <b class="${clvCls(s.avg)}">${fmtClv(s.avg)}</b> σε ${s.n} στοιχήματα · καλύτερη τιμή σε <b>${s.beat}/${s.n}</b>.
+    <span class="muted">Θετικό = έπιασες καλύτερη απόδοση από την έναρξη. Όποιος έχει σταθερά θετικό CLV, συνήθως κερδίζει μακροπρόθεσμα, και φαίνεται πολύ πιο γρήγορα από το κέρδος.${s.n < 30 ? ' Μικρό δείγμα ακόμα.' : ''}</span></p>`;
+}
+
 function kpi(label, val, cls = '') { return `<div class="kpi"><b class="${cls}">${val}</b><span>${label}</span></div>`; }
 function statsKpis(s) {
   const pend = '—';
@@ -425,6 +467,7 @@ function journalRow(r) {
       <div class="teams">${esc(b.flag || '')} ${esc(b.home)}${b.away ? ' – ' + esc(b.away) : ''}</div>
       <div class="muted small">${esc(fmtKick(b.kickoff, b.hasTime !== false))}${b.leagueName && !b.flag ? ' · ' + esc(b.leagueName) : ''}</div>
       <div class="small"><b>${esc(pickLabel(b.pick))}</b> @ ${esc(fmtNum(b.odds))} · ${esc(money(b.stake))}${b.pX > 0 ? ` · <span class="muted">P(Χ) ${fmtPct(b.pX)}</span>` : ''}${score ? ` · <span class="muted">${score.slice(0, -3)}</span>` : ''}</div>
+      ${clvLine(b)}
       ${b.note ? `<div class="muted small">📝 ${esc(b.note)}</div>` : ''}
     </button>
     <div class="hist-res">${right}</div></li>`;
@@ -450,6 +493,7 @@ function renderJournal() {
   box.innerHTML = `<section class="summary mine">${head}
       ${statsKpis(all)}
       ${calib}
+      ${clvSummary(rows)}
       ${all.voided ? `<p class="muted small">${all.voided} άκυρα δεν μετράνε στο ROI.</p>` : ''}
       ${groupTable('Ανά Σαββατοκύριακο', weeks, (k) => (k && k !== '—' ? weekLabel(k) : 'Χωρίς ημερομηνία'))}
       ${groupTable('Ανά πρωτάθλημα', leagues, (k) => `${esc(flagOf[k] || '')} ${esc(k)}`)}
@@ -480,6 +524,10 @@ function updateBetPreview() {
   const auto = segVal('#bet-status') === '';
   const canAuto = m && m.key && ['X', '1', '2'].includes(segVal('#bet-pick'));
   $('#bet-status-hint').textContent = auto ? (canAuto ? 'Θα κλείσει μόνο του όταν έρθει το σκορ.' : 'Μένει «εκκρεμεί» μέχρι να το σημειώσεις εσύ.') : '';
+  const ac = m?.key ? betClv({ pick: segVal('#bet-pick'), odds: odds > 1 ? odds : 2, close: editing?.id ? state.bets.find((x) => x.id === editing.id)?.close : null }, closingOf(m.key)) : null;
+  $('#bet-close').placeholder = ac ? `αυτόματα: ${fmtNum(ac.close)}` : 'αυτόματα μετά τη σέντρα';
+  const mc = parseNum($('#bet-close').value);
+  $('#bet-close-hint').textContent = mc > 1 && odds > 1 ? `CLV ${fmtClv(odds / mc - 1)}` : '';
   $('#bet-model').innerHTML = m && m.pX > 0 ? `Πιθανότητα Χ ${fmtPct(m.pX)} · δίκαιη απόδοση ${fmtNum(1 / m.pX)}${odds > 1 && segVal('#bet-pick') === 'X' ? ` · EV ${fmtSigned(m.pX * odds - 1)}` : ''}` : '';
 }
 function currentLink() {
@@ -516,6 +564,7 @@ function openBetDialog({ id = null, link = null } = {}) {
   $('#bet-odds').value = b ? b.odds : myOdds > 1 ? myOdds : '';
   $('#bet-stake').value = b ? b.stake : (store.get('ds.lastStake', '') || '');
   $('#bet-note').value = b?.note || '';
+  $('#bet-close').value = b?.closeOdds > 1 ? String(b.closeOdds).replace('.', ',') : '';
   $('#bet-error').textContent = '';
   $('#btn-bet-delete').hidden = !b;
   disarmDelete();
@@ -537,7 +586,7 @@ for (const id of ['#bet-pick', '#bet-status']) {
     updateBetPreview();
   });
 }
-['#bet-odds', '#bet-stake'].forEach((s) => $(s).addEventListener('input', updateBetPreview));
+['#bet-odds', '#bet-stake', '#bet-close'].forEach((s) => $(s).addEventListener('input', updateBetPreview));
 
 $('#bet-form').addEventListener('submit', (e) => {
   if (e.submitter?.value !== 'save') return;
@@ -550,11 +599,11 @@ $('#bet-form').addEventListener('submit', (e) => {
     base = { key: null, league: L?.code || null, leagueName: L?.name || (lc === '__other' ? 'Άλλο' : null), flag: L?.flag || '', home: $('#bet-home').value, away: $('#bet-away').value, kickoff: `${date}T12:00:00.000Z`, hasTime: false, pX: null };
   }
   const pick = segVal('#bet-pick');
-  const v = validateBet({ ...base, pick, odds: $('#bet-odds').value, stake: $('#bet-stake').value, status: segVal('#bet-status') || null, note: $('#bet-note').value.trim() || null });
+  const v = validateBet({ ...base, pick, odds: $('#bet-odds').value, stake: $('#bet-stake').value, closeOdds: $('#bet-close').value, status: segVal('#bet-status') || null, note: $('#bet-note').value.trim() || null });
   if (v.error) {
     e.preventDefault();
     $('#bet-error').textContent = v.error;
-    ({ home: $('#bet-home'), odds: $('#bet-odds'), stake: $('#bet-stake') })[v.field]?.focus();
+    ({ home: $('#bet-home'), odds: $('#bet-odds'), stake: $('#bet-stake'), closeOdds: $('#bet-close') })[v.field]?.focus();
     return;
   }
   if (v.bet.pick !== 'X') v.bet.pX = null; // η πιθανότητα του app αφορά μόνο το Χ
@@ -562,6 +611,8 @@ $('#bet-form').addEventListener('submit', (e) => {
   if (old && old.key && old.key === v.bet.key && old.pX > 0 && v.bet.pX) v.bet.pX = old.pX; // κρατάμε την πιθανότητα της στιγμής που παίχτηκε
   if (old && old.key && old.key === v.bet.key && old.crit) v.bet.crit = old.crit; // και τα κριτήρια της ίδιας στιγμής
   if (!v.bet.crit) delete v.bet.crit;
+  if (old && old.key && old.key === v.bet.key && old.close) v.bet.close = old.close; // απόδοση έναρξης που ήδη βρέθηκε
+  if (v.bet.closeOdds == null) delete v.bet.closeOdds;
   const bet = { ...v.bet, id: old?.id || newId(), addedAt: old?.addedAt || new Date().toISOString(), updatedAt: new Date().toISOString() };
   state.bets = state.bets.filter((x) => x.id !== bet.id).concat(bet);
   saveBets(); store.set('ds.lastStake', bet.stake);
@@ -621,10 +672,10 @@ document.addEventListener('click', (e) => {
   }
   if (e.target.closest('#btn-export-csv')) {
     const q = (v) => `"${String(v ?? '').replace(/"/g, '""')}"`;
-    const lines = [['Ημερομηνία', 'Πρωτάθλημα', 'Αγώνας', 'Σημείο', 'Απόδοση', 'Ποσό', 'Αποτέλεσμα', 'Κέρδος', 'P(Χ) app', 'Σημείωση'].map(q).join(';')];
+    const lines = [['Ημερομηνία', 'Πρωτάθλημα', 'Αγώνας', 'Σημείο', 'Απόδοση', 'Ποσό', 'Αποτέλεσμα', 'Κέρδος', 'P(Χ) app', 'Απόδοση έναρξης', 'CLV %', 'Σημείωση'].map(q).join(';')];
     for (const r of journalRows().sort((a, b) => String(a.bet.kickoff).localeCompare(String(b.bet.kickoff)))) {
-      const b = r.bet, p = betProfit(b, r.status);
-      lines.push([dayKey(b.kickoff), b.leagueName, `${b.home}${b.away ? ' - ' + b.away : ''}`, pickLabel(b.pick), String(b.odds).replace('.', ','), String(b.stake).replace('.', ','), STATUS_LABEL[r.status], p == null ? '' : p.toFixed(2).replace('.', ','), b.pX ? (b.pX * 100).toFixed(1).replace('.', ',') : '', b.note].map(q).join(';'));
+      const b = r.bet, p = betProfit(b, r.status), c = Date.parse(b.kickoff) < Date.now() || b.closeOdds > 1 ? clvFor(b) : null;
+      lines.push([dayKey(b.kickoff), b.leagueName, `${b.home}${b.away ? ' - ' + b.away : ''}`, pickLabel(b.pick), String(b.odds).replace('.', ','), String(b.stake).replace('.', ','), STATUS_LABEL[r.status], p == null ? '' : p.toFixed(2).replace('.', ','), b.pX ? (b.pX * 100).toFixed(1).replace('.', ',') : '', c ? String(c.close).replace('.', ',') : '', c ? (c.clv * 100).toFixed(1).replace('.', ',') : '', b.note].map(q).join(';'));
     }
     download(`draw-signals-imerologio-${day}.csv`, '﻿' + lines.join('\r\n'), 'text/csv');
   }
@@ -685,10 +736,86 @@ function statBox(title, st) {
     ${st.maxCount ? `<p class="small">Στην καλύτερη απόδοση της αγοράς: <b class="${st.profitMax >= 0 ? 'lv-pass' : 'lv-fail'}">${st.profitMax >= 0 ? '+' : ''}${st.profitMax.toFixed(2)} μον.</b> (${st.maxCount} αγώνες)</p>` : ''}
     <p class="muted small">${st.pending ? `${st.pending} αναμένουν αποτέλεσμα. ` : ''}${small ? `Μικρό δείγμα (${st.settled} αγώνες): χρειάζονται τουλάχιστον ${MIN_SAMPLE} για ασφαλές συμπέρασμα.` : ''}</p></div>`;
 }
+// ---------- Χάρτινο ημερολόγιο: η μέθοδος σε πραγματικό χρόνο ----------
+const PICK_ICON = { won: '✓', lost: '✗', void: '↺', pending: '⏳' };
+/** Γράφημα πορείας κέρδους (σωρευτικό ανά Σαββατοκύριακο). */
+function cumChart(series) {
+  if (series.length < 2) return '';
+  const W = 320, H = 110, P = 8;
+  const ys = [0, ...series.map((x) => x.cum)], lo = Math.min(...ys), hi = Math.max(...ys), span = hi - lo || 1;
+  const X = (i) => P + (i * (W - 2 * P)) / series.length, Y = (v) => P + ((hi - v) * (H - 2 * P)) / span;
+  const pts = [[X(0), Y(0)], ...series.map((x, i) => [X(i + 1), Y(x.cum)])].map(([a, b]) => `${a.toFixed(1)},${b.toFixed(1)}`).join(' ');
+  const last = series[series.length - 1].cum;
+  return `<svg class="cum-chart" viewBox="0 0 ${W} ${H}" role="img" aria-label="Πορεία κέρδους: τώρα ${esc(eurS(last))}">
+    <line x1="${P}" x2="${W - P}" y1="${Y(0).toFixed(1)}" y2="${Y(0).toFixed(1)}" class="zero"/>
+    <polyline points="${pts}" class="${last >= 0 ? 'up' : 'down'}"/></svg>
+    <p class="muted small chart-cap">Πορεία κέρδους, ένα σημείο ανά Σαββατοκύριακο (γραμμή = 0).</p>`;
+}
+function paperVerdict(st) {
+  const out = [];
+  if (st.clv != null) {
+    const txt = st.clv > 0.01 ? 'οι αποδόσεις των επιλογών <b>έπεσαν</b> ως την έναρξη: η αγορά κινήθηκε προς τη μεριά της μεθόδου (καλό σημάδι)'
+      : st.clv < -0.01 ? 'οι αποδόσεις <b>ανέβηκαν</b> ως την έναρξη: η αγορά κινήθηκε αντίθετα (κακό σημάδι)'
+      : 'οι αποδόσεις έμειναν περίπου ίδιες ως την έναρξη: η μέθοδος δεν «προλαβαίνει» την αγορά';
+    out.push(`<p class="small calib clv-box">📈 Μέσο CLV <b class="${clvCls(st.clv)}">${fmtClv(st.clv)}</b> σε ${st.clvN} ματς: ${txt}.${st.clvN < 50 ? ` <span class="muted">Θέλει περίπου 50 ματς για να είναι αξιόπιστο.</span>` : ''}</p>`);
+  }
+  if (st.settledWeeks) {
+    out.push(`<p class="small">Χ ήρθαν <b>${st.hits}/${st.picks} (${fmtPct(st.hitRate)})</b>, η αγορά περίμενε <b>${fmtPct(st.expRate)}</b>. ${st.hitRate > st.expRate ? 'Πάνω από το αναμενόμενο' : 'Όχι πάνω από το αναμενόμενο'}${st.settledWeeks < 30 ? ', αλλά με τόσο λίγα Σαββατοκύριακα αυτό είναι κυρίως τύχη.' : '.'}</p>`);
+    out.push(`<p class="small">Σερί χαμένων τώρα: <b>${st.currentStreak}</b> · μεγαλύτερο: <b>${st.longestStreak}</b>. <button type="button" class="linkish" data-goto="stake">Τι είναι φυσιολογικό;</button></p>`);
+  }
+  return out.join('');
+}
+function renderPaper() {
+  const pp = state.paper;
+  const nSeg = [1, 2, 3, 4, 5].map((k) => `<button type="button" role="radio" data-paper-n="${k}" aria-checked="${state.paperN === k}" class="${state.paperN === k ? 'on' : ''}">${k}</button>`).join('');
+  const win = weekendWindow(new Date());
+  const nextFreeze = new Intl.DateTimeFormat('el-GR', { timeZone: TZ, weekday: 'long', day: '2-digit', month: '2-digit' }).format(new Date(freezeTime(win.from)));
+  const intro = `<p class="muted small">Κάθε Παρασκευή απόγευμα το app κλειδώνει μόνο του τη σειρά της «Κατανομής» με τις αποδόσεις εκείνης της ώρας (προεπιλεγμένα όρια, όλα τα πρωταθλήματα). Μετά γράφει σκορ και απόδοση έναρξης. Τίποτα δεν αλλάζει εκ των υστέρων και δεν εξαρτάται από το τι έπαιξες εσύ.</p>`;
+  if (!pp?.weeks?.length) {
+    return `<section class="summary mine paper"><h2>Χάρτινο ημερολόγιο</h2>${intro}<div class="empty">Η πρώτη καταγραφή γίνεται ${esc(nextFreeze)} μετά τις 15:00 περίπου. Τα πρώτα αποτελέσματα φαίνονται από τη Δευτέρα.</div></section>`;
+  }
+  const { budget, method } = state.stake;
+  const st = paperStats(pp.weeks, state.paperN, budget, method);
+  const pend = '—';
+  const kpis = `<div class="kpis">
+      ${kpi('Σ/Κ κλεισμένα', `${st.settledWeeks}`)}
+      ${kpi('Σ/Κ με κέρδος', st.settledWeeks ? `${st.wonWeeks}/${st.settledWeeks}` : pend)}
+      ${kpi('Κέρδος', st.settledWeeks ? eurS(st.net) : pend, st.settledWeeks ? (st.net >= 0 ? 'lv-pass' : 'lv-fail') : '')}
+      ${kpi('ROI', st.roi == null ? pend : fmtSigned(st.roi), st.roi == null ? '' : st.roi >= 0 ? 'lv-pass' : 'lv-fail')}
+    </div>`;
+  const weekRow = (w) => {
+    const label = weekLabel(w.week);
+    const done = w.picks.filter((p) => p.status === 'won' || p.status === 'lost').length;
+    const head = w.empty ? 'κανένα σήμα' : done ? `${w.hits}/${done} Χ${w.pending ? ` · ${w.pending} εκκρεμούν` : ''}` : `${w.pending} ματς, εκκρεμούν`;
+    const net = w.settled && !w.empty ? `<b class="${w.net >= 0 ? 'lv-pass' : 'lv-fail'}">${eurS(w.net)}</b>` : w.staked ? `<span class="muted">${eurS(w.net)} ως τώρα</span>` : '';
+    const picks = w.picks.map((p) => {
+      const score = typeof p.result?.hg === 'number' ? `${p.result.hg}–${p.result.ag}` : p.status === 'void' ? 'αναβολή' : finishedLabel(p.kickoff);
+      return `<li class="paper-pick"><span class="pk-ico ${p.status}">${PICK_ICON[p.status]}</span>
+        <div><div class="teams"><span class="rank-no">#${p.rank}</span> ${esc(p.flag || '')} ${esc(p.home)} – ${esc(p.away)}</div>
+        <div class="muted small">${esc(fmtKick(p.kickoff))} · Χ @ ${esc(fmtNum(p.odds))} · ${esc(eur(p.stake))}${p.close?.d ? (Date.parse(p.kickoff) < Date.now() ? ` · έναρξη ${esc(fmtNum(p.close.d))} <b class="${clvCls(p.clv)}">${fmtClv(p.clv)}</b>` : ` · τώρα ${esc(fmtNum(p.close.d))}`) : ''}</div></div>
+        <span class="small pk-res">${esc(score)}</span></li>`;
+    }).join('');
+    return `<details class="jgroup paper-week" ${!w.settled ? 'open' : ''}><summary><h3>${esc(label)}</h3><span class="small pw-sum">${head} ${net}</span></summary>
+      <ul class="paper-picks">${picks || '<li class="muted small">Δεν υπήρχε κανένα σήμα τη στιγμή του κλειδώματος.</li>'}</ul></details>`;
+  };
+  const frozenNote = (wk) => { const raw = pp.weeks.find((x) => x.week === wk); return raw?.frozenAt ? `<p class="muted small">Κλείδωσε: ${esc(fmtStamp(raw.frozenAt))}${raw.picks.length > state.paperN ? ` · ${raw.picks.length} σήματα, μετράνε οι πρώτοι ${state.paperN}` : ''}</p>` : ''; };
+  const weeks = [...st.weeks].reverse();
+  return `<section class="summary mine paper"><h2>Χάρτινο ημερολόγιο</h2>${intro}
+      <div class="paper-n"><span class="small">Πόσα ματς κάθε Σ/Κ:</span><div class="seg" role="radiogroup" aria-label="Πόσα ματς">${nSeg}</div></div>
+      <p class="muted small">Με ${esc(eur(budget))} και «${method === 'equal' ? 'Ίσα' : 'Ίδια επιστροφή'}», όπως στην Κατανομή σου, στη μέση απόδοση της αγοράς.</p>
+      ${kpis}
+      ${cumChart(st.series)}
+      ${paperVerdict(st)}
+      ${st.settledWeeks < 30 ? `<p class="muted small">Για συμπέρασμα από το κέρδος χρειάζονται 30+ Σαββατοκύριακα (τώρα ${st.settledWeeks}). Το CLV δείχνει την τάση πιο νωρίς.</p>` : ''}
+      ${weeks.map((w) => weekRow(w) + (w.settled ? '' : frozenNote(w.week))).join('')}
+      ${!pp.weeks.some((w) => w.week === win.week) ? `<p class="muted small">Επόμενο κλείδωμα: ${esc(nextFreeze)} μετά τις 15:00 περίπου.</p>` : ''}
+    </section>`;
+}
+
 function renderHistory() {
   const box = $('#view-history');
   const h = state.history;
-  if (!h || !h.entries?.length) { box.innerHTML = '<div class="empty">Δεν υπάρχει ακόμα ιστορικό μοντέλου. Καταγράφεται αυτόματα από κάθε λήψη.</div>'; return; }
+  if (!h || !h.entries?.length) { box.innerHTML = renderPaper() + '<div class="empty">Δεν υπάρχει ακόμα ιστορικό μοντέλου. Καταγράφεται αυτόματα από κάθε λήψη.</div>'; return; }
   // Τοπικές δηλώσεις μετράνε μόνο όσο δεν υπάρχει επίσημο σκορ
   const entries = h.entries.map((e) => (resultIsDraw(e.result) == null && state.manual[e.key] ? { ...e, result: { ...state.manual[e.key], source: 'local' } } : e));
   const localCount = entries.filter((e) => e.result?.source === 'local').length;
@@ -707,7 +834,7 @@ function renderHistory() {
       ${betButton({ key: e.key, league: e.league, leagueName: e.leagueName, flag: e.flag, home: e.home, away: e.away, kickoff: e.kickoff, odds: e.odds.d, pX: e.pX })}</div>
       <div class="hist-res">${res}<span class="muted small">${p == null ? '' : (p >= 0 ? '+' : '') + p.toFixed(2) + ' μον.'}</span>${canDeclare ? scoreBtn(e) : ''}</div></li>`;
   };
-  box.innerHTML = `
+  box.innerHTML = `${renderPaper()}
     <section class="summary"><h2>Πώς πάει το μοντέλο</h2>
       <p class="muted small">1 μονάδα στο Χ σε κάθε αγώνα, με την απόδοση πριν τη σέντρα. Μετράει πάντα με τα προεπιλεγμένα όρια, ανεξάρτητα από τις δικές σου ρυθμίσεις.</p>
       ${statBox('Σήματα (FULL + STRONG)', sig)}
@@ -720,16 +847,6 @@ function renderHistory() {
 }
 
 // ---------- Κριτήρια: ποιο σχετίζεται πιο πολύ με το Χ ----------
-/** Τιμές κριτηρίων τη στιγμή που βλέπεις τον αγώνα, για να μείνουν στο στοίχημα του ημερολογίου. */
-function critSnapshot(odds, ev) {
-  const c = critFromOdds(odds || {});
-  const p = ev?.crit?.propensity;
-  if (p?.home?.known && p?.away?.known) {
-    c.team = (p.home.rate + p.away.rate) / 2;
-    if (p.home.since != null || p.away.since != null) c.since = ((p.home.since ?? p.home.played) + (p.away.since ?? p.away.played)) / 2;
-  }
-  return Object.values(c).some((v) => v != null) ? c : null;
-}
 const pc = (x) => (x == null ? '—' : `${(x * 100).toFixed(1).replace('.', ',')}%`);
 const seasonLabel = (s) => `${s.slice(0, 2)}/${s.slice(2)}`;
 
@@ -940,7 +1057,42 @@ function stakeResultsHtml(model) {
   const n = stakes.filter((x) => x > 0).length;
   return `${over}${head}${probs}${table}
     <button type="button" class="btn primary wide" id="btn-stake-journal" ${n ? '' : 'disabled'}>➜ Στο Ημερολόγιο: ${n} στοιχήματα, ${eur(B)}</button>
-    <p class="muted small">Μπαίνουν ως Χ με την απόδοση και το ποσό του πίνακα. Αν ένα ματς υπάρχει ήδη στο ημερολόγιο, ενημερώνεται αντί να διπλογραφτεί.</p>`;
+    <p class="muted small">Μπαίνουν ως Χ με την απόδοση και το ποσό του πίνακα. Αν ένα ματς υπάρχει ήδη στο ημερολόγιο, ενημερώνεται αντί να διπλογραφτεί.</p>
+    ${varianceHtml(model)}`;
+}
+/** Σερί χασούρας: τι να περιμένεις σε πολλά Σαββατοκύριακα με το ίδιο σχέδιο. */
+function varianceHtml(model) {
+  const dist = weekendDist(model.picks, model.stakes);
+  if (!dist) return '';
+  const W = state.stake.weeks || 20;
+  const q = lossProb(dist), ls = longestStreak(q, W), sim = simulate(dist, W);
+  const inTen = Math.round(q * 10);
+  const wSeg = [10, 20, 40].map((k) => `<button type="button" role="radio" data-var-w="${k}" aria-checked="${W === k}" class="${W === k ? 'on' : ''}">${k} Σ/Κ</button>`).join('');
+  const maxL = Math.min(W, Math.max(8, ls.quantile(0.995)));
+  const pmax = Math.max(...ls.p.slice(0, maxL + 1));
+  const bars = ls.p.slice(0, maxL + 1).map((p, L) => `<div class="vbar ${L === ls.median ? 'med' : ''}" title="${L}: ${pct0(p)}"><i style="height:${Math.max(2, (p / pmax) * 100).toFixed(0)}%"></i><span>${L}${L === maxL && maxL < W ? '+' : ''}</span></div>`).join('');
+  const five = ls.atLeast(5);
+  return `<details class="jgroup variance" id="variance" ${state.stake.varOpen ? 'open' : ''}><summary><h3>Σερί χασούρας: τι είναι φυσιολογικό</h3></summary>
+    <p class="small">Με αυτό το σχέδιο χάνεις περίπου <b>${inTen} στα 10</b> Σαββατοκύριακα (${pct0(q)}).</p>
+    <div class="seg seg-full" role="radiogroup" aria-label="Πόσα Σαββατοκύριακα">${wSeg}</div>
+    <div class="kpis stake-kpis">
+      ${kpi('Μεγαλύτερο σερί χαμένων, συνήθως', `${ls.median} στη σειρά`)}
+      ${kpi('Σε 9 στα 10 σενάρια, έως', `${ls.q90} στη σειρά`)}
+      ${kpi('5+ χαμένα στη σειρά', pct0(five))}
+      ${kpi('Να είσαι μείον στο τέλος', pct0(sim.pBehind))}
+    </div>
+    <p class="muted small vbars-cap">Μεγαλύτερο σερί χαμένων Σαββατοκύριακων σε ${W} Σ/Κ (πόσο συχνά βγαίνει το καθένα):</p>
+    <div class="vbars" role="img" aria-label="Συνηθέστερο μεγαλύτερο σερί: ${ls.median}">${bars}</div>
+    <table class="jtable stake-table"><thead><tr><th>Μετά από ${W} Σ/Κ</th><th class="num">Καθαρό</th></tr></thead><tbody>
+      <tr><td>Κακό σενάριο (1 στα 10)</td><td class="num ${sim.final.p10 >= 0 ? 'lv-pass' : 'lv-fail'}">${eurS(sim.final.p10)}</td></tr>
+      <tr><td>Μέτριο σενάριο</td><td class="num ${sim.final.p50 >= 0 ? 'lv-pass' : 'lv-fail'}">${eurS(sim.final.p50)}</td></tr>
+      <tr><td>Καλό σενάριο (1 στα 10)</td><td class="num ${sim.final.p90 >= 0 ? 'lv-pass' : 'lv-fail'}">${eurS(sim.final.p90)}</td></tr>
+      <tr><td>Βουτιά από το καλύτερο σημείο, συνήθως</td><td class="num lv-fail">${eurS(-sim.drawdown.p50)}</td></tr>
+      <tr><td>Βουτιά, σε 1 στα 10 σενάρια</td><td class="num lv-fail">${eurS(-sim.drawdown.p90)}</td></tr>
+    </tbody></table>
+    <p class="stake-alert warn small">Αν σου έρθουν ${Math.max(3, ls.median)} χαμένα Σαββατοκύριακα στη σειρά, είναι μέσα στα φυσιολογικά: δεν σημαίνει ότι κάτι χάλασε. <b>Μην ανεβάζεις ποσά για να τα «πάρεις πίσω».</b></p>
+    <p class="muted small">Ίδιο σχέδιο (ματς, αποδόσεις, ποσά) κάθε Σαββατοκύριακο, με τις πιθανότητες της αγοράς και κάθε ματς ανεξάρτητα. Το σερί είναι ακριβής υπολογισμός, τα σενάρια βγαίνουν από 4.000 προσομοιώσεις.</p>
+  </details>`;
 }
 function renderStake() {
   const box = $('#view-stake'); if (!box) return;
@@ -1011,8 +1163,19 @@ function refreshStakeOutputs() {
 const stakeKeys = () => state.stakeModel?.sel.map((x) => x.key) ?? [];
 document.addEventListener('click', (e) => {
   const go = e.target.closest('[data-goto]');
-  if (go) { state.view = go.dataset.goto; store.set('ds.view', state.view); render(); window.scrollTo(0, 0); return; }
+  if (go) {
+    state.view = go.dataset.goto; store.set('ds.view', state.view);
+    if (go.dataset.goto === 'stake') state.stake.varOpen = true;
+    render();
+    const v = go.dataset.goto === 'stake' && $('#variance');
+    if (v) v.scrollIntoView({ block: 'start' }); else window.scrollTo(0, 0);
+    return;
+  }
+  const pn = e.target.closest('[data-paper-n]');
+  if (pn) { state.paperN = +pn.dataset.paperN; store.set('ds.paperN', state.paperN); renderHistory(); return; }
   if (!e.target.closest('#view-stake')) return;
+  const vw = e.target.closest('[data-var-w]');
+  if (vw) { state.stake.weeks = +vw.dataset.varW; state.stake.varOpen = true; saveStake(); refreshStakeOutputs(); return; }
   const nb = e.target.closest('[data-stake-n]');
   if (nb && !nb.disabled) { state.stake.n = +nb.dataset.stakeN; state.stake.picks = null; state.stake.locks = {}; saveStake(); renderStake(); return; }
   const meth = e.target.closest('[data-stake-method]');
@@ -1040,6 +1203,9 @@ document.addEventListener('click', (e) => {
     toast(`Ημερολόγιο: ${added} νέα${updated ? `, ${updated} ενημερώθηκαν` : ''}`, () => { state.bets = before; saveBets(); render(); });
   }
 });
+document.addEventListener('toggle', (e) => {
+  if (e.target.id === 'variance') { state.stake.varOpen = e.target.open; saveStake(); }
+}, true);
 document.addEventListener('input', (e) => {
   const t = e.target; if (!t.closest?.('#view-stake')) return;
   if (t.id === 'stake-budget') {

@@ -110,7 +110,11 @@ export function validateBet(input) {
   if (!(odds > 1)) return { error: 'Η απόδοση πρέπει να είναι πάνω από 1', field: 'odds' };
   if (!(stake > 0)) return { error: 'Το ποσό πρέπει να είναι πάνω από 0', field: 'stake' };
   const status = ['won', 'lost', 'void'].includes(input.status) ? input.status : null;
-  return { bet: { ...input, home, away, odds, stake, status, pick: PICKS.includes(input.pick) ? input.pick : 'X' } };
+  // Απόδοση έναρξης (προαιρετική, χειροκίνητη): υπερισχύει της αυτόματης
+  const rawClose = String(input.closeOdds ?? '').trim();
+  const closeOdds = rawClose ? num(rawClose) : null;
+  if (rawClose && !(closeOdds > 1)) return { error: 'Η απόδοση έναρξης πρέπει να είναι πάνω από 1 (ή άφησέ την κενή)', field: 'closeOdds' };
+  return { bet: { ...input, home, away, odds, stake, status, closeOdds, pick: PICKS.includes(input.pick) ? input.pick : 'X' } };
 }
 
 /** Εισαγωγή αντιγράφου: συγχώνευση ανά id (το αρχείο υπερισχύει για ίδιο id). */
@@ -125,4 +129,39 @@ export function mergeBets(current, incoming) {
     map.set(b.id, b);
   }
   return { bets: [...map.values()], added, updated };
+}
+
+// ---------- CLV: η απόδοση που πήρες σε σχέση με την απόδοση στην έναρξη ----------
+// entry: { h, d, a, src, final } από το closing.json (ή αντίγραφο μέσα στο στοίχημα: bet.close).
+
+/** Απόδοση έναρξης για το σημείο που παίχτηκε. null για «Άλλο» ή αν λείπει. */
+export function closeOddsFor(pick, entry) {
+  if (!entry) return null;
+  const v = pick === 'X' ? entry.d : pick === '1' ? entry.h : pick === '2' ? entry.a : null;
+  return v > 1 ? v : null;
+}
+
+/**
+ * CLV ενός στοιχήματος. Η δική σου απόδοση έναρξης (closeOdds) υπερισχύει, μετά το closing.json, μετά το αντίγραφο στο στοίχημα.
+ * Επιστρέφει { close, clv, src, final } ή null. clv = απόδοση / απόδοση έναρξης − 1.
+ */
+export function betClv(bet, entry) {
+  const odds = num(bet?.odds);
+  if (!(odds > 1)) return null;
+  const manual = num(bet.closeOdds);
+  if (manual > 1) return { close: manual, clv: odds / manual - 1, src: 'δική σου', final: true };
+  for (const e of [entry, bet.close]) {
+    if (!e) continue;
+    // Αν το αντίγραφο στο στοίχημα είναι τελικό και το closing.json όχι, κράτα το τελικό
+    if (e === entry && !e.final && bet.close?.final) continue;
+    const c = closeOddsFor(bet.pick, e);
+    if (c) return { close: c, clv: odds / c - 1, src: e.src || null, final: !!e.final };
+  }
+  return null;
+}
+
+/** Μέσο CLV και πόσες φορές πήρες καλύτερη απόδοση από την έναρξη. list: αριθμοί CLV. */
+export function clvStats(list) {
+  const xs = list.filter((x) => typeof x === 'number' && isFinite(x));
+  return { n: xs.length, avg: xs.length ? xs.reduce((a, b) => a + b, 0) / xs.length : null, beat: xs.filter((x) => x > 0).length, worse: xs.filter((x) => x < 0).length };
 }
