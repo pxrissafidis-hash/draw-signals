@@ -1,0 +1,25 @@
+name: probe (temporary)
+on:
+  push:
+    branches: ['claude/**']
+jobs:
+  probe:
+    runs-on: ubuntu-latest
+    steps:
+      - uses: actions/checkout@v4
+      - uses: actions/setup-node@v4
+        with: { node-version: 22 }
+      - run: |
+          cat > /tmp/t.mjs <<'JS'
+          import { buildMessage } from './scripts/alerts.mjs';
+          const topic = 'ds-selftest-' + Math.random().toString(36).slice(2, 12);
+          const msg = buildMessage([{ type: 'new', signal: 'STRONG', leagueName: 'Serie B', home: 'Cesena', away: 'Carrarese', kickoff: '2026-12-05T15:00:00Z', odds: 3.2, book: 'Bet365' }], topic);
+          const r = await fetch('https://ntfy.sh/', { method: 'POST', headers: { 'Content-Type': 'application/json' }, body: JSON.stringify(msg) });
+          console.log('publish', r.status);
+          const p = await (await fetch(`https://ntfy.sh/${topic}/json?poll=1`)).text();
+          const m = JSON.parse(p.trim().split('\n').pop());
+          console.log('title:', m.title); console.log('message:', m.message); console.log('click:', m.click, 'prio:', m.priority, 'tags:', m.tags);
+          const o = await fetch('https://ntfy.sh/', { method: 'OPTIONS', headers: { Origin: 'https://pxrissafidis-hash.github.io', 'Access-Control-Request-Method': 'POST', 'Access-Control-Request-Headers': 'content-type' } });
+          console.log('CORS preflight', o.status, o.headers.get('access-control-allow-origin'));
+          JS
+          cp /tmp/t.mjs ./t.mjs && node t.mjs
