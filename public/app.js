@@ -1,6 +1,9 @@
 import { migrateBet, outcomeOf, betProfit, journalStats, groupStats, weekOf, weekLabel, validateBet, mergeBets, newId, parseNum, PICKS, STATUS_LABEL } from './journal.js';
 import { allocate, summary as stakeSummary, rankMatches, compareN } from './stake.js';
 import { CRIT_BY_KEY, critFromOdds, analyzeAll, rangeLabel } from './criteria.js';
+import { compareBooks, allBookNames } from './books.js';
+import { matchStakes, STAKES_BACKTEST } from './motivation.js';
+import { geocodeUrl, pickPlace, forecastUrl, pickHour, weatherText, tooFar } from './weather.js';
 import { DEFAULT_SETTINGS, evaluateMatch, formatProfile, fmtPct, fmtNum, fmtSigned, SIGNAL_LABEL, CRIT_LABEL, historyStats, entryProfit, matchKey, resultIsDraw, leagueSettings, valueForOdds, MODEL_KEYS, critChecklist, signalReason } from './logic.js';
 
 // Σύνδεσμος για χειροκίνητη λήψη νέων δεδομένων στο GitHub (μόνο για τον ιδιοκτήτη). Συμπληρώνεται στο deploy.
@@ -39,6 +42,9 @@ const state = {
   critSrc: store.get('ds.critSrc', 'all'),
   stake: { budget: 50, method: 'return', picks: null, locks: {}, ...store.get('ds.stake', {}) },
   critLeague: store.get('ds.critLeague', 'ALL'),
+  myBooks: store.get('ds.myBooks', []),
+  alerts: null,
+  ntfyTopic: store.get('ds.ntfyTopic', ''),
 };
 
 // Μεταφορά παλιών «Ήρθε Χ / Δεν ήρθε» στις δηλώσεις σκορ, και των παλιών «Το έπαιξα» στο ημερολόγιο
@@ -91,6 +97,7 @@ async function loadData({ manual = false } = {}) {
     state.offline = false;
     try { const hr = await fetch(`history.json?t=${Date.now()}`, { cache: 'no-store' }); if (hr.ok) state.history = await hr.json(); } catch {}
     try { const cr = await fetch(`criteria.json?t=${Date.now()}`, { cache: 'no-store' }); if (cr.ok) state.criteria = await cr.json(); } catch {}
+    try { const ar = await fetch(`alerts.json?t=${Date.now()}`, { cache: 'no-store' }); if (ar.ok) state.alerts = await ar.json(); } catch {}
     state.lastFetch = Date.now();
   } catch (e) {
     state.offline = true;
@@ -98,6 +105,7 @@ async function loadData({ manual = false } = {}) {
       try { const c = await caches.match('data.json'); if (c) state.data = await c.json(); } catch {}
       try { const c = await caches.match('history.json'); if (c) state.history = await c.json(); } catch {}
       try { const c = await caches.match('criteria.json'); if (c) state.criteria = await c.json(); } catch {}
+      try { const c = await caches.match('alerts.json'); if (c) state.alerts = await c.json(); } catch {}
     }
   } finally {
     btn.disabled = false; btn.textContent = manual ? '✓ Ενημερώθηκε' : '↻ Ανανέωση';
@@ -151,7 +159,8 @@ function render() {
       state.pickable.push({ key: matchKey(L.code, f.home, f.away, f.kickoff), league: L.code, leagueName: L.name, flag: L.flag, home: f.home, away: f.away, kickoff: f.kickoff, hasTime: f.hasTime !== false, pX: ev.crit.ev.pEst, odds: f.odds?.d, crit: critSnapshot(f.odds, ev), signal: ev.signal, near: ev.near || null, pMkt: ev.noVig?.px ?? null });
       if (!shown) continue;
       const relaxed = relaxedBy(ev, f, prior, L);
-      all.push({ f, ev, relaxed, league: L, started: f.kickoff && new Date(f.kickoff).getTime() < now, id: `m-${L.code}-${slug(f.home)}-${slug(f.away)}` });
+      const stakes = matchStakes(L.code, prior, f.home, f.away);
+      all.push({ f, ev, relaxed, stakes, league: L, started: f.kickoff && new Date(f.kickoff).getTime() < now, id: `m-${L.code}-${slug(f.home)}-${slug(f.away)}` });
     }
   }
   // Και πρόσφατοι αγώνες του ιστορικού, για όσους καταγράφουν μετά τη σέντρα
@@ -254,7 +263,30 @@ function renderSummary(all) {
     </div>
     ${sorted.length ? `<ul>${sorted.map(line).join('')}</ul><button type="button" class="btn wide stake-go" data-goto="stake">💶 Κατανομή ποσού στα σήματα →</button>` : `<p class="muted small">${all.length ? 'Κανένα FULL ή STRONG σήμα σε αυτή την περίοδο.' : 'Δεν υπάρχουν αγώνες με πρόγραμμα σε αυτή την περίοδο.'}</p>`}
     ${near.length ? `<h3 class="sub">Παρά λίγο <span class="muted small">(κόβονται σε ένα μόνο κριτήριο, δεν είναι σήμα)</span></h3><ul>${near.map(nearLine).join('')}</ul>` : ''}
+    ${alertsHtml()}
     <p class="muted small">Ενημέρωση δεδομένων: ${esc(fmtStamp(state.data.generatedAt))}</p>`;
+}
+
+// ---------- Τελευταίες αλλαγές (ό,τι στέλνουν οι ειδοποιήσεις, και χωρίς ntfy) ----------
+const ALERT_ICON = { new: '🆕', upgrade: '⬆️', rise: '📈', lost: '⚠️' };
+function alertText(a) {
+  const m = `${a.home} – ${a.away}`;
+  const odds = a.odds ? ` · Χ ${fmtNum(a.odds)}${a.book ? ` (${a.book})` : ''}` : '';
+  if (a.type === 'new') return `Νέο ${a.signal}: ${m}${odds}`;
+  if (a.type === 'upgrade') return `Έγινε FULL: ${m}${odds}`;
+  if (a.type === 'rise') return `Χ ${fmtNum(a.prevOdds)} → ${fmtNum(a.odds)}${a.book ? ` (${a.book})` : ''}: ${m}`;
+  return `Δεν είναι πια σήμα (ήταν ${a.prevSignal}): ${m}`;
+}
+function recentAlerts() {
+  const since = Date.now() - 7 * 864e5;
+  return (state.alerts?.log || []).filter((a) => Date.parse(a.at) > since && !state.hidden.includes(a.league));
+}
+function alertsHtml() {
+  const list = recentAlerts();
+  if (!list.length) return '';
+  const rows = list.slice(0, 15).map((a) => `<li><span>${ALERT_ICON[a.type] || '•'}</span><div>${esc(alertText(a))}<div class="muted small">${esc(a.leagueName || '')} · αγώνας ${esc(fmtKick(a.kickoff))} · ενημέρωση ${esc(fmtStamp(a.at))}</div></div></li>`).join('');
+  return `<details class="alerts-box"><summary>🔔 Τελευταίες αλλαγές (${list.length})</summary><ul class="alerts-list">${rows}</ul>
+    <p class="muted small">Νέα σήματα, άνοδος απόδοσης Χ ≥5% και σήματα που χάθηκαν, με τα προεπιλεγμένα όρια. Τα ίδια έρχονται και ως ειδοποίηση στο κινητό, αν τη ρυθμίσεις στις ⚙.</p></details>`;
 }
 
 function renderLeagues(all) {
@@ -289,6 +321,75 @@ function myOddsBox(key, p) {
   return `<div class="myodds"><label>Η απόδοσή μου στο Χ <input type="text" inputmode="decimal" data-myodds="${esc(key)}" data-p="${p}" value="${esc(val)}" placeholder="π.χ. 3.40"></label><div class="verdict">${oddsVerdict(p, val)}</div></div>`;
 }
 
+// ---------- Σύγκριση στοιχηματικών ----------
+const pct1 = (x) => `${x >= 0 ? '+' : '−'}${Math.abs(x * 100).toFixed(1)}%`;
+/** Μία γραμμή στην κάρτα (χωρίς άνοιγμα): ποια εταιρεία δίνει τα περισσότερα στο Χ. */
+function bookLine(o) {
+  const c = compareBooks(o, state.myBooks);
+  const b = state.myBooks.length ? c.bestMine : c.best;
+  if (!b) return '';
+  const vs = c.avg ? ` <span class="muted">(${pct1(b.odds / c.avg - 1)} από τον μέσο όρο)</span>` : '';
+  const who = state.myBooks.length ? 'Καλύτερη από τις δικές σου' : 'Καλύτερη εταιρεία';
+  return `<div class="book-line">🏷 ${who}: <b>${esc(b.name)} ${esc(fmtNum(b.odds))}</b>${vs}</div>`;
+}
+function booksHtml(o) {
+  const c = compareBooks(o, state.myBooks);
+  if (!c.rows.length) return `<h3>Σύγκριση στοιχηματικών (Χ)</h3><p class="muted small">Δεν υπάρχουν ακόμη αποδόσεις ανά εταιρεία για αυτόν τον αγώνα. Έρχονται όταν το football-data ανεβάσει τον αγώνα (συνήθως Πέμπτη/Παρασκευή).</p>`;
+  const rows = c.rows.map((r) => `<tr class="${r.best ? 'best' : ''}${r.mine ? '' : ' not-mine'}"><td>${r.best ? '★ ' : ''}${esc(r.name)}${r.exchange ? ' <small class="muted">ανταλλακτήριο</small>' : ''}</td><td class="num">${esc(fmtNum(r.odds))}</td><td class="num ${r.vsAvg > 0.005 ? 'lv-pass' : r.vsAvg < -0.005 ? 'lv-fail' : ''}">${r.vsAvg == null ? '—' : pct1(r.vsAvg)}</td></tr>`).join('');
+  return `<h3>Σύγκριση στοιχηματικών (Χ)</h3>
+    <table class="jtable books-table"><thead><tr><th>Εταιρεία</th><th class="num">Χ</th><th class="num">vs μέσο</th></tr></thead><tbody>${rows}</tbody></table>
+    <p class="muted small">Μέσος όρος αγοράς: ${c.avg ? esc(fmtNum(c.avg)) : 'εκκρεμεί'}${c.marketMax ? ` · Μέγιστη αγοράς: ${esc(fmtNum(c.marketMax))} (από όλη την αγορά, δεν λέει ποια εταιρεία)` : ''}.
+    Το ανταλλακτήριο (Betfair Exchange) φαίνεται πριν από την προμήθεια, γι' αυτό δεν μετράει ως «καλύτερη». ${state.myBooks.length ? 'Με γκρι: εταιρείες που δεν έχεις.' : 'Διάλεξε τις εταιρείες σου στις ⚙.'}</p>`;
+}
+
+// ---------- Πριν τον αγώνα: βαθμολογία, κίνητρο, ειδήσεις, καιρός ----------
+function stakesNote(st) {
+  if (!st?.one && !st?.both) return '';
+  const b = st.one ? STAKES_BACKTEST.one : STAKES_BACKTEST.both;
+  const who = st.both ? 'Καμία από τις δύο ομάδες δεν παίζει πια για κάτι' : `Μόνο η μία ομάδα παίζει ακόμα για κάτι (η ${esc(st.home.nothing ? st.home.team : st.away.team)} όχι)`;
+  return `<div class="stakes-note${st.one ? ' warn' : ''}">${st.one ? '⚠' : 'ℹ'} ${who}. Σε 5 σεζόν, ${b.n} τέτοιοι αγώνες έφεραν Χ ${Math.round(b.x * 100)}%, ενώ η αγορά περίμενε ${Math.round(b.market * 100)}%.${st.both ? ' Μικρό δείγμα, δεν είναι αξιόπιστη διαφορά.' : ''}</div>`;
+}
+function preMatchHtml(x) {
+  const { f, stakes: st } = x;
+  const line = (t) => `${esc(t.team)}: ${t.pos}η με ${t.pts} βαθμούς${t.remaining != null ? `, μένουν ${t.remaining} αγώνες` : ''}${t.nothing ? ' · <b>δεν παίζει πια για κάτι</b>' : ''}`;
+  const table = st?.home && st?.away ? `<ul class="plain"><li>${line(st.home)}</li><li>${line(st.away)}</li>
+      <li class="muted small">${st.zoneKnown ? '«Δεν παίζει πια για κάτι» σημαίνει ότι μαθηματικά δεν φτάνει σε διακρίσεις ή άνοδο και δεν κινδυνεύει να πέσει. Εμφανίζεται συνήθως στις τελευταίες αγωνιστικές.' : 'Σε αυτό το πρωτάθλημα (play-off / play-out) το βαθμολογικό κίνητρο δεν υπολογίζεται αυτόματα.'}</li></ul>` : '<p class="muted small">Βαθμολογία: δεν υπάρχουν ακόμη αρκετά αποτελέσματα.</p>';
+  const news = (f.news || []).map((n) => `<li><a href="${esc(n.url)}" target="_blank" rel="noopener">${esc(n.title)}</a> <span class="muted small">${esc(fmtStamp(n.at))}</span></li>`).join('');
+  const q = encodeURIComponent(`${f.home} ${f.away}`);
+  const venue = f.venue?.city ? `${f.venue.name ? esc(f.venue.name) + ', ' : ''}${esc(f.venue.city)}` : '';
+  return `<h3>Πριν τον αγώνα</h3>
+    ${table}
+    ${news ? `<p class="small"><b>Ειδήσεις</b> <span class="muted">(ESPN, στα αγγλικά, τελευταίες 5 μέρες)</span></p><ul class="plain news-list">${news}</ul>` : ''}
+    <div class="pre-actions">
+      ${venue && f.kickoff ? `<button type="button" class="btn" data-weather="${esc(f.venue.city)}|${esc(f.venue.country || '')}|${esc(f.kickoff)}">☁ Καιρός στο γήπεδο</button>` : ''}
+      <a class="btn" href="https://news.google.com/search?q=${q}&hl=el&gl=GR&ceid=GR:el" target="_blank" rel="noopener">🔎 Ειδήσεις (Google)</a>
+    </div>
+    <div class="weather-out small" aria-live="polite">${venue ? `<span class="muted">Γήπεδο: ${venue}</span>` : '<span class="muted">Το γήπεδο δεν είναι γνωστό, οπότε δεν υπάρχει πρόγνωση καιρού.</span>'}</div>
+    <p class="muted small">Τραυματισμοί και αποστολές: δεν υπάρχει δωρεάν αξιόπιστη πηγή, γι' αυτό δεν εμφανίζονται αυτόματα. Ρίξε μια ματιά στις ειδήσεις λίγο πριν παίξεις, γιατί η αγορά τα περνάει γρήγορα στις αποδόσεις.</p>`;
+}
+async function showWeather(btn) {
+  const [city, country, kickoff] = btn.dataset.weather.split('|');
+  const out = btn.closest('.detail').querySelector('.weather-out');
+  if (tooFar(kickoff)) { out.textContent = 'Η πρόγνωση βγαίνει έως 15 μέρες πριν. Δες ξανά αργότερα.'; return; }
+  btn.disabled = true; out.textContent = 'Φόρτωση πρόγνωσης…';
+  try {
+    const gk = `ds.geo.${city}|${country}`;
+    let place = store.get(gk, null);
+    if (!place) {
+      const g = await fetch(geocodeUrl(city)); if (!g.ok) throw new Error(`HTTP ${g.status}`);
+      place = pickPlace(await g.json(), country);
+      if (!place) { out.textContent = `Δεν βρέθηκε η πόλη «${city}».`; return; }
+      store.set(gk, place);
+    }
+    const r = await fetch(forecastUrl(place, kickoff)); if (!r.ok) throw new Error(`HTTP ${r.status}`);
+    const w = weatherText(pickHour(await r.json(), kickoff));
+    out.innerHTML = `<b>${esc(fmtKick(kickoff))}, ${esc(city)}:</b> ${esc(w.text)}${w.rough ? '<br><span class="lv-partial">Δύσκολες συνθήκες (δυνατή βροχή ή αέρας): συνήθως λίγο λιγότερα γκολ. Η επίδραση είναι μικρή και η αγορά συνήθως την έχει ήδη υπολογίσει.</span>' : ''} <span class="muted">(Open-Meteo)</span>`;
+  } catch {
+    out.textContent = 'Η πρόγνωση δεν φορτώθηκε τώρα. Δοκίμασε ξανά σε λίγο.';
+  } finally { btn.disabled = false; }
+}
+document.addEventListener('click', (e) => { const b = e.target.closest('[data-weather]'); if (b) { e.preventDefault(); showWeather(b); } });
+
 function card(x) {
   const { f, ev } = x, o = f.odds || {}, c = ev.crit;
   const kpi = (label, val, lv) => `<div class="kpi"><b class="lv-${lv}${val === 'εκκρεμεί' ? ' kpi-pend' : ''}">${esc(val)}</b><span>${esc(label)}</span></div>`;
@@ -307,17 +408,21 @@ function card(x) {
       ${ev.near ? `<div class="near-note">Παρά λίγο: θα ήταν σήμα, αλλά κόπηκε σε ένα κριτήριο: <b>${esc(CRIT_LABEL[ev.near])}</b></div>` : ''}
       ${x.relaxed ? `<div class="relaxed-note">⚠ Σήμα μόνο χάρη σε χαλαρωμένο όριο. Με τα προεπιλεγμένα όρια θα ήταν <b>${SIGNAL_LABEL[x.relaxed.baseSignal]}</b>.<br>Πατάει σε: ${x.relaxed.reasons.map(esc).join(' · ') || 'συνδυασμό αλλαγμένων ορίων'}</div>` : ''}
       ${chips}
+      ${stakesNote(x.stakes)}
       <div class="kpis">
         ${kpi('Δίκαιη Χ', c.ev.fair ? fmtNum(c.ev.fair) : 'εκκρεμεί', c.px.level)}
         ${kpi('Καλύτερη Χ', c.ev.best ? fmtNum(c.ev.best) : 'εκκρεμεί', c.ev.level)}
         ${kpi('Αξία (EV)', c.ev.value == null ? 'εκκρεμεί' : fmtSigned(c.ev.value), c.ev.level)}
         ${kpi('Under 2.5', fmtPct(c.under.value), c.under.level)}
       </div>
+      ${bookLine(o)}
       <div class="more">Ανάλυση</div>
     </summary>
     <div class="detail">
       ${why}
       ${myOddsBox(matchKey(x.league.code, f.home, f.away, f.kickoff), c.ev.pEst)}
+      ${booksHtml(o)}
+      ${preMatchHtml(x)}
       ${betButton({ key: matchKey(x.league.code, f.home, f.away, f.kickoff), league: x.league.code, leagueName: x.league.name, flag: x.league.flag, home: f.home, away: f.away, kickoff: f.kickoff, hasTime: f.hasTime !== false, odds: o.d, pX: c.ev.pEst })}
       <h3>Προφίλ Χ</h3>
       ${x.league.drawBase ? `<p class="muted small">Μέσο Χ πρωταθλήματος (5 σεζόν): ${(x.league.drawBase * 100).toFixed(1)}%. «Συχνό Χ» εδώ: 1 ανά ≤ ${leagueSettings(state.settings, x.league.drawBase).nGood} αγώνες, «σπάνιο»: πάνω από 1 ανά ${leagueSettings(state.settings, x.league.drawBase).nBad}.</p>` : ''}
@@ -850,10 +955,67 @@ function renderSettings() {
     <input id="f-${k}" data-key="${k}" type="number" inputmode="decimal" step="${step}" value="${state.settings[k]}"></div>`).join('');
   document.querySelectorAll('input[name=theme]').forEach((r) => (r.checked = r.value === state.theme));
   $('#league-picks').innerHTML = (state.data?.leagues ?? []).map((l) => `<label><input type="checkbox" data-pick="${esc(l.code)}" ${state.hidden.includes(l.code) ? '' : 'checked'}> ${esc(l.flag)} ${esc(l.name)} <span class="muted small">${l.drawBase ? 'Χ ' + (l.drawBase * 100).toFixed(1) + '%' : ''}</span></label>`).join('');
+  renderBookPicks();
+  renderNotify();
   $('#update-hint').innerHTML = UPDATE_URL
     ? `Τα δεδομένα ανανεώνονται αυτόματα κάθε Παρασκευή και Σάββατο. Για άμεση νέα λήψη: <a href="${esc(UPDATE_URL)}" target="_blank" rel="noopener">GitHub → Run workflow</a>.`
     : 'Τα δεδομένα ανανεώνονται αυτόματα κάθε Παρασκευή και Σάββατο.';
 }
+function renderBookPicks() {
+  const names = [...new Set([...allBookNames(state.data), ...state.myBooks])].sort((a, b) => a.localeCompare(b));
+  $('#book-picks').innerHTML = names.length
+    ? names.map((n) => `<label><input type="checkbox" data-book="${esc(n)}" ${state.myBooks.includes(n) ? 'checked' : ''}> ${esc(n)}</label>`).join('')
+    : '<p class="muted small">Δεν υπάρχουν ακόμη αποδόσεις ανά εταιρεία στα δεδομένα.</p>';
+}
+const NTFY_ANDROID = 'https://play.google.com/store/apps/details?id=io.heckel.ntfy';
+const NTFY_IOS = 'https://apps.apple.com/app/ntfy/id1625396347';
+const validTopic = (t) => /^[A-Za-z0-9_-]{6,64}$/.test(t);
+function renderNotify() {
+  const t = state.ntfyTopic;
+  const last = state.alerts?.log?.[0];
+  const status = !state.alerts ? 'Δεν έχει τρέξει ακόμη ο έλεγχος αλλαγών.'
+    : last?.push === 'sent' ? `Οι ειδοποιήσεις είναι ενεργές. Τελευταία αποστολή: ${fmtStamp(last.at)}.`
+    : last?.push === 'off' ? 'Οι ειδοποιήσεις δεν έχουν ενεργοποιηθεί ακόμη στο GitHub (λείπει το NTFY_TOPIC). Οι αλλαγές φαίνονται στη «Σύνοψη» → «Τελευταίες αλλαγές».'
+    : 'Ο έλεγχος αλλαγών τρέχει σε κάθε ενημέρωση δεδομένων.';
+  $('#notify-box').innerHTML = `
+    <p class="small">${esc(status)}</p>
+    <ol class="small steps">
+      <li>Εγκατάστησε το δωρεάν app <b>ntfy</b>: <a href="${NTFY_ANDROID}" target="_blank" rel="noopener">Android</a> · <a href="${NTFY_IOS}" target="_blank" rel="noopener">iPhone</a>.</li>
+      <li>Γράψε εδώ το θέμα (topic) που σου έδωσα και πάτα «Άνοιγμα στο ntfy» → Subscribe.</li>
+      <li>Πάτα «Δοκιμή» για να δεις ότι φτάνει.</li>
+    </ol>
+    <div class="two"><input id="ntfy-topic" type="text" autocomplete="off" autocapitalize="off" spellcheck="false" placeholder="π.χ. ds-xxxxxxxx" value="${esc(t)}" aria-label="Θέμα ntfy"></div>
+    <div class="pre-actions">
+      <a class="btn${validTopic(t) ? '' : ' disabled'}" id="ntfy-open" href="${validTopic(t) ? `https://ntfy.sh/${encodeURIComponent(t)}` : '#'}" target="_blank" rel="noopener">Άνοιγμα στο ntfy</a>
+      <button type="button" class="btn" id="ntfy-test" ${validTopic(t) ? '' : 'disabled'}>Δοκιμή</button>
+    </div>
+    <p class="muted small" id="ntfy-msg" aria-live="polite"></p>
+    <p class="muted small">Έρχεται ένα μήνυμα όταν: εμφανιστεί νέο STRONG ή FULL, ανέβει η καλύτερη απόδοση Χ σε σήμα κατά 5% ή περισσότερο, ή χαθεί ένα σήμα. Μετράνε τα προεπιλεγμένα όρια και όλα τα πρωταθλήματα. Ώρες ησυχίας 23:00–08:00. Ο έλεγχος γίνεται σε κάθε αυτόματη ενημέρωση (κάθε πρωί, απόγευμα καθημερινών, και ανά 2 ώρες το Σαββατοκύριακο).</p>`;
+}
+document.addEventListener('input', (e) => {
+  if (e.target.id !== 'ntfy-topic') return;
+  state.ntfyTopic = e.target.value.trim(); store.set('ds.ntfyTopic', state.ntfyTopic);
+  const ok = validTopic(state.ntfyTopic), a = $('#ntfy-open');
+  a.classList.toggle('disabled', !ok); a.href = ok ? `https://ntfy.sh/${encodeURIComponent(state.ntfyTopic)}` : '#';
+  $('#ntfy-test').disabled = !ok;
+  $('#ntfy-msg').textContent = !state.ntfyTopic || ok ? '' : 'Το θέμα έχει 6–64 χαρακτήρες: γράμματα, αριθμούς, - ή _.';
+});
+document.addEventListener('click', async (e) => {
+  if (e.target.id === 'ntfy-open' && e.target.classList.contains('disabled')) { e.preventDefault(); return; }
+  if (e.target.id !== 'ntfy-test') return;
+  const b = e.target, msg = $('#ntfy-msg');
+  b.disabled = true; msg.textContent = 'Αποστολή…';
+  try {
+    const r = await fetch('https://ntfy.sh/', { method: 'POST', body: JSON.stringify({ topic: state.ntfyTopic, title: 'Draw Signals: δοκιμή', message: 'Αν το βλέπεις, οι ειδοποιήσεις φτάνουν στο κινητό σου.', tags: ['soccer'] }) });
+    msg.textContent = r.ok ? 'Στάλθηκε. Αν δεν ήρθε σε λίγα δευτερόλεπτα, έλεγξε ότι έκανες Subscribe στο ίδιο θέμα.' : `Δεν στάλθηκε (HTTP ${r.status}).`;
+  } catch { msg.textContent = 'Δεν στάλθηκε. Έλεγξε τη σύνδεση και ξαναδοκίμασε.'; }
+  finally { b.disabled = false; }
+});
+document.addEventListener('change', (e) => {
+  const n = e.target.dataset?.book; if (!n) return;
+  state.myBooks = e.target.checked ? [...new Set([...state.myBooks, n])] : state.myBooks.filter((x) => x !== n);
+  store.set('ds.myBooks', state.myBooks); render();
+});
 function applyTheme() {
   if (state.theme === 'auto') document.documentElement.removeAttribute('data-theme');
   else document.documentElement.setAttribute('data-theme', state.theme);

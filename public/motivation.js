@@ -70,3 +70,11 @@ export function matchStakes(code, results, home, away) {
   const both = !!(h?.nothing && a?.nothing);
   return { home: h, away: a, both, one: !both && !!(h?.nothing || a?.nothing), zoneKnown: !!zone };
 }
+
+// Backtest 5 σεζόν (2021/22–2025/26, 8 πρωταθλήματα, 13.859 αγώνες, scripts/motivation-backtest.mjs, 1/12/2026).
+// x: πόσο συχνά ήρθε Χ, market: πόσο το περίμενε η αγορά (no-vig) στους ίδιους αγώνες.
+export const STAKES_BACKTEST = {
+  one: { n: 499, x: 0.200, market: 0.248 },
+  both: { n: 116, x: 0.293, market: 0.270 },
+  none: { n: 13244, x: 0.276, market: 0.268 },
+};
