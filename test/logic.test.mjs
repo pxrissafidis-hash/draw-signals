@@ -96,3 +96,22 @@ test('βαθμονόμηση ανά πρωτάθλημα', async () => {
   assert.ok(leagueSettings(DEFAULT_SETTINGS, 0.32).nGood < 3);
   assert.equal(leagueSettings({ ...DEFAULT_SETTINGS, nGood: 4 }, 0.32).nGood, 4, 'το όριο του χρήστη υπερισχύει');
 });
+
+import { critChecklist, signalReason } from '../public/logic.js';
+test('κάρτα: λίστα κριτηρίων με τιμή/όριο και αιτιολόγηση σήματος', () => {
+  const res = [];
+  for (let i = 0; i < 8; i++) res.push({ home: 'A', away: 'Z' + i, hg: i % 3 ? 1 : 1, ag: i % 3 ? 0 : 1, kickoff: `2026-09-0${i + 1}` });
+  for (let i = 0; i < 8; i++) res.push({ home: 'B', away: 'Y' + i, hg: 1, ag: i % 3 ? 0 : 1, kickoff: `2026-09-0${i + 1}` });
+  const f = { home: 'A', away: 'B', odds: { h: 2.9, d: 3.1, a: 2.8, over: 2.3, under: 1.6, dMax: 3.4 } };
+  const ev = evaluateMatch(f, res);
+  const rows = critChecklist(ev);
+  assert.equal(rows.length, 5);
+  assert.deepEqual(rows.map((r) => r.key), ['closeness', 'under', 'px', 'ev', 'propensity']);
+  assert.ok(rows.every((r) => r.mark && r.rule && r.value));
+  assert.match(rows[1].rule, /52%/);
+  assert.match(signalReason(ev), /^(FULL|STRONG|Παρά λίγο|Χωρίς σήμα)/);
+  // Ανοιχτό ματς: κόβεται στο Under
+  const ev2 = evaluateMatch({ ...f, odds: { ...f.odds, over: 1.5, under: 2.6 } }, res);
+  assert.equal(critChecklist(ev2).find((r) => r.key === 'under').mark, '✗');
+  assert.match(signalReason(ev2), /Under 2.5/);
+});
