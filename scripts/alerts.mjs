@@ -34,7 +34,7 @@ export function computeAlerts(prev, data, { now = new Date(), minRise = MIN_RISE
       if (!(t > now.getTime()) || t > now.getTime() + AHEAD_DAYS * 864e5) continue;
       const key = matchKey(L.code, f.home, f.away, f.kickoff);
       const prior = (L.results || []).filter((r) => !r.kickoff || r.kickoff < f.kickoff);
-      const ev = evaluateMatch(f, prior, leagueSettings(DEFAULT_SETTINGS, L.drawBase));
+      const ev = evaluateMatch(f, prior, leagueSettings(DEFAULT_SETTINGS, L.drawBase), L.prior);
       const bx = bestX(f.odds);
       const o = old[key] || {};
       const s = { signal: ev.signal, best: bx?.odds ?? null, book: bx?.name ?? null, kickoff: f.kickoff, sentSignal: o.sentSignal ?? null, sentBest: o.sentBest ?? null };
@@ -134,6 +134,28 @@ function carryOld(prev, state) {
   return state;
 }
 
+/**
+ * Αλλαγή σεζόν (π.χ. 26/27 → 27/28): ΕΝΑ μήνυμα ότι η εφαρμογή πέρασε μόνη της στη νέα σεζόν.
+ * Επιστρέφει τη σεζόν που πρέπει να μείνει γραμμένη στο alerts.json (η παλιά, αν το μήνυμα δεν έφυγε ακόμη).
+ */
+export async function seasonNotice({ prev, data, now = new Date(), topic = '', send }) {
+  const cur = data?.season || null, old = prev?.season || null;
+  if (!cur || !old || cur === old) return { season: cur, sent: false };
+  if (!topic) return { season: cur, sent: false }; // χωρίς ntfy: φαίνεται μόνο στο app
+  if (isQuiet(now)) return { season: old, sent: false };
+  const lbl = (c) => `${c.slice(0, 2)}/${c.slice(2)}`;
+  const waiting = (data.leagues || []).filter((L) => L.resultsStatus === 'waiting').map((L) => L.name);
+  try {
+    await send({
+      topic, title: `Draw Signals: νέα σεζόν ${lbl(cur)} ⚽`, tags: ['soccer'], priority: 3, click: APP_URL,
+      message: `Η εφαρμογή πέρασε μόνη της από τη ${lbl(old)} στη ${lbl(cur)}. Δεν χρειάζεται να κάνεις τίποτα.\n`
+        + 'Στις πρώτες 10 αγωνιστικές το προφίλ Χ κάθε ομάδας συμπληρώνεται από την περσινή της σεζόν (οι ομάδες που ανέβηκαν παίρνουν τον μέσο όρο του πρωταθλήματος).'
+        + (waiting.length ? `\nΑκόμη χωρίς φετινά αποτελέσματα: ${waiting.join(', ')}.` : ''),
+    });
+    return { season: cur, sent: true };
+  } catch (e) { console.log(`ntfy σφάλμα (νέα σεζόν): ${e.message || e}`); return { season: old, sent: false }; }
+}
+
 async function ntfySend(msg) {
   const res = await fetch('https://ntfy.sh/', { method: 'POST', headers: { 'Content-Type': 'application/json' }, body: JSON.stringify(msg) });
   if (!res.ok) throw new Error(`HTTP ${res.status}`);
@@ -147,6 +169,9 @@ if (process.argv[1] && fileURLToPath(import.meta.url) === path.resolve(process.a
   try { prev = JSON.parse(await readFile(path.join(dir, 'alerts.json'), 'utf8')); } catch {}
   const topic = (process.env.NTFY_TOPIC || '').trim();
   const { out, events, push } = await run({ prev, data, topic, send: ntfySend });
+  const sn = await seasonNotice({ prev, data, topic, send: ntfySend });
+  out.season = sn.season;
+  if (sn.sent) console.log(`Ειδοποίηση νέας σεζόν ${data.season}: στάλθηκε`);
   await writeFile(path.join(dir, 'alerts.json'), JSON.stringify(out, null, 1));
   console.log(`Ειδοποιήσεις: ${events.length} αλλαγές · αποστολή: ${{ none: 'τίποτα για αποστολή', sent: 'στάλθηκε', welcome: 'στάλθηκε μήνυμα ενεργοποίησης', off: 'δεν έχει ρυθμιστεί NTFY_TOPIC', quiet: 'ώρες ησυχίας, αργότερα', error: 'σφάλμα, ξανά την επόμενη φορά' }[push]}`);
   for (const e of events) console.log('  ' + eventLine(e));

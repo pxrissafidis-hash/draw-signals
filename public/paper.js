@@ -50,7 +50,7 @@ export function paperCandidates(data, critTable, now, win = weekendWindow(now)) 
       const odds = f.odds || {};
       if (!(odds.d > 1)) continue;
       const prior = (L.results || []).filter((r) => !r.kickoff || r.kickoff < f.kickoff);
-      const ev = evaluateMatch(f, prior, leagueSettings(DEFAULT_SETTINGS, L.drawBase));
+      const ev = evaluateMatch(f, prior, leagueSettings(DEFAULT_SETTINGS, L.drawBase), L.prior);
       if (ev.signal !== 'FULL' && ev.signal !== 'STRONG') continue;
       list.push({
         key: matchKey(L.code, f.home, f.away, f.kickoff), league: L.code, leagueName: L.name, flag: L.flag,

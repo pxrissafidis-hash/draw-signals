@@ -5,7 +5,8 @@
 import { readFile, writeFile } from 'node:fs/promises';
 import { fileURLToPath } from 'node:url';
 import path from 'node:path';
-import { LEAGUES, seasonCode, parseCsv, ukToIso } from './update.mjs';
+import { LEAGUES, parseCsv, ukToIso } from './update.mjs';
+import { activeSeason, shiftSeason, isNotFound } from './season.mjs';
 import { updateClosing } from './closing.mjs';
 import { updatePaper } from '../public/paper.js';
 
@@ -13,15 +14,25 @@ const BASE = process.env.FD_BASE || 'https://www.football-data.co.uk';
 const dir = path.resolve(path.dirname(fileURLToPath(import.meta.url)), '../public');
 const readJson = async (f) => { try { return JSON.parse(await readFile(path.join(dir, f), 'utf8')); } catch { return null; } };
 
-/** Γραμμές αποτελεσμάτων της σεζόν, με kickoff σε ISO. */
-export async function fetchResultRows(fetcher, now = new Date()) {
+/**
+ * Γραμμές αποτελεσμάτων της σεζόν, με kickoff σε ISO.
+ * Αν το αρχείο της νέας σεζόν δεν έχει ανέβει ακόμη (αρχές καλοκαιριού), διαβάζει την προηγούμενη,
+ * ώστε να κλείσουν σωστά οι τελευταίοι αγώνες της.
+ */
+export async function fetchResultRows(fetcher, now = new Date(), env = process.env) {
   const out = {}, errors = [];
-  const season = seasonCode(now);
+  const season = activeSeason(now, env);
   for (const L of LEAGUES) {
-    try {
-      const rows = parseCsv(await fetcher(`${BASE}/mmz4281/${season}/${L.code}.csv`));
-      out[L.code] = rows.map((r) => ({ ...r, kickoff: ukToIso(r.Date, r.Time)?.iso ?? null }));
-    } catch (e) { errors.push(`${L.code}: ${e.message || e}`); }
+    let lastErr = null;
+    for (const s of [season, shiftSeason(season, -1)]) {
+      try {
+        const rows = parseCsv(await fetcher(`${BASE}/mmz4281/${s}/${L.code}.csv`));
+        out[L.code] = rows.map((r) => ({ ...r, kickoff: ukToIso(r.Date, r.Time)?.iso ?? null }));
+        lastErr = null;
+        break;
+      } catch (e) { lastErr = e; if (!isNotFound(e)) break; }
+    }
+    if (lastErr) errors.push(`${L.code}: ${lastErr.message || lastErr}`);
   }
   return { rows: out, errors };
 }
