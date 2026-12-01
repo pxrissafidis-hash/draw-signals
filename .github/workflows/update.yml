@@ -9,7 +9,7 @@ on:
     - cron: '20 12-22/2 * * 6,0'   # Σάββατο & Κυριακή ανά 2 ώρες: γρήγορα σκορ από ESPN
   workflow_dispatch: {}   # χειροκίνητο κουμπί «Run workflow»
   push:
-    branches: [main]
+    branches: [main]   # κάθε αλλαγή στο main κατεβάζει και φρέσκα δεδομένα (τα commit του bot δεν ξανατρέχουν το workflow)
 
 permissions:
   contents: write
@@ -31,10 +31,8 @@ jobs:
       - name: Tests
         run: npm test
       - name: Λήψη δεδομένων
-        if: github.event_name != 'push'
         run: npm run update
       - name: Αποθήκευση data.json στο repo
-        if: github.event_name != 'push'
         run: |
           git config user.name "draw-signals-bot"
           git config user.email "draw-signals-bot@users.noreply.github.com"
