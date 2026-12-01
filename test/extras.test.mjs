@@ -105,7 +105,7 @@ test('ώρες ησυχίας 23:00–08:00 Ελλάδας', () => {
 test('run: στέλνει ένα μήνυμα, χωρίς topic μόνο καταγραφή, σε ησυχία ή σφάλμα ξαναδοκιμάζει', async () => {
   const d = dataWith(fixture(strongOdds()));
   const sent = [];
-  const r1 = await run({ prev: null, data: d, now: NOW, topic: 'abc', send: async (m) => sent.push(m) });
+  const r1 = await run({ prev: { topicSet: true }, data: d, now: NOW, topic: 'abc', send: async (m) => sent.push(m) });
   assert.equal(r1.push, 'sent'); assert.equal(sent.length, 1); assert.equal(sent[0].topic, 'abc');
   assert.match(sent[0].title, /^Draw Signals: 1 νέο σήμα$/);
   assert.equal(r1.out.log.length, 1);
@@ -115,7 +115,7 @@ test('run: στέλνει ένα μήνυμα, χωρίς topic μόνο κατ�
   const off = await run({ prev: null, data: d, now: NOW, topic: '', send: async () => { throw new Error('δεν έπρεπε'); } });
   assert.equal(off.push, 'off'); assert.equal(off.out.log[0].push, 'off');
 
-  const quiet = await run({ prev: null, data: d, now: new Date('2026-12-03T23:30:00Z'), topic: 'abc', send: async () => { throw new Error('δεν έπρεπε'); } });
+  const quiet = await run({ prev: { topicSet: true }, data: d, now: new Date('2026-12-03T23:30:00Z'), topic: 'abc', send: async () => { throw new Error('δεν έπρεπε'); } });
   assert.equal(quiet.push, 'quiet'); assert.equal(quiet.out.log.length, 0);
   const after = await run({ prev: quiet.out, data: d, now: new Date('2026-12-04T07:00:00Z'), topic: 'abc', send: async (m) => sent.push(m) });
   assert.equal(after.push, 'sent'); assert.equal(after.events[0].type, 'new');
@@ -235,4 +235,20 @@ test('καιρός: σωστή πόλη (ίδια χώρα, μεγαλύτερη
 test('ειδήσεις: γενικές λίστες με πολλές ομάδες αγνοούνται', () => {
   const many = { articles: [{ headline: 'Transfer window preview', published: '2026-12-01T10:00:00Z', links: { web: { href: 'https://espn.com/9' } }, categories: ['Arsenal', 'Chelsea', 'Everton', 'Fulham'].map((d) => ({ type: 'team', description: d })) }] };
   assert.equal(parseNews(many).length, 0);
+});
+
+test('πρώτη φορά με θέμα ntfy: μήνυμα ενεργοποίησης με τα τωρινά σήματα, μετά κανονικά', async () => {
+  const d = dataWith(fixture(strongOdds()));
+  const off = await run({ prev: null, data: d, now: NOW, topic: '', send: async () => { throw new Error('όχι'); } });
+  assert.equal(off.out.topicSet, false);
+  const sent = [];
+  const w = await run({ prev: off.out, data: d, now: NOW, topic: 'abc', send: async (m) => sent.push(m) });
+  assert.equal(w.push, 'welcome'); assert.equal(sent.length, 1);
+  assert.match(sent[0].title, /ενεργοποιήθηκαν/); assert.match(sent[0].message, /Σήματα τώρα \(1\):\n(STRONG|FULL): Alpha – Beta \(Serie B/);
+  const again = await run({ prev: w.out, data: d, now: NOW, topic: 'abc', send: async (m) => sent.push(m) });
+  assert.equal(again.push, 'none'); assert.equal(sent.length, 1);
+  const quiet = await run({ prev: off.out, data: d, now: new Date('2026-12-03T23:30:00Z'), topic: 'abc', send: async () => { throw new Error('όχι'); } });
+  assert.equal(quiet.out.topicSet, false);
+  const fail = await run({ prev: off.out, data: d, now: NOW, topic: 'abc', send: async () => { throw new Error('HTTP 500'); } });
+  assert.equal(fail.push, 'error'); assert.equal(fail.out.topicSet, false);
 });

@@ -25,6 +25,9 @@ const store = {
   set(k, v) { try { localStorage.setItem(k, JSON.stringify(v)); } catch {} },
 };
 
+// Ελληνικές εταιρείες: καμία δωρεάν πηγή δεν δίνει Novibet / Pame Stoixima, και τη Betsson μόνο το προαιρετικό Odds API.
+// Τις αποδόσεις τους τις γράφει ο χρήστης ανά αγώνα.
+const GREEK_BOOKS = ['Betsson', 'Novibet', 'Pame Stoixima'];
 const state = {
   data: null,
   history: null,
@@ -47,7 +50,8 @@ const state = {
   paper: null,
   closing: null,
   paperN: store.get('ds.paperN', 5),
-  myBooks: store.get('ds.myBooks', []),
+  myBooks: store.get('ds.myBooks', null) ?? GREEK_BOOKS,
+  bookOdds: store.get('ds.bookOdds', {}),
   alerts: null,
   ntfyTopic: store.get('ds.ntfyTopic', ''),
 };
@@ -335,26 +339,68 @@ function myOddsBox(key, p) {
 const pct1 = (x) => `${x >= 0 ? '+' : '−'}${Math.abs(x * 100).toFixed(1)}%`;
 /** Μία γραμμή στην κάρτα (χωρίς άνοιγμα): ποια εταιρεία δίνει τα περισσότερα στο Χ. */
 const odds2 = (x) => (x == null ? '—' : Number(x).toFixed(2));
-function bookLine(o) {
-  const c = compareBooks(o, state.myBooks);
+const saveBookOdds = () => store.set('ds.bookOdds', state.bookOdds);
+/** Οι αποδόσεις του αγώνα μαζί με όσες έγραψε ο χρήστης (η δική του τιμή υπερισχύει). */
+function withManual(o, key) {
+  const man = {};
+  for (const [n, v] of Object.entries(state.bookOdds[key] || {})) { const x = parseNum(v); if (x > 1) man[n] = x; }
+  return { odds: { ...o, books: { ...(o.books || {}), ...man } }, manual: new Set(Object.keys(man)) };
+}
+function bookLine(o, key) {
+  const { odds } = withManual(o, key);
+  const c = compareBooks(odds, state.myBooks);
   const bookies = c.rows.filter((r) => !r.exchange);
-  if (!c.best) return '';
-  if (bookies.length === 1) return `<div class="book-line">🏷 <b>${esc(c.best.name)} ${odds2(c.best.odds)}</b> <span class="muted">(μόνο αυτή προς το παρόν)</span></div>`;
+  if (!c.best) return `<div class="book-line" data-bookline="${esc(key)}"></div>`;
+  const wrap = (html) => `<div class="book-line" data-bookline="${esc(key)}">${html}</div>`;
+  if (bookies.length === 1) return wrap(`🏷 <b>${esc(c.best.name)} ${odds2(c.best.odds)}</b> <span class="muted">(μόνο αυτή προς το παρόν)</span>`);
   const vs = (b) => (c.avg ? ` <span class="muted">(${pct1(b.odds / c.avg - 1)} από τον μέσο όρο)</span>` : '');
-  if (state.myBooks.length && !c.bestMine) return `<div class="book-line">🏷 Οι δικές σου δεν έχουν ακόμη απόδοση · καλύτερη: <b>${esc(c.best.name)} ${odds2(c.best.odds)}</b>${vs(c.best)}</div>`;
+  if (state.myBooks.length && !c.bestMine) return wrap(`🏷 Καλύτερη: <b>${esc(c.best.name)} ${odds2(c.best.odds)}</b>${vs(c.best)} <span class="muted">· γράψε τις δικές σου στην «Ανάλυση»</span>`);
   const b = state.myBooks.length ? c.bestMine : c.best;
   const who = state.myBooks.length ? 'Καλύτερη από τις δικές σου' : 'Καλύτερη εταιρεία';
-  return `<div class="book-line">🏷 ${who}: <b>${esc(b.name)} ${odds2(b.odds)}</b>${vs(b)}</div>`;
+  const other = state.myBooks.length && c.best && c.best.odds > b.odds + 1e-9 ? ` <span class="muted">· αγορά: ${esc(c.best.name)} ${odds2(c.best.odds)}</span>` : '';
+  return wrap(`🏷 ${who}: <b>${esc(b.name)} ${odds2(b.odds)}</b>${vs(b)}${other}`);
 }
-function booksHtml(o) {
-  const c = compareBooks(o, state.myBooks);
-  if (!c.rows.length) return `<h3>Σύγκριση στοιχηματικών (Χ)</h3><p class="muted small">Δεν υπάρχουν ακόμη αποδόσεις ανά εταιρεία για αυτόν τον αγώνα. Έρχονται όταν το football-data ανεβάσει τον αγώνα (συνήθως Πέμπτη/Παρασκευή).</p>`;
-  const rows = c.rows.map((r) => `<tr class="${r.best ? 'best' : ''}${r.mine ? '' : ' not-mine'}"><td>${r.best ? '★ ' : ''}${esc(r.name)}${r.exchange ? ' <small class="muted">ανταλλακτήριο</small>' : ''}</td><td class="num">${odds2(r.odds)}</td><td class="num ${r.vsAvg > 0.005 ? 'lv-pass' : r.vsAvg < -0.005 ? 'lv-fail' : ''}">${r.vsAvg == null ? '—' : pct1(r.vsAvg)}</td></tr>`).join('');
-  return `<h3>Σύγκριση στοιχηματικών (Χ)</h3>
-    <table class="jtable books-table"><thead><tr><th>Εταιρεία</th><th class="num">Χ</th><th class="num">vs μέσο</th></tr></thead><tbody>${rows}</tbody></table>
+function booksHtml(o, key) {
+  const { odds, manual } = withManual(o, key);
+  const c = compareBooks(odds, state.myBooks);
+  const auto = o.books || {};
+  const inputs = state.myBooks.length ? `<div class="mybook-odds"><p class="small"><b>Οι αποδόσεις Χ στις εταιρείες σου</b> <span class="muted">(τις γράφεις εσύ, μένουν μόνο σε αυτό το κινητό)</span></p>
+      <div class="mybook-grid">${state.myBooks.map((n) => `<label>${esc(n)}<input type="text" inputmode="decimal" autocomplete="off" data-bookodds="${esc(key)}" data-book-name="${esc(n)}" value="${esc(state.bookOdds[key]?.[n] ?? '')}" placeholder="${auto[n] ? odds2(auto[n]) : 'π.χ. 3.40'}"></label>`).join('')}</div></div>` : '';
+  const rows = c.rows.map((r) => `<tr class="${r.best ? 'best' : ''}${r.mine ? '' : ' not-mine'}"><td>${r.best ? '★ ' : ''}${esc(r.name)}${r.exchange ? ' <small class="muted">ανταλλακτήριο</small>' : ''}${manual.has(r.name) ? ' <small class="muted">δική σου</small>' : ''}</td><td class="num">${odds2(r.odds)}</td><td class="num ${r.vsAvg > 0.005 ? 'lv-pass' : r.vsAvg < -0.005 ? 'lv-fail' : ''}">${r.vsAvg == null ? '—' : pct1(r.vsAvg)}</td></tr>`).join('');
+  const table = c.rows.length ? `<table class="jtable books-table"><thead><tr><th>Εταιρεία</th><th class="num">Χ</th><th class="num">vs μέσο</th></tr></thead><tbody>${rows}</tbody></table>
     <p class="muted small">Μέσος όρος αγοράς: ${c.avg ? odds2(c.avg) : 'εκκρεμεί'}${c.marketMax ? ` · Μέγιστη αγοράς: ${odds2(c.marketMax)} (από όλη την αγορά, δεν λέει ποια εταιρεία)` : ''}.
-    Το ανταλλακτήριο (Betfair Exchange) φαίνεται πριν από την προμήθεια, γι' αυτό δεν μετράει ως «καλύτερη». ${state.myBooks.length ? 'Με γκρι: εταιρείες που δεν έχεις.' : 'Διάλεξε τις εταιρείες σου στις ⚙.'}</p>`;
+    Το ανταλλακτήριο (Betfair Exchange) φαίνεται πριν από την προμήθεια, γι' αυτό δεν μετράει ως «καλύτερη». ${state.myBooks.length ? 'Με γκρι: εταιρείες που δεν έχεις.' : 'Διάλεξε τις εταιρείες σου στις ⚙.'}</p>`
+    : '<p class="muted small">Δεν υπάρχουν ακόμη αποδόσεις ανά εταιρεία για αυτόν τον αγώνα. Έρχονται όταν το football-data ανεβάσει τον αγώνα (συνήθως Πέμπτη/Παρασκευή).</p>';
+  return `<div class="books-box" data-booksbox="${esc(key)}"><h3>Σύγκριση στοιχηματικών (Χ)</h3>${inputs}${table}</div>`;
 }
+// Όταν γράφεις απόδοση σε δική σου εταιρεία: ανανεώνεται μόνο αυτή η κάρτα (μένει ανοιχτή) και
+// η «Η απόδοσή μου στο Χ» παίρνει την καλύτερη από τις δικές σου.
+const cardOdds = new Map();
+document.addEventListener('change', (e) => {
+  const key = e.target.dataset?.bookodds; if (!key) return;
+  const name = e.target.dataset.bookName, v = e.target.value.trim();
+  const x = parseNum(v);
+  if (v && !(x > 1)) { e.target.classList.add('bad'); return; }
+  e.target.classList.remove('bad');
+  state.bookOdds[key] = { ...(state.bookOdds[key] || {}) };
+  if (v) state.bookOdds[key][name] = v; else delete state.bookOdds[key][name];
+  if (!Object.keys(state.bookOdds[key]).length) delete state.bookOdds[key];
+  saveBookOdds();
+  const mine = Object.values(state.bookOdds[key] || {}).map(parseNum).filter((y) => y > 1);
+  const my = document.querySelector(`[data-myodds="${CSS.escape(key)}"]`);
+  if (mine.length) {
+    state.myOdds[key] = String(Math.max(...mine)); store.set('ds.myOdds', state.myOdds);
+    if (my) { my.value = state.myOdds[key]; my.closest('.myodds').querySelector('.verdict').innerHTML = oddsVerdict(parseFloat(my.dataset.p), my.value); }
+  }
+  const o = cardOdds.get(key); if (!o) return;
+  const line = document.querySelector(`[data-bookline="${CSS.escape(key)}"]`); if (line) line.outerHTML = bookLine(o, key);
+  const box = document.querySelector(`[data-booksbox="${CSS.escape(key)}"]`);
+  if (box) {
+    const focusName = document.activeElement?.dataset?.bookName;
+    box.outerHTML = booksHtml(o, key);
+    if (focusName) document.querySelector(`[data-booksbox="${CSS.escape(key)}"] [data-book-name="${CSS.escape(focusName)}"]`)?.focus();
+  }
+});
 
 // ---------- Πριν τον αγώνα: βαθμολογία, κίνητρο, ειδήσεις, καιρός ----------
 function stakesNote(st) {
@@ -406,6 +452,7 @@ document.addEventListener('click', (e) => { const b = e.target.closest('[data-we
 
 function card(x) {
   const { f, ev } = x, o = f.odds || {}, c = ev.crit;
+  cardOdds.set(matchKey(x.league.code, f.home, f.away, f.kickoff), o);
   const kpi = (label, val, lv) => `<div class="kpi"><b class="lv-${lv}${val === 'εκκρεμεί' ? ' kpi-pend' : ''}">${esc(val)}</b><span>${esc(label)}</span></div>`;
   const ph = c.propensity.home, pa = c.propensity.away;
   const checks = critChecklist(ev, leagueSettings(state.settings, x.league.drawBase));
@@ -429,13 +476,13 @@ function card(x) {
         ${kpi('Αξία (EV)', c.ev.value == null ? 'εκκρεμεί' : fmtSigned(c.ev.value), c.ev.level)}
         ${kpi('Under 2.5', fmtPct(c.under.value), c.under.level)}
       </div>
-      ${bookLine(o)}
+      ${bookLine(o, matchKey(x.league.code, f.home, f.away, f.kickoff))}
       <div class="more">Ανάλυση</div>
     </summary>
     <div class="detail">
       ${why}
+      ${booksHtml(o, matchKey(x.league.code, f.home, f.away, f.kickoff))}
       ${myOddsBox(matchKey(x.league.code, f.home, f.away, f.kickoff), c.ev.pEst)}
-      ${booksHtml(o)}
       ${preMatchHtml(x)}
       ${betButton({ key: matchKey(x.league.code, f.home, f.away, f.kickoff), league: x.league.code, leagueName: x.league.name, flag: x.league.flag, home: f.home, away: f.away, kickoff: f.kickoff, hasTime: f.hasTime !== false, odds: o.d, pX: c.ev.pEst })}
       <h3>Προφίλ Χ</h3>
@@ -1083,7 +1130,7 @@ function renderSettings() {
     : 'Τα δεδομένα ανανεώνονται αυτόματα κάθε Παρασκευή και Σάββατο.';
 }
 function renderBookPicks() {
-  const names = [...new Set([...allBookNames(state.data), ...state.myBooks])].sort((a, b) => a.localeCompare(b));
+  const names = [...new Set([...GREEK_BOOKS, ...state.myBooks, ...allBookNames(state.data)])];
   $('#book-picks').innerHTML = names.length
     ? names.map((n) => `<label><input type="checkbox" data-book="${esc(n)}" ${state.myBooks.includes(n) ? 'checked' : ''}> ${esc(n)}</label>`).join('')
     : '<p class="muted small">Δεν υπάρχουν ακόμη αποδόσεις ανά εταιρεία στα δεδομένα.</p>';
@@ -1095,6 +1142,7 @@ function renderNotify() {
   const t = state.ntfyTopic;
   const last = state.alerts?.log?.[0];
   const status = !state.alerts ? 'Δεν έχει τρέξει ακόμη ο έλεγχος αλλαγών.'
+    : state.alerts.topicSet ? `Οι ειδοποιήσεις είναι ενεργές.${last?.push === 'sent' ? ` Τελευταία αλλαγή: ${fmtStamp(last.at)}.` : ''}`
     : last?.push === 'sent' ? `Οι ειδοποιήσεις είναι ενεργές. Τελευταία αποστολή: ${fmtStamp(last.at)}.`
     : last?.push === 'off' ? 'Οι ειδοποιήσεις δεν έχουν ενεργοποιηθεί ακόμη στο GitHub (λείπει το NTFY_TOPIC). Οι αλλαγές φαίνονται στη «Σύνοψη» → «Τελευταίες αλλαγές».'
     : 'Ο έλεγχος αλλαγών τρέχει σε κάθε ενημέρωση δεδομένων.';
