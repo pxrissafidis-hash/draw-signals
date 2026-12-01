@@ -1,6 +1,7 @@
 {
- "updatedAt": "2026-12-01T14:19:11.281Z",
- "push": "off",
+ "updatedAt": "2026-12-01T14:37:41.834Z",
+ "push": "welcome",
+ "topicSet": true,
  "state": {
   "SP1|Sociedad|Real Madrid|2026-12-02": {
    "signal": "NONE",
