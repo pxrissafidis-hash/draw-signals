@@ -234,3 +234,39 @@ code { font-size: 12px; background: var(--surface-2); padding: 1px 4px; border-r
 .detail .why-list li::before { content: none; }
 .why-list li.near { outline: 2px solid var(--near); }
 .why-list .mark { font-weight: 700; width: 14px; flex-shrink: 0; }
+/* Κατανομή πονταρίσματος */
+.tabs { overflow-x: auto; scrollbar-width: none; }
+.tabs::-webkit-scrollbar { display: none; }
+.tabs button { flex: 1 0 auto; padding: 0 8px; }
+.stake-go { margin-top: 12px; min-height: 44px; font-weight: 600; }
+.stake-controls { display: flex; flex-wrap: wrap; gap: 10px; align-items: center; justify-content: space-between; margin: 10px 0 4px; }
+.stake-budget { display: flex; align-items: center; gap: 6px; font-weight: 600; }
+.stake-budget input, .stake-fields input { font: inherit; font-size: 16px; min-height: 44px; padding: 0 8px; border-radius: 8px; border: 1px solid var(--border); background: var(--surface-2); color: var(--text); text-align: center; min-width: 0; }
+.stake-budget input { width: 84px; }
+.stake-controls .seg button { min-height: 44px; }
+.stake-list { list-style: none; margin: 10px 0 0; padding: 0; display: grid; gap: 8px; }
+.stake-row { border: 1px solid var(--border); border-radius: 12px; padding: 10px; background: var(--surface); }
+.stake-top { display: flex; gap: 8px; align-items: flex-start; justify-content: space-between; }
+.stake-name { min-width: 0; overflow-wrap: anywhere; }
+.btn.mini-x { flex: none; width: 36px; min-height: 36px; font-size: 14px; color: var(--text-muted); }
+.stake-fields { display: grid; grid-template-columns: 1fr 1fr 1fr; gap: 8px; margin-top: 8px; align-items: end; }
+.stake-fields label { display: grid; gap: 4px; font-size: 12px; font-weight: 600; color: var(--text-muted); }
+.stake-fields input { width: 100%; }
+.stake-fields input.locked { border-color: var(--strong); background: var(--strong-bg); }
+.stake-ret { display: grid; gap: 4px; text-align: center; }
+.stake-ret b { min-height: 44px; display: flex; align-items: center; justify-content: center; border-radius: 8px; background: var(--surface-2); font-size: 15px; }
+.unlock { all: unset; cursor: pointer; font-size: 11px; color: var(--strong); padding: 2px 0; }
+.stake-alert { margin: 12px 0 8px; padding: 10px 12px; border-radius: 10px; font-size: 14px; }
+.stake-alert.ok { background: var(--full-bg); color: var(--full); }
+.stake-alert.bad { background: var(--warn-bg); border: 1px solid var(--warn-border); color: var(--text); }
+.stake-alert.warn { background: var(--warn-bg); border: 1px solid var(--warn-border); }
+.stake-table tr.be td { background: var(--full-bg); font-weight: 600; }
+.stake-kpis { grid-template-columns: repeat(2, 1fr); }
+.stake-add-list { list-style: none; margin: 6px 0 0; padding: 0; display: grid; gap: 6px; }
+.stake-add-list .btn { display: flex; flex-wrap: wrap; gap: 6px; align-items: center; justify-content: flex-start; text-align: left; min-height: 44px; height: auto; padding: 6px 10px; }
+#btn-stake-journal { margin-top: 12px; min-height: 48px; font-weight: 700; }
+#btn-stake-reset { margin-top: 8px; }
+@media (max-width: 420px) { .tabs button { font-size: 13px; padding: 0 5px; letter-spacing: -.1px; } }
+.stake-table td.num { white-space: normal; }
+.stake-table td, .stake-table th { padding: 6px 4px; }
+@media (max-width: 380px) { .tabs button { font-size: 12px; padding: 0 3px; } .stake-table { font-size: 12px; } }

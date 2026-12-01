@@ -1,4 +1,5 @@
 import { migrateBet, outcomeOf, betProfit, journalStats, groupStats, weekOf, weekLabel, validateBet, mergeBets, newId, parseNum, PICKS, STATUS_LABEL } from './journal.js';
+import { allocate, summary as stakeSummary, defaultPicks } from './stake.js';
 import { CRIT_BY_KEY, critFromOdds, analyzeAll, rangeLabel } from './criteria.js';
 import { DEFAULT_SETTINGS, evaluateMatch, formatProfile, fmtPct, fmtNum, fmtSigned, SIGNAL_LABEL, CRIT_LABEL, historyStats, entryProfit, matchKey, resultIsDraw, leagueSettings, valueForOdds, MODEL_KEYS, critChecklist, signalReason } from './logic.js';
 
@@ -36,6 +37,7 @@ const state = {
   theme: store.get('ds.theme', 'auto'),
   criteria: null,
   critSrc: store.get('ds.critSrc', 'all'),
+  stake: { budget: 50, method: 'return', picks: null, locks: {}, ...store.get('ds.stake', {}) },
   critLeague: store.get('ds.critLeague', 'ALL'),
 };
 
@@ -116,6 +118,7 @@ function render() {
   $('#view-history').hidden = state.view !== 'history';
   $('#view-journal').hidden = state.view !== 'journal';
   $('#view-criteria').hidden = state.view !== 'criteria';
+  $('#view-stake').hidden = state.view !== 'stake';
   renderHistory();
   renderJournal();
   renderCriteria();
@@ -125,6 +128,7 @@ function render() {
   if (!d || !d.leagues?.length) {
     $('#summary').innerHTML = '<div class="empty">Δεν υπάρχουν ακόμα δεδομένα. Πάτησε «Ανανέωση» όταν έχεις σύνδεση.</div>';
     $('#leagues').innerHTML = ''; $('#finished').innerHTML = '';
+    state.pickable = []; renderStake();
     return;
   }
   const now = Date.now();
@@ -144,7 +148,7 @@ function render() {
       if (played.has(`${f.home}|${f.away}|${k}`)) continue; // ήδη ολοκληρωμένος
       const prior = L.results.filter((r) => !f.kickoff || !r.kickoff || r.kickoff < f.kickoff);
       const ev = evaluateMatch(f, prior, leagueSettings(state.settings, L.drawBase));
-      state.pickable.push({ key: matchKey(L.code, f.home, f.away, f.kickoff), league: L.code, leagueName: L.name, flag: L.flag, home: f.home, away: f.away, kickoff: f.kickoff, hasTime: f.hasTime !== false, pX: ev.crit.ev.pEst, odds: f.odds?.d, crit: critSnapshot(f.odds, ev) });
+      state.pickable.push({ key: matchKey(L.code, f.home, f.away, f.kickoff), league: L.code, leagueName: L.name, flag: L.flag, home: f.home, away: f.away, kickoff: f.kickoff, hasTime: f.hasTime !== false, pX: ev.crit.ev.pEst, odds: f.odds?.d, crit: critSnapshot(f.odds, ev), signal: ev.signal, pMkt: ev.noVig?.px ?? null });
       if (!shown) continue;
       const relaxed = relaxedBy(ev, f, prior, L);
       all.push({ f, ev, relaxed, league: L, started: f.kickoff && new Date(f.kickoff).getTime() < now, id: `m-${L.code}-${slug(f.home)}-${slug(f.away)}` });
@@ -160,6 +164,7 @@ function render() {
   renderUpcomingNote(d, all, now);
   renderLeagues(all);
   renderFinished(finished);
+  renderStake();
 }
 /** Όταν δεν υπάρχει κανένας επόμενος αγώνας, το λέει καθαρά αντί να μοιάζει ότι κάτι χάλασε. */
 function renderUpcomingNote(d, all, now) {
@@ -247,7 +252,7 @@ function renderSummary(all) {
       <span class="badge NONE">NO SIGNAL: ${none}</span>
       <span class="badge NEAR">ΠΑΡΑ ΛΙΓΟ: ${near.length}</span>
     </div>
-    ${sorted.length ? `<ul>${sorted.map(line).join('')}</ul>` : `<p class="muted small">${all.length ? 'Κανένα FULL ή STRONG σήμα σε αυτή την περίοδο.' : 'Δεν υπάρχουν αγώνες με πρόγραμμα σε αυτή την περίοδο.'}</p>`}
+    ${sorted.length ? `<ul>${sorted.map(line).join('')}</ul><button type="button" class="btn wide stake-go" data-goto="stake">💶 Κατανομή ποσού στα σήματα →</button>` : `<p class="muted small">${all.length ? 'Κανένα FULL ή STRONG σήμα σε αυτή την περίοδο.' : 'Δεν υπάρχουν αγώνες με πρόγραμμα σε αυτή την περίοδο.'}</p>`}
     ${near.length ? `<h3 class="sub">Παρά λίγο <span class="muted small">(κόβονται σε ένα μόνο κριτήριο, δεν είναι σήμα)</span></h3><ul>${near.map(nearLine).join('')}</ul>` : ''}
     <p class="muted small">Ενημέρωση δεδομένων: ${esc(fmtStamp(state.data.generatedAt))}</p>`;
 }
@@ -853,6 +858,169 @@ function applyTheme() {
   if (state.theme === 'auto') document.documentElement.removeAttribute('data-theme');
   else document.documentElement.setAttribute('data-theme', state.theme);
 }
+
+// ---------- Κατανομή πονταρίσματος σε πολλά Χ ----------
+const saveStake = () => store.set('ds.stake', state.stake);
+const eur = (x) => `${(Math.round(x * 100) / 100).toFixed(2).replace('.', ',')}€`;
+const eurS = (x) => `${x > 0.004 ? '+' : x < -0.004 ? '−' : ''}${eur(Math.abs(x))}`;
+const pct0 = (x) => (x == null ? '—' : `${Math.round(x * 100)}%`);
+/** Αγώνες που μπορούν να μπουν: δεν έχουν ξεκινήσει και έχουν απόδοση Χ. */
+function stakeCandidates() {
+  const now = Date.now();
+  return (state.pickable || []).filter((m) => m.signal && !(Date.parse(m.kickoff) < now) && (stakeOdds(m) > 1));
+}
+/** Η απόδοσή σου (ίδια με το «Η απόδοσή μου στο Χ» της κάρτας), αλλιώς η μέση της αγοράς. */
+function stakeOdds(m) { const o = parseNum(state.myOdds[m.key]); return o > 1 ? o : m.odds; }
+function stakeModel() {
+  const cands = stakeCandidates();
+  const byKey = new Map(cands.map((m) => [m.key, m]));
+  let keys = (state.stake.picks || []).filter((k) => byKey.has(k));
+  if (!state.stake.picks || (!keys.length && state.stake.picks.length)) keys = defaultPicks(cands);
+  const sel = keys.map((k) => byKey.get(k));
+  const picks = sel.map((m) => ({ odds: stakeOdds(m), p: m.pMkt ?? m.pX, locked: state.stake.locks[m.key] != null, stake: state.stake.locks[m.key] }));
+  const stakes = allocate(picks, state.stake.budget, state.stake.method);
+  return { cands, sel, picks, stakes, sum: sel.length ? stakeSummary(picks, stakes) : null };
+}
+function stakeResultsHtml(model) {
+  const { sel, sum, stakes } = model;
+  if (!sel.length) return '';
+  const B = sum.total, budget = state.stake.budget;
+  const be = sum.breakEven, row = (k) => sum.rows[k];
+  const over = B > budget + 0.004 ? `<p class="stake-alert warn small">Τα κλειδωμένα ποσά ξεπερνούν το ποσό: παίζεις ${eur(B)} αντί για ${eur(budget)}.</p>` : '';
+  let head;
+  if (be === 1) head = `<p class="stake-alert ok">✓ Ακόμα και <b>1 Χ</b> φέρνει κέρδος.</p>`;
+  else if (be === 2) head = `<p class="stake-alert ok">✓ <b>2 Χ αρκούν</b>: επιστροφή ${row(2).min === row(2).max ? eur(row(2).min) : `${eur(row(2).min)}–${eur(row(2).max)}`} (<b>${eurS(row(2).netMin)}</b>${row(2).netMax !== row(2).netMin ? ` ως ${eurS(row(2).netMax)}` : ''}).</p>`;
+  else {
+    const r2 = sel.length >= 2 ? row(2) : null;
+    const lowOdds = state.stake.method === 'return' && sum.harmonic < sum.harmonicNeeded;
+    head = `<div class="stake-alert bad"><b>⚠ ${r2 ? `Με 2 Χ δεν βγαίνεις: επιστροφή ${eur(r2.min)}${r2.max !== r2.min ? `–${eur(r2.max)}` : ''} από ${eur(B)} που παίζεις.` : 'Με ένα ματς χρειάζεται να έρθει το Χ.'}</b>
+      ${be ? `<br>Χρειάζονται <b>${be} Χ</b> για σίγουρο κέρδος${sum.breakEvenBest && sum.breakEvenBest < be ? ` (ή ${sum.breakEvenBest}, αν έρθουν τα «σωστά»)` : ''}.` : '<br>Ούτε όλα μαζί δεν φέρνουν κέρδος.'}
+      ${lowOdds ? `<br><span class="small">Για να αρκούν 2 Χ σε ${sel.length} ματς, οι αποδόσεις πρέπει να είναι κατά μέσο όρο τουλάχιστον <b>${fmtNum(sum.harmonicNeeded)}</b> (τώρα ${fmtNum(sum.harmonic)}). Βγάλε ένα ματς με χαμηλή απόδοση ή βάλε λιγότερα.</span>` : ''}</div>`;
+  }
+  const pBe = be ? sum.pAtLeast(be) : null;
+  const probs = sum.rows[0].p == null ? '<p class="muted small">Λείπει η πιθανότητα της αγοράς για κάποιο ματς, οπότε δεν βγαίνουν πιθανότητες.</p>' : `
+    <div class="kpis stake-kpis">
+      ${kpi('Πιθανότητα κέρδους', pct0(sum.pProfit), '')}
+      ${be ? kpi(`Να έρθουν ≥ ${be} Χ`, pct0(pBe)) : ''}
+      ${kpi('Μέσα Χ που έρχονται', fmtNum(model.picks.reduce((a, p) => a + p.p, 0), 1))}
+      ${kpi('Αναμενόμενο', eurS(sum.expected), sum.expected >= 0 ? 'lv-pass' : 'lv-fail')}
+    </div>
+    <p class="muted small">Πιθανότητες της αγοράς (χωρίς γκανιότα), κάθε ματς ανεξάρτητα. Το «αναμενόμενο» είναι ο μέσος όρος σε πολλά Σαββατοκύριακα: αρνητικό σημαίνει ότι οι αποδόσεις κρατάνε το περιθώριο της εταιρείας.</p>`;
+  const rng = (a, b) => (Math.abs(a - b) < 0.01 ? eur(a) : `${eur(a)}–<wbr>${eur(b)}`);
+  const rngS = (a, b) => (Math.abs(a - b) < 0.01 ? eurS(a) : `${eurS(a)} ως<wbr> ${eurS(b)}`);
+  const table = `<table class="jtable stake-table"><thead><tr><th>Έρχονται</th><th class="num">Επιστροφή</th><th class="num">Καθαρό</th><th class="num">Πιθαν.</th></tr></thead><tbody>
+    ${sum.rows.map((r) => `<tr class="${r.k === be ? 'be' : ''}"><td>${r.k} Χ</td><td class="num">${rng(r.min, r.max)}</td><td class="num ${r.netMin > 0 ? 'lv-pass' : r.netMax < 0 ? 'lv-fail' : 'lv-partial'}">${rngS(r.netMin, r.netMax)}</td><td class="num">${r.p == null ? '—' : pct0(r.p)}</td></tr>`).join('')}
+  </tbody></table>
+  <p class="muted small">Όπου βλέπεις εύρος, το ποσό εξαρτάται από το ποια ματς φέρνουν το Χ.</p>`;
+  const n = stakes.filter((x) => x > 0).length;
+  return `${over}${head}${probs}${table}
+    <button type="button" class="btn primary wide" id="btn-stake-journal" ${n ? '' : 'disabled'}>➜ Στο Ημερολόγιο: ${n} στοιχήματα, ${eur(B)}</button>
+    <p class="muted small">Μπαίνουν ως Χ με την απόδοση και το ποσό του πίνακα. Αν ένα ματς υπάρχει ήδη στο ημερολόγιο, ενημερώνεται αντί να διπλογραφτεί.</p>`;
+}
+function renderStake() {
+  const box = $('#view-stake'); if (!box) return;
+  const model = stakeModel();
+  state.stakeModel = model;
+  const { cands, sel, stakes } = model;
+  const m = state.stake.method;
+  const inJ = (k) => state.bets.some((b) => b.key === k && b.pick === 'X');
+  const rows = sel.map((x, i) => {
+    const locked = state.stake.locks[x.key] != null;
+    return `<li class="stake-row" data-key="${esc(x.key)}">
+      <div class="stake-top">
+        <div class="stake-name"><span class="badge ${x.signal}">${SIGNAL_LABEL[x.signal]}</span> <b>${esc(x.home)} – ${esc(x.away)}</b>
+          <div class="muted small">${esc(x.flag || '')} ${esc(x.leagueName || '')} · ${esc(fmtKick(x.kickoff, x.hasTime))}${x.pMkt ? ` · P(Χ) αγοράς ${pct0(x.pMkt)}` : ''}${inJ(x.key) ? ' · <span class="lv-pass">✓ στο ημερολόγιο</span>' : ''}</div></div>
+        <button type="button" class="btn icon mini-x" data-stake-remove="${esc(x.key)}" aria-label="Αφαίρεση ${esc(x.home)} – ${esc(x.away)}">✕</button>
+      </div>
+      <div class="stake-fields">
+        <label>Απόδοση Χ<input type="text" inputmode="decimal" data-stake-odds="${esc(x.key)}" value="${esc(state.myOdds[x.key] ?? '')}" placeholder="${esc(fmtNum(x.odds))}"></label>
+        <label>Ποσό €${locked ? ` <button type="button" class="unlock" data-stake-unlock="${esc(x.key)}" aria-label="Ξεκλείδωμα">🔒 αυτόματο</button>` : ''}<input type="text" inputmode="decimal" class="${locked ? 'locked' : ''}" data-stake-amt="${esc(x.key)}" value="${stakes[i].toFixed(2)}"></label>
+        <div class="stake-ret"><span class="muted small">Αν έρθει</span><b data-stake-ret="${esc(x.key)}">${eur(stakes[i] * stakeOdds(x))}</b></div>
+      </div></li>`;
+  }).join('');
+  const others = cands.filter((c) => !sel.includes(c)).sort((a, b) => SIGNAL_ORDER[a.signal] - SIGNAL_ORDER[b.signal] || (b.pMkt ?? 0) - (a.pMkt ?? 0));
+  const addList = others.length ? `<details class="jgroup stake-add" ${sel.length ? '' : 'open'}><summary><h3>＋ Πρόσθεσε αγώνα (${others.length})</h3></summary>
+    <ul class="stake-add-list">${others.map((c) => `<li><button type="button" class="btn ghost wide" data-stake-add="${esc(c.key)}"><span class="badge ${c.signal}">${SIGNAL_LABEL[c.signal]}</span> <span class="teams">${esc(c.home)} – ${esc(c.away)}</span><span class="muted small">@ ${esc(fmtNum(stakeOdds(c)))}${c.pMkt ? ` · ${pct0(c.pMkt)}` : ''}</span></button></li>`).join('')}</ul></details>` : '';
+  box.innerHTML = `<section class="summary mine">
+    <h2>Κατανομή πονταρίσματος</h2>
+    <p class="muted small">Μοιράζει ένα ποσό σε πολλά Χ. Με «Ίδια επιστροφή» όποιο Χ κι αν έρθει επιστρέφει περίπου το ίδιο ποσό, οπότε ξέρεις από πριν πόσα Χ χρειάζεσαι για κέρδος.</p>
+    <div class="stake-controls">
+      <label class="stake-budget">Ποσό <input type="text" inputmode="decimal" id="stake-budget" value="${esc(String(state.stake.budget).replace('.', ','))}"> €</label>
+      <div class="seg" role="radiogroup" aria-label="Τρόπος">
+        <button type="button" role="radio" data-stake-method="return" aria-checked="${m === 'return'}" class="${m === 'return' ? 'on' : ''}">Ίδια επιστροφή</button>
+        <button type="button" role="radio" data-stake-method="equal" aria-checked="${m === 'equal'}" class="${m === 'equal' ? 'on' : ''}">Ίσα</button>
+      </div>
+    </div>
+    <p id="stake-err" class="err small" role="alert"></p>
+    ${sel.length ? '' : `<div class="empty">${cands.length ? 'Δεν έχεις διαλέξει αγώνα. Πρόσθεσε από τη λίστα από κάτω.' : 'Δεν υπάρχουν αγώνες με απόδοση Χ που να μην έχουν ξεκινήσει σε αυτή την περίοδο.'}</div>`}
+    <ul class="stake-list">${rows}</ul>
+    ${addList}
+    ${sel.length ? `<p class="muted small">Γράψε την απόδοση της εταιρείας σου αν διαφέρει (κενό = μέση αγοράς). Αν αλλάξεις ένα ποσό με το χέρι, κλειδώνει 🔒 και τα υπόλοιπα μοιράζουν ό,τι μένει.</p>` : ''}
+    <div id="stake-results">${stakeResultsHtml(model)}</div>
+    <button type="button" class="btn ghost" id="btn-stake-reset">↺ Πίσω στα σήματα, χωρίς κλειδώματα</button>
+  </section>`;
+}
+/** Ενημέρωση μόνο των αποτελεσμάτων και των ποσών, χωρίς να χάνεται το πεδίο που γράφεις. */
+function refreshStakeOutputs() {
+  const model = stakeModel(); state.stakeModel = model;
+  model.sel.forEach((x, i) => {
+    const amt = document.querySelector(`[data-stake-amt="${CSS.escape(x.key)}"]`);
+    if (amt && amt !== document.activeElement) amt.value = model.stakes[i].toFixed(2);
+    const r = document.querySelector(`[data-stake-ret="${CSS.escape(x.key)}"]`);
+    if (r) r.textContent = eur(model.stakes[i] * stakeOdds(x));
+  });
+  $('#stake-results').innerHTML = stakeResultsHtml(model);
+}
+const stakeKeys = () => state.stakeModel?.sel.map((x) => x.key) ?? [];
+document.addEventListener('click', (e) => {
+  const go = e.target.closest('[data-goto]');
+  if (go) { state.view = go.dataset.goto; store.set('ds.view', state.view); render(); window.scrollTo(0, 0); return; }
+  if (!e.target.closest('#view-stake')) return;
+  const meth = e.target.closest('[data-stake-method]');
+  if (meth) { state.stake.method = meth.dataset.stakeMethod; saveStake(); renderStake(); return; }
+  const rm = e.target.closest('[data-stake-remove]');
+  if (rm) { const k = rm.dataset.stakeRemove; state.stake.picks = stakeKeys().filter((x) => x !== k); delete state.stake.locks[k]; saveStake(); renderStake(); return; }
+  const add = e.target.closest('[data-stake-add]');
+  if (add) { state.stake.picks = [...stakeKeys(), add.dataset.stakeAdd]; saveStake(); renderStake(); return; }
+  const un = e.target.closest('[data-stake-unlock]');
+  if (un) { e.preventDefault(); delete state.stake.locks[un.dataset.stakeUnlock]; saveStake(); renderStake(); return; }
+  if (e.target.closest('#btn-stake-reset')) { state.stake.picks = null; state.stake.locks = {}; saveStake(); renderStake(); return; }
+  if (e.target.closest('#btn-stake-journal')) {
+    const { sel, stakes } = state.stakeModel || {}; if (!sel?.length) return;
+    const before = state.bets.map((b) => ({ ...b }));
+    let added = 0, updated = 0;
+    sel.forEach((m, i) => {
+      if (!(stakes[i] > 0)) return;
+      const old = state.bets.find((b) => b.key === m.key && b.pick === 'X');
+      const now = new Date().toISOString();
+      const base = { key: m.key, league: m.league, leagueName: m.leagueName, flag: m.flag, home: m.home, away: m.away, kickoff: m.kickoff, hasTime: m.hasTime !== false, pick: 'X', odds: Math.round(stakeOdds(m) * 100) / 100, stake: stakes[i] };
+      if (old) { Object.assign(old, base, { updatedAt: now }); updated++; }
+      else { state.bets.push({ ...base, id: newId(), status: null, pX: m.pX > 0 ? m.pX : null, ...(m.crit ? { crit: m.crit } : {}), note: null, addedAt: now, updatedAt: now }); added++; }
+    });
+    saveBets(); render();
+    toast(`Ημερολόγιο: ${added} νέα${updated ? `, ${updated} ενημερώθηκαν` : ''}`, () => { state.bets = before; saveBets(); render(); });
+  }
+});
+document.addEventListener('input', (e) => {
+  const t = e.target; if (!t.closest?.('#view-stake')) return;
+  if (t.id === 'stake-budget') {
+    const v = parseNum(t.value);
+    if (!(v > 0)) { $('#stake-err').textContent = 'Γράψε ποσό πάνω από 0'; return; }
+    $('#stake-err').textContent = '';
+    state.stake.budget = Math.round(v * 100) / 100; saveStake(); refreshStakeOutputs(); return;
+  }
+  if (t.dataset.stakeOdds) {
+    const k = t.dataset.stakeOdds;
+    if (t.value.trim()) state.myOdds[k] = t.value; else delete state.myOdds[k];
+    store.set('ds.myOdds', state.myOdds); refreshStakeOutputs(); return;
+  }
+  if (t.dataset.stakeAmt) {
+    const v = parseNum(t.value); if (!(v >= 0)) return;
+    state.stake.locks[t.dataset.stakeAmt] = Math.round(v * 100) / 100; t.classList.add('locked'); saveStake(); refreshStakeOutputs();
+  }
+});
+// Όταν φεύγεις από ένα πεδίο, ξαναχτίζεται η λίστα (κλειδαριές, κενά πεδία)
+document.addEventListener('change', (e) => { if (e.target.closest?.('#view-stake') && (e.target.dataset.stakeAmt || e.target.dataset.stakeOdds || e.target.id === 'stake-budget')) render(); });
 
 // ---------- Events ----------
 $('#btn-refresh').addEventListener('click', () => loadData({ manual: true }));
