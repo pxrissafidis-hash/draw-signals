@@ -12,12 +12,15 @@ import { fileURLToPath } from 'node:url';
 import path from 'node:path';
 import { DEFAULT_SETTINGS, evaluateMatch, matchKey, leagueSettings } from '../public/logic.js';
 import { bestX } from '../public/books.js';
+import { priority } from '../public/stake.js';
+import { critSnapshot } from '../public/criteria.js';
 
 export const MIN_RISE = 0.05;
 const AHEAD_DAYS = 8;
 const LOG_MAX = 60;
 const APP_URL = 'https://pxrissafidis-hash.github.io/draw-signals/';
 const isSig = (s) => s === 'FULL' || s === 'STRONG';
+const TOP_N = 3;
 
 export function athensHour(d) {
   return +new Intl.DateTimeFormat('en-GB', { timeZone: 'Europe/Athens', hour: '2-digit', hour12: false }).format(d) % 24;
@@ -25,7 +28,7 @@ export function athensHour(d) {
 export const isQuiet = (d) => { const h = athensHour(d); return h >= 23 || h < 8; };
 
 /** Συγκρίνει την τωρινή εικόνα με την προηγούμενη. Δεν αλλάζει το prev. */
-export function computeAlerts(prev, data, { now = new Date(), minRise = MIN_RISE } = {}) {
+export function computeAlerts(prev, data, { now = new Date(), minRise = MIN_RISE, table = null } = {}) {
   const old = prev?.state || {};
   const state = {}, events = [];
   for (const L of data.leagues || []) {
@@ -37,17 +40,32 @@ export function computeAlerts(prev, data, { now = new Date(), minRise = MIN_RISE
       const ev = evaluateMatch(f, prior, leagueSettings(DEFAULT_SETTINGS, L.drawBase), L.prior);
       const bx = bestX(f.odds);
       const o = old[key] || {};
-      const s = { signal: ev.signal, best: bx?.odds ?? null, book: bx?.name ?? null, kickoff: f.kickoff, sentSignal: o.sentSignal ?? null, sentBest: o.sentBest ?? null };
+      const score = isSig(ev.signal) ? priority(critSnapshot(f.odds, ev) || { px: ev.noVig?.px }, table).score : null;
+      const s = { signal: ev.signal, best: bx?.odds ?? null, book: bx?.name ?? null, kickoff: f.kickoff, score, sentSignal: o.sentSignal ?? null, sentBest: o.sentBest ?? null };
       state[key] = s;
-      const base = { key, league: L.code, leagueName: L.name, flag: L.flag, home: f.home, away: f.away, kickoff: f.kickoff, signal: ev.signal, odds: s.best, book: s.book };
+      const base = { key, league: L.code, leagueName: L.name, flag: L.flag, home: f.home, away: f.away, kickoff: f.kickoff, signal: ev.signal, odds: s.best, book: s.book, score };
       if (isSig(ev.signal) && !isSig(s.sentSignal)) events.push({ ...base, type: 'new' });
       else if (ev.signal === 'FULL' && s.sentSignal === 'STRONG') events.push({ ...base, type: 'upgrade' });
       else if (isSig(ev.signal) && s.best && s.sentBest && s.best >= s.sentBest * (1 + minRise) - 1e-9) events.push({ ...base, type: 'rise', prevOdds: s.sentBest });
       else if (!isSig(ev.signal) && isSig(s.sentSignal)) events.push({ ...base, type: 'lost', prevSignal: s.sentSignal });
     }
   }
-  return { events, state };
+  const ranking = rankState(state);
+  for (const e of events) if (e.type !== 'lost') e.rank = ranking.find((r) => r.key === e.key)?.rank ?? null;
+  return { events, state, ranking };
 }
+
+/**
+ * Κατάταξη των σημάτων που ισχύουν τώρα, από το πιο ισχυρό (πιο πιθανό Χ) στο λιγότερο.
+ * Ίδιο σκορ με την «Κατανομή» του app· σε ισοπαλία η μεγαλύτερη απόδοση, μετά η ώρα.
+ */
+export function rankState(state) {
+  return Object.entries(state).filter(([, s]) => isSig(s.signal))
+    .map(([key, s]) => { const [code, home, away] = key.split('|'); return { key, code, home, away, ...s }; })
+    .sort((a, b) => Math.round(((b.score ?? 0) - (a.score ?? 0)) * 1000) || (b.best || 0) - (a.best || 0) || String(a.kickoff).localeCompare(String(b.kickoff)))
+    .map((r, i) => ({ ...r, rank: i + 1 }));
+}
+const pctX = (p) => (p == null ? '' : ` · πιθανό Χ ~${(p * 100).toFixed(1).replace('.', ',')}%`);
 
 /** Σημειώνει ως «ειδοποιήθηκε» ό,τι στάλθηκε, ώστε να μην ξαναφύγει. */
 export function markSent(state, events) {
@@ -65,7 +83,7 @@ function when(iso) {
   return new Intl.DateTimeFormat('el-GR', { timeZone: 'Europe/Athens', weekday: 'short', day: '2-digit', month: '2-digit', hour: '2-digit', minute: '2-digit', hour12: false }).format(new Date(iso));
 }
 export function eventLine(e) {
-  const m = `${e.home} – ${e.away} (${e.leagueName}, ${when(e.kickoff)})`;
+  const m = `${e.rank ? `#${e.rank} ` : ''}${e.home} – ${e.away} (${e.leagueName}, ${when(e.kickoff)})${e.type !== 'lost' ? pctX(e.score) : ''}`;
   const odds = e.odds ? ` · Χ ${fmtOdds(e.odds)}${e.book ? ` (${e.book})` : ''}` : '';
   if (e.type === 'new') return `${LABEL.new} ${e.signal}: ${m}${odds}`;
   if (e.type === 'upgrade') return `${LABEL.upgrade} Έγινε FULL: ${m}${odds}`;
@@ -74,7 +92,7 @@ export function eventLine(e) {
 }
 
 /** Το μήνυμα του ntfy (JSON publish, ώστε να περνάνε σωστά τα ελληνικά). */
-export function buildMessage(events, topic) {
+export function buildMessage(events, topic, ranking = []) {
   const n = (t) => events.filter((e) => e.type === t).length;
   const parts = [];
   if (n('new')) parts.push(`${n('new')} νέο${n('new') > 1 ? 'α' : ''} σήμα${n('new') > 1 ? 'τα' : ''}`);
@@ -82,17 +100,20 @@ export function buildMessage(events, topic) {
   if (n('rise')) parts.push(`${n('rise')} άνοδος απόδοσης`);
   if (n('lost')) parts.push(`${n('lost')} χάθηκε`);
   const order = { lost: 0, upgrade: 1, new: 2, rise: 3 };
-  const lines = [...events].sort((a, b) => order[a.type] - order[b.type] || a.kickoff.localeCompare(b.kickoff)).map(eventLine);
+  // Πρώτα ό,τι χάθηκε (για να μην ποντάρεις σε κάτι που δεν ισχύει), μετά από το πιο ισχυρό σήμα στο λιγότερο.
+  const lostFirst = (a, b) => (b.type === 'lost') - (a.type === 'lost');
+  const lines = [...events].sort((a, b) => lostFirst(a, b) || (a.rank ?? 999) - (b.rank ?? 999) || order[a.type] - order[b.type] || a.kickoff.localeCompare(b.kickoff)).map(eventLine);
   const shown = lines.slice(0, 12);
   if (lines.length > shown.length) shown.push(`…και ${lines.length - shown.length} ακόμα στο app`);
+  if (ranking.length) shown.push(`🏆 Κατάταξη τώρα: ${ranking.slice(0, TOP_N).map((r) => `#${r.rank} ${r.home} – ${r.away}`).join(' · ')}${ranking.length > TOP_N ? ` (+${ranking.length - TOP_N})` : ''}`);
   return {
     topic, title: `Draw Signals: ${parts.join(', ')}`, message: shown.join('\n'),
     tags: ['soccer'], priority: n('lost') ? 4 : 3, click: APP_URL,
   };
 }
 
-export async function run({ prev, data, now = new Date(), topic = '', send }) {
-  const { events, state } = computeAlerts(prev, data, { now });
+export async function run({ prev, data, now = new Date(), topic = '', send, table = null }) {
+  const { events, state, ranking } = computeAlerts(prev, data, { now, table });
   const log = Array.isArray(prev?.log) ? prev.log : [];
   let push = 'none';
   const welcome = !!topic && !prev?.topicSet;
@@ -110,7 +131,7 @@ export async function run({ prev, data, now = new Date(), topic = '', send }) {
   }
   if (events.length) {
     if (topic) {
-      try { await send(buildMessage(events, topic)); push = 'sent'; } catch (e) { push = 'error'; console.log(`ntfy σφάλμα: ${e.message || e}`); }
+      try { await send(buildMessage(events, topic, ranking)); push = 'sent'; } catch (e) { push = 'error'; console.log(`ntfy σφάλμα: ${e.message || e}`); }
     } else push = 'off';
     // Αν η αποστολή απέτυχε, ξαναδοκιμάζει την επόμενη φορά.
     if (push !== 'error') {
@@ -123,10 +144,10 @@ export async function run({ prev, data, now = new Date(), topic = '', send }) {
 /** Μήνυμα ενεργοποίησης: επιβεβαιώνει ότι το GitHub φτάνει στο κινητό και δείχνει τα σήματα που ισχύουν. */
 export function welcomeMessage(state, data, topic) {
   const name = {}; for (const L of data.leagues || []) name[L.code] = L.name;
-  const sig = Object.entries(state).filter(([, s]) => isSig(s.signal)).sort((a, b) => a[1].kickoff.localeCompare(b[1].kickoff));
-  const lines = sig.slice(0, 12).map(([k, s]) => { const [code, home, away] = k.split('|'); return `${s.signal}: ${home} – ${away} (${name[code] || code}, ${when(s.kickoff)})${s.best ? ` · Χ ${fmtOdds(s.best)}` : ''}`; });
+  const sig = rankState(state);
+  const lines = sig.slice(0, 12).map((r) => `#${r.rank} ${r.signal}: ${r.home} – ${r.away} (${name[r.code] || r.code}, ${when(r.kickoff)})${pctX(r.score)}${r.best ? ` · απόδοση ${fmtOdds(r.best)}` : ''}`);
   if (sig.length > lines.length) lines.push(`…και ${sig.length - lines.length} ακόμα στο app`);
-  return { topic, title: 'Draw Signals: οι ειδοποιήσεις ενεργοποιήθηκαν ✅', message: `Από εδώ και πέρα θα έρχεται μήνυμα για κάθε νέο σήμα, άνοδο απόδοσης ή σήμα που χάθηκε.\n${sig.length ? `Σήματα τώρα (${sig.length}):\n${lines.join('\n')}` : 'Αυτή τη στιγμή δεν υπάρχει σήμα.'}`, tags: ['soccer'], priority: 3, click: APP_URL };
+  return { topic, title: 'Draw Signals: οι ειδοποιήσεις ενεργοποιήθηκαν ✅', message: `Από εδώ και πέρα θα έρχεται μήνυμα για κάθε νέο σήμα, άνοδο απόδοσης ή σήμα που χάθηκε.\n${sig.length ? `Σήματα τώρα (${sig.length}), από το πιο ισχυρό:\n${lines.join('\n')}` : 'Αυτή τη στιγμή δεν υπάρχει σήμα.'}`, tags: ['soccer'], priority: 3, click: APP_URL };
 }
 /** Κρατάει τα «σταλμένα» της προηγούμενης φοράς (για ώρες ησυχίας / αποτυχία αποστολής). */
 function carryOld(prev, state) {
@@ -167,8 +188,10 @@ if (process.argv[1] && fileURLToPath(import.meta.url) === path.resolve(process.a
   const data = JSON.parse(await readFile(path.join(dir, 'data.json'), 'utf8'));
   let prev = null;
   try { prev = JSON.parse(await readFile(path.join(dir, 'alerts.json'), 'utf8')); } catch {}
+  let table = null;
+  try { table = JSON.parse(await readFile(path.join(dir, 'criteria.json'), 'utf8'))?.leagues?.ALL?.crit ?? null; } catch {}
   const topic = (process.env.NTFY_TOPIC || '').trim();
-  const { out, events, push } = await run({ prev, data, topic, send: ntfySend });
+  const { out, events, push } = await run({ prev, data, topic, send: ntfySend, table });
   const sn = await seasonNotice({ prev, data, topic, send: ntfySend });
   out.season = sn.season;
   if (sn.sent) console.log(`Ειδοποίηση νέας σεζόν ${data.season}: στάλθηκε`);

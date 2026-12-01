@@ -1,7 +1,7 @@
 import test from 'node:test';
 import assert from 'node:assert/strict';
 import { standings, teamStakes, matchStakes, ZONES } from '../public/motivation.js';
-import { computeAlerts, markSent, run, isQuiet, buildMessage, eventLine } from '../scripts/alerts.mjs';
+import { computeAlerts, markSent, run, isQuiet, buildMessage, eventLine, rankState } from '../scripts/alerts.mjs';
 import { parseNews, aboutTeam, addEspnNews } from '../scripts/news.mjs';
 import { parseOddsApi, applyOddsApi, addOddsApi } from '../scripts/oddsapi.mjs';
 import { parseUpcoming } from '../scripts/espn.mjs';
@@ -244,11 +244,29 @@ test('πρώτη φορά με θέμα ntfy: μήνυμα ενεργοποίη�
   const sent = [];
   const w = await run({ prev: off.out, data: d, now: NOW, topic: 'abc', send: async (m) => sent.push(m) });
   assert.equal(w.push, 'welcome'); assert.equal(sent.length, 1);
-  assert.match(sent[0].title, /ενεργοποιήθηκαν/); assert.match(sent[0].message, /Σήματα τώρα \(1\):\n(STRONG|FULL): Alpha – Beta \(Serie B/);
+  assert.match(sent[0].title, /ενεργοποιήθηκαν/); assert.match(sent[0].message, /Σήματα τώρα \(1\), από το πιο ισχυρό:\n#1 (STRONG|FULL): Alpha – Beta \(Serie B/);
   const again = await run({ prev: w.out, data: d, now: NOW, topic: 'abc', send: async (m) => sent.push(m) });
   assert.equal(again.push, 'none'); assert.equal(sent.length, 1);
   const quiet = await run({ prev: off.out, data: d, now: new Date('2026-12-03T23:30:00Z'), topic: 'abc', send: async () => { throw new Error('όχι'); } });
   assert.equal(quiet.out.topicSet, false);
   const fail = await run({ prev: off.out, data: d, now: NOW, topic: 'abc', send: async () => { throw new Error('HTTP 500'); } });
   assert.equal(fail.push, 'error'); assert.equal(fail.out.topicSet, false);
+});
+
+test('κατάταξη σημάτων: από το πιο πιθανό Χ, ό,τι χάθηκε πάντα πρώτο, top 3 στο τέλος', () => {
+  const st = {
+    'I2|A|B|2026-12-06': { signal: 'STRONG', score: 0.29, best: 3.4, kickoff: '2026-12-06T12:00:00Z' },
+    'I2|C|D|2026-12-06': { signal: 'FULL', score: 0.33, best: 3.1, kickoff: '2026-12-06T18:00:00Z' },
+    'I2|E|F|2026-12-06': { signal: 'NONE', score: null, best: 3.0, kickoff: '2026-12-06T15:00:00Z' },
+    'I2|G|H|2026-12-07': { signal: 'STRONG', score: 0.29, best: 3.6, kickoff: '2026-12-07T15:00:00Z' },
+  };
+  const r = rankState(st);
+  assert.deepEqual(r.map((x) => `${x.rank}${x.home}`), ['1C', '2G', '3A']); // ίδιο σκορ → μεγαλύτερη απόδοση πρώτα
+  const base = { leagueName: 'Serie B', kickoff: '2026-12-06T15:00:00Z', odds: 3.5, signal: 'STRONG' };
+  const ev = [{ ...base, type: 'new', home: 'A', away: 'B', rank: 3, score: 0.29 }, { ...base, type: 'new', home: 'C', away: 'D', rank: 1, score: 0.33 }, { ...base, type: 'lost', prevSignal: 'STRONG', home: 'X', away: 'Y' }];
+  const lines = buildMessage(ev, 't', r).message.split('\n');
+  assert.match(lines[0], /^⚠️/);
+  assert.match(lines[1], /#1 C – D .*πιθανό Χ ~33,0%/);
+  assert.match(lines[2], /#3 A – B/);
+  assert.equal(lines[3], '🏆 Κατάταξη τώρα: #1 C – D · #2 G – H · #3 A – B');
 });

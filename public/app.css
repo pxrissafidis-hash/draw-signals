@@ -349,3 +349,13 @@ code { font-size: 12px; background: var(--surface-2); padding: 1px 4px; border-r
 .mybook-grid label { display: flex; flex-direction: column; gap: 4px; font-size: 12px; color: var(--text-muted); }
 .mybook-grid input { width: 100%; min-height: 40px; font-size: 16px; }
 .mybook-grid input.bad { border-color: var(--fail); }
+
+/* Κατάταξη σημάτων */
+.rank { display: inline-flex; align-items: center; justify-content: center; min-width: 28px; height: 22px; padding: 0 6px; border-radius: 999px; font-size: 12px; font-weight: 800; background: var(--surface-2); color: var(--text-muted); }
+.rank.top { background: var(--rank-bg); color: var(--rank); }
+.summary li.top3 { border-left: 3px solid var(--top3); padding-left: 8px; }
+.summary li.started { opacity: .6; }
+.xchance { font-weight: 700; }
+.sort-row { display: flex; gap: 6px; flex-wrap: wrap; align-items: center; margin-top: 10px; }
+.sort-row .chip { min-height: 36px; }
+.card-top .tags { display: flex; gap: 6px; align-items: center; flex-wrap: wrap; justify-content: flex-end; }
