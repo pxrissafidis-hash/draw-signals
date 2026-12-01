@@ -1100,6 +1100,7 @@ function critCard(a, rank, maxLift) {
       <div class="bar" aria-hidden="true"><span style="width:${w.toFixed(0)}%"></span></div>
       <div class="small">${a.lift == null ? `Λίγοι αγώνες με τιμή (${a.n}) για σύγκριση.` : `${share} όπου ήταν <b>πιο ευνοϊκό</b>: <b>${per100(best.rate)} Χ στους 100</b>. Όπου ήταν <b>λιγότερο ευνοϊκό</b>: <b>${per100(worst.rate)} στους 100</b>.`}</div>
       <div class="small">${edgeTxt}</div>
+      ${c.note ? `<div class="small crit-note">${esc(c.note)}</div>` : ''}
       <div class="more">Ανάλυση</div>
     </summary>
     <div class="detail">

@@ -60,3 +60,14 @@ test('xG από σουτ: ~1,4 γκολ για μέσο αγώνα, περνά �
   assert.ok(Math.abs(a.xgF - shotsXg(10, 4)) < 1e-9); assert.ok(Math.abs(a.xgA - shotsXg(4, 1)) < 1e-9);
   assert.equal(XG_LINKS.E0.name, 'Understat'); assert.equal(XG_LINKS.G1.name, 'FotMob');
 });
+
+test('κατάταξη: Elo/xG δεν μετράνε (δεν πρόσθεσαν τίποτα πέρα από τις αποδόσεις)', async () => {
+  const { priority } = await import('../public/stake.js');
+  const b = (lo, hi, rate) => ({ lo, hi, n: 100, rate });
+  const table = [
+    { key: 'px', lift: 0.15, buckets: [b(0.3, 0.4, 0.33), b(0.1, 0.2, 0.18)] },
+    { key: 'elo', lift: 0.10, buckets: [b(0, 20, 0.9), b(200, 400, 0.1)] },
+  ];
+  const p = priority({ px: 0.35, elo: 5 }, table);
+  assert.deepEqual(p.parts.map((x) => x.key), ['px']);
+});
