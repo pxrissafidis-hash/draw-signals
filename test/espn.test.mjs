@@ -78,6 +78,10 @@ test('ESPN: ονόματα ESPN -> football-data μόνο με σίγουρη α
   assert.equal(mapTeam('Deportivo', known), 'La Coruna');
   assert.equal(mapTeam('Rayo Vallecano', known), 'Vallecano');
   assert.equal(mapTeam('Barcelona', known), null);
+  for (const [espn, fd, others] of [['Stade Rennais', 'Rennes', ['Lens', 'Nice']], ['Sporting Gijón', 'Sp Gijon', ['Granada']], ['Real Sociedad II', 'Sociedad B', ['Leganes']],
+    ['RC Celta Fortuna', 'Celta B', ['Mallorca']], ['Raith Rovers', 'Raith Rvs', ['Livingston']], ['Inverness Caledonian Thistle', 'Inverness C', ['Morton']]]) {
+    assert.equal(mapTeam(espn, [fd, ...others]), fd, espn);
+  }
 });
 
 test('ESPN: προσθέτει πρώιμους αγώνες, δεν διπλασιάζει αγώνες του football-data', async () => {

@@ -12,6 +12,8 @@ const ALIAS = {
   'betis': 'real betis', 'vallecano': 'rayo vallecano', 'celta': 'celta vigo', 'paris sg': 'paris saint germain', 'st etienne': 'saint etienne',
   'inter': 'internazionale', 'milan': 'ac milan', 'verona': 'hellas verona', 'olympiakos': 'olympiacos', 'levadeiakos': 'levadiakos', 'volos nfc': 'volos',
   'ofi crete': 'ofi', 'aris': 'aris thessaloniki', 'qpr': 'queens park rangers', 'la coruna': 'deportivo',
+  'rennes': 'rennais', 'celta b': 'celta fortuna', 'sociedad b': 'real sociedad ii', 'sp gijon': 'sporting gijon', 'raith rvs': 'raith rovers',
+  'inverness c': 'inverness caledonian thistle',
 };
 const STOP = new Set(['fc', 'cf', 'ac', 'as', 'sc', 'ssc', 'afc', 'ud', 'rc', 'cd', 'sd', 'fk', 'nfc', 'gfs', 'pae', 'the', 'club', 'de', 'calcio', 'us', 'ogc', 'stade', 'olympique']);
 export function norm(name) {
