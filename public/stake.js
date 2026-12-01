@@ -114,12 +114,65 @@ export function summary(picks, stakes) {
   };
 }
 
-/** Προεπιλογή: τα σήματα (FULL πρώτα, μετά STRONG) που δεν έχουν ξεκινήσει, ως max, με το πιο πιθανό Χ πρώτο. */
-export function defaultPicks(matches, max = 5) {
-  const order = { FULL: 0, STRONG: 1 };
+// ---------- Σειρά προτεραιότητας ----------
+// Για κάθε κριτήριο, το criteria.json δίνει σε 5 ζώνες πόσο συχνά ήρθε Χ ιστορικά (όλοι οι αγώνες, 5+ σεζόν).
+// Βρίσκουμε σε ποιο σημείο πέφτει ο αγώνας (γραμμική παρεμβολή ανάμεσα στα κέντρα των ζωνών)
+// και παίρνουμε μέσο όρο, με βάρος το πόσο ξεχωρίζει το κάθε κριτήριο (lift). Κριτήρια χωρίς θετικό lift αγνοούνται.
+
+/** Ιστορικό ποσοστό Χ για τιμή v, από τις ζώνες ενός κριτηρίου. */
+export function rateAt(buckets, v) {
+  if (v == null || !isFinite(v) || !buckets?.length) return null;
+  const pts = buckets.filter((b) => b.n > 0).map((b) => [(b.lo + b.hi) / 2, b.rate]).sort((a, b) => a[0] - b[0]);
+  if (!pts.length) return null;
+  if (v <= pts[0][0]) return pts[0][1];
+  if (v >= pts[pts.length - 1][0]) return pts[pts.length - 1][1];
+  for (let i = 1; i < pts.length; i++) {
+    const [x0, y0] = pts[i - 1], [x1, y1] = pts[i];
+    if (v <= x1) return x1 === x0 ? y1 : y0 + ((v - x0) / (x1 - x0)) * (y1 - y0);
+  }
+  return null;
+}
+
+/**
+ * Σκορ προτεραιότητας ενός αγώνα: «σε αγώνες σαν αυτόν, πόσο συχνά ήρθε Χ».
+ * crit = { px, close, under, team, since }, table = criteria.json → leagues.ALL.crit.
+ * Χωρίς πίνακα: σκορ = πιθανότητα Χ της αγοράς.
+ */
+export function priority(crit, table) {
+  const parts = [];
+  for (const c of table || []) {
+    if (!(c.lift > 0)) continue;
+    const v = crit?.[c.key];
+    const rate = rateAt(c.buckets, v);
+    if (rate != null) parts.push({ key: c.key, value: v, rate, weight: c.lift });
+  }
+  const W = parts.reduce((a, p) => a + p.weight, 0);
+  if (W > 0) return { score: parts.reduce((a, p) => a + p.weight * p.rate, 0) / W, parts };
+  return { score: crit?.px ?? null, parts: [] };
+}
+
+/**
+ * Κατάταξη: πρώτα το σκορ (σε βήματα 0,1%), σε ισοπαλία η μεγαλύτερη απόδοση (καλύτερη επιστροφή).
+ * matches: [{ key, crit, odds, ... }]. Επιστρέφει νέο πίνακα με { ...m, rank, prio }.
+ */
+export function rankMatches(matches, table) {
   return matches
-    .filter((m) => m.signal in order && m.odds > 1)
-    .sort((a, b) => order[a.signal] - order[b.signal] || (b.pMkt ?? b.pX ?? 0) - (a.pMkt ?? a.pX ?? 0))
-    .slice(0, max)
-    .map((m) => m.key);
+    .map((m) => ({ ...m, prio: priority(m.crit || { px: m.pMkt }, table) }))
+    .sort((a, b) => Math.round(((b.prio.score ?? 0) - (a.prio.score ?? 0)) * 1000) || (b.odds || 0) - (a.odds || 0))
+    .map((m, i) => ({ ...m, rank: i + 1 }));
+}
+
+/**
+ * Σύγκριση για 1..maxN αγώνες (τους πρώτους της κατάταξης), με το ίδιο ποσό και τρόπο.
+ * picks: [{ odds, p }] ήδη ταξινομημένα.
+ */
+export function compareN(picks, budget, method = 'return', maxN = 5) {
+  const out = [];
+  for (let n = 1; n <= Math.min(maxN, picks.length); n++) {
+    const ps = picks.slice(0, n).map((p) => ({ odds: p.odds, p: p.p }));
+    const st = allocate(ps, budget, method);
+    const s = summary(ps, st);
+    out.push({ n, breakEven: s.breakEven, pProfit: s.pProfit, expected: s.expected, net1: s.rows[1]?.netMin ?? null, net2: s.rows[2]?.netMin ?? null, pBe: s.breakEven ? s.pAtLeast(s.breakEven) : null, netBe: s.breakEven ? s.rows[s.breakEven].netMin : null });
+  }
+  return out;
 }
