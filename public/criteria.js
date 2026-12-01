@@ -9,7 +9,7 @@ export const CRITERIA = [
   { key: 'under', label: 'Under 2.5', dir: 1, fmt: 'pct', hint: 'Πόσο πιθανό βρίσκουν οι στοιχηματικές να μπουν 0 έως 2 γκολ. Ψηλό = κλειστό ματς με λίγα γκολ.' },
   { key: 'close', label: 'Ισορροπία 1–2', dir: -1, fmt: 'pct', hint: 'Πόσο ισάξιες είναι οι ομάδες: η διαφορά ανάμεσα στην πιθανότητα να κερδίσει ο γηπεδούχος (1) και ο φιλοξενούμενος (2). Μικρή διαφορά = κανένα φαβορί.' },
   { key: 'elo', label: 'Ισοδυναμία (Elo)', dir: -1, fmt: 'num', unit: 'βαθμοί', hint: 'Πόσο ισάξιες είναι οι ομάδες με βάση ΜΟΝΟ τα αποτελέσματά τους (βαθμολογία Elo, μαζί με το πλεονέκτημα έδρας), χωρίς αποδόσεις. Μικρή διαφορά = ισοδύναμες ομάδες.' },
-  { key: 'xg', label: 'Χαμηλό xG', dir: -1, fmt: 'dec', unit: 'γκολ', hint: 'Πόσα γκολ «αξίζουν» να βάλουν μαζί οι δύο ομάδες, από τις φάσεις που δημιουργούν και δέχονται (xG, τελευταίοι 10 αγώνες). Χαμηλό = λίγες καθαρές φάσεις. Μόνο Premier League, La Liga, Serie A, Ligue 1.' },
+  { key: 'xg', label: 'Χαμηλό xG (από σουτ)', dir: -1, fmt: 'dec', unit: 'γκολ', hint: 'Πόσα γκολ «αξίζουν» να βάλουν μαζί οι δύο ομάδες, από τα σουτ που κάνουν και δέχονται (τελευταίοι 10 αγώνες). Χαμηλό = λίγες φάσεις. Εκτίμηση από σουτ, όχι το επίσημο xG, ώστε να υπάρχει σε όλα τα πρωταθλήματα.' },
   { key: 'team', label: 'Ποσοστό Χ ομάδων', dir: 1, fmt: 'pct', hint: 'Πόσο συχνά έφεραν Χ οι δύο ομάδες φέτος, μέχρι πριν από αυτόν τον αγώνα.' },
   { key: 'since', label: '«Χ που αργεί»', dir: 1, fmt: 'num', hint: 'Πόσους αγώνες έχουν οι δύο ομάδες να φέρουν Χ. Η ιδέα ότι μια ομάδα «χρωστάει» Χ.' },
 ];
@@ -142,8 +142,13 @@ export function samplesFromSeason(rows, { season = null, minGames = 4, ratings =
 // περισσότερους αν ήταν αουτσάιντερ ή κέρδισε με πολλά γκολ. Περνάει από σεζόν σε σεζόν (με λίγη επιστροφή στο 1500),
 // ώστε να ξέρει από την 1η αγωνιστική. Δεν χρησιμοποιεί αποδόσεις.
 export const ELO = { k: 20, home: 60, start: 1500, promoted: 1420, carry: 0.8, minGames: 4 };
-// xG: μέσος όρος των τελευταίων XG_WINDOW αγώνων της σεζόν (υπέρ και κατά), αφού η ομάδα έχει παίξει XG_MIN.
+// xG από σουτ: το πραγματικό xG (Understat, FBref) δεν επιτρέπει αυτόματη λήψη και δεν υπάρχει δωρεάν για τη Super League,
+// οπότε το εκτιμούμε από τα σουτ του football-data: κάθε σουτ ~0,03 γκολ και κάθε σουτ στην εστία ~0,25 επιπλέον
+// (δίνει ~1,4 γκολ ανά ομάδα, όσο ο μέσος όρος). Μέσος όρος των τελευταίων XG_WINDOW αγώνων, αφού η ομάδα παίξει XG_MIN.
 export const XG_WINDOW = 10, XG_MIN = 4;
+export const SHOT_XG = { shot: 0.03, sot: 0.25 };
+/** xG μιας ομάδας σε έναν αγώνα από σουτ (s) και σουτ στην εστία (sot). */
+export const shotsXg = (s, sot) => (isNum(s) && isNum(sot) ? SHOT_XG.shot * s + SHOT_XG.sot * sot : null);
 
 export const newRatings = () => ({ teams: {}, seasons: 0 });
 
@@ -180,8 +185,9 @@ export function ratingCrit(h, a) {
   return out;
 }
 
-/** Ενημέρωση μετά τον αγώνα. r: { home, away, hg, ag, xgH?, xgA? } */
+/** Ενημέρωση μετά τον αγώνα. r: { home, away, hg, ag, xgH?, xgA? } ή σουτ { hs, as, hst, ast } */
 export function updateRatings(R, r) {
+  if (r.xgH == null && r.hs != null) r = { ...r, xgH: shotsXg(r.hs, r.hst), xgA: shotsXg(r.as, r.ast) };
   const h = teamOf(R, r.home), a = teamOf(R, r.away);
   const exp = 1 / (1 + 10 ** ((a.elo - h.elo - ELO.home) / 400));
   const res = r.hg > r.ag ? 1 : r.hg === r.ag ? 0.5 : 0;

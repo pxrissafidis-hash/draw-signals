@@ -1,15 +1,14 @@
-// Έρευνα: σχετίζονται η ισοδυναμία ομάδων (Elo) και το χαμηλό xG με το Χ, ΠΕΡΑ από όσα ξέρουν ήδη οι αποδόσεις;
+// Έρευνα: σχετίζονται η ισοδυναμία ομάδων (Elo) και το χαμηλό xG (από σουτ) με το Χ, ΠΕΡΑ από όσα ξέρουν ήδη οι αποδόσεις;
 // Εκπαίδευση στις σεζόν 21/22–23/24, έλεγχος (out-of-sample) στις 24/25 και μετά.
 // Χειροκίνητα: `node scripts/equiv-xg-research.mjs` → τυπώνει αποτελέσματα και γράφει equiv-xg.json.
 import { writeFile } from 'node:fs/promises';
 import { LEAGUES } from './update.mjs';
 import { rowsFromCsv, seasonsUpTo } from './criteria.mjs';
 import { samplesFromSeason, newRatings, analyzeCriterion, CRIT_BY_KEY } from '../public/criteria.js';
-import { UNDERSTAT, fetchUnderstat, attachXg } from './xg.mjs';
 
 const BASE = 'https://www.football-data.co.uk';
-const fetcher = async (url, opts = {}) => {
-  const r = await fetch(url, { headers: { 'User-Agent': 'Mozilla/5.0 (draw-signals-research)', ...(opts.headers || {}) } });
+const fetcher = async (url) => {
+  const r = await fetch(url, { headers: { 'User-Agent': 'draw-signals-research' } });
   if (!r.ok) throw new Error(`HTTP ${r.status}`);
   return r.text();
 };
@@ -24,10 +23,7 @@ for (const L of LEAGUES) {
   for (const s of [warm, ...seasons]) {
     let rows;
     try { rows = rowsFromCsv(await fetcher(`${BASE}/mmz4281/${s}/${L.code}.csv`)); } catch { continue; }
-    if (UNDERSTAT[L.code] && s !== warm) {
-      try { const a = attachXg(rows, await fetchUnderstat(L.code, s, fetcher)); say(`xG ${L.code} ${s}: ${a.matched}/${a.total}`); }
-      catch (e) { say(`xG ${L.code} ${s}: ΑΠΟΤΥΧΙΑ ${e.message}`); }
-    }
+    if (s !== warm) say(`${L.code} ${s}: ${rows.length} αγώνες, με σουτ ${rows.filter((r) => r.hst != null).length}`);
     const smp = samplesFromSeason(rows, { season: s, ratings: R });
     if (s !== warm) for (const x of smp) all.push({ ...x, lg: L.code });
   }
@@ -125,5 +121,11 @@ function evalModels(list, label) {
 const withElo = all.filter((x) => x.px != null && x.close != null && x.elo != null);
 const r1 = evalModels(withElo, 'Όλα τα πρωταθλήματα (με Elo)');
 const withXg = withElo.filter((x) => x.xg != null);
-const r2 = evalModels(withXg, 'Μόνο αγώνες με xG (4 μεγάλα πρωταθλήματα)');
+const r2 = evalModels(withXg, 'Μόνο αγώνες με xG από σουτ');
+for (const L of LEAGUES) {
+  const v = withXg.filter((x) => x.lg === L.code && !TRAIN.has(x.season));
+  if (v.length < 300) continue;
+  const w = within(v, 'xg', -1), e = within(v, 'elo', -1);
+  say(`${L.code} έλεγχος n=${v.length}: μέσα σε ίδιο P(Χ), xG ${pct(w.diff)} (±${pct(1.96 * w.se)}) · Elo ${pct(e.diff)} (±${pct(1.96 * e.se)})`);
+}
 await writeFile('equiv-xg.json', JSON.stringify({ seasons, log, r1, r2 }, null, 1));

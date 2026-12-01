@@ -1,3 +1,8 @@
-// Πρωταθλήματα με δωρεάν xG ανά αγώνα (Understat). Κωδικός football-data → όνομα στο Understat.
-// Super League 1 και Β' κατηγορίες: δεν υπάρχουν σε καμία δωρεάν πηγή, άρα εκεί το xG μένει κενό.
-export const UNDERSTAT = { E0: 'EPL', SP1: 'La_liga', I1: 'Serie_A', F1: 'Ligue_1' };
+// Πού βλέπεις χειροκίνητα το επίσημο xG ανά πρωτάθλημα (το app χρησιμοποιεί εκτίμηση από σουτ του football-data).
+const FOTMOB = { name: 'FotMob', url: 'https://www.fotmob.com/' };
+export const XG_LINKS = new Proxy({
+  E0: { name: 'Understat', url: 'https://understat.com/league/EPL' },
+  SP1: { name: 'Understat', url: 'https://understat.com/league/La_liga' },
+  I1: { name: 'Understat', url: 'https://understat.com/league/Serie_A' },
+  F1: { name: 'Understat', url: 'https://understat.com/league/Ligue_1' },
+}, { get: (t, k) => t[k] || FOTMOB });

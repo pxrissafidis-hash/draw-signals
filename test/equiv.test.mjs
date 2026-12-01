@@ -1,7 +1,8 @@
 import test from 'node:test';
 import assert from 'node:assert/strict';
 import { newRatings, newSeason, updateRatings, teamRating, ratingCrit, samplesFromSeason, ratingsSnapshot, critSnapshot, ELO, XG_MIN, rangeLabel, CRIT_BY_KEY } from '../public/criteria.js';
-import { parseUnderstat, attachXg, understatYear } from '../scripts/xg.mjs';
+import { shotsXg } from '../public/criteria.js';
+import { XG_LINKS } from '../public/xg-leagues.js';
 
 test('Elo: ο νικητής παίρνει βαθμούς, η ισοπαλία φέρνει τις ομάδες πιο κοντά', () => {
   const R = newSeason(newRatings());
@@ -50,22 +51,12 @@ test('δείγματα σεζόν: Elo/xG από ΠΡΙΝ τον αγώνα, κ�
   assert.equal(typeof snap.A.elo, 'number'); assert.equal(snap.A.xgN, 1, 'μόνο ο φετινός αγώνας');
 });
 
-test('Understat: ανάγνωση JSON και HTML, ταίριασμα ονομάτων με ψήφους', () => {
-  const d = (dt, h, a, gh, ga, xh, xa) => ({ isResult: true, datetime: `${dt} 19:00:00`, h: { title: h }, a: { title: a }, goals: { h: String(gh), a: String(ga) }, xG: { h: String(xh), a: String(xa) } });
-  const dates = [d('2025-08-16', 'Manchester United', 'Arsenal', 0, 1, 1.2, 0.9), d('2025-08-23', 'Arsenal', 'Manchester United', 2, 2, 1.8, 1.1), d('2025-08-23', 'Chelsea', 'Spurs', 1, 0, 2, 1), { isResult: false, datetime: '2025-09-01 12:00:00', h: { title: 'X' }, a: { title: 'Y' } }];
-  const j = parseUnderstat(JSON.stringify({ dates }));
-  assert.equal(j.length, 3); assert.equal(j[0].xgH, 1.2);
-  const enc = JSON.stringify(dates).replace(/"/g, '\\x22');
-  assert.equal(parseUnderstat(`<script>var datesData = JSON.parse('${enc}');</script>`).length, 3);
-  assert.throws(() => parseUnderstat('<html></html>'));
-  const rows = [
-    { kickoff: '2025-08-16T19:00:00Z', home: 'Man United', away: 'Arsenal', hg: 0, ag: 1 },
-    { kickoff: '2025-08-24T00:30:00Z', home: 'Arsenal', away: 'Man United', hg: 2, ag: 2 },
-    { kickoff: '2025-08-23T15:00:00Z', home: 'Chelsea', away: 'Tottenham', hg: 1, ag: 0 },
-  ];
-  const r = attachXg(rows, j);
-  assert.equal(r.map['Man United'], 'Manchester United');
-  assert.equal(rows[0].xgH, 1.2); assert.equal(rows[1].xgA, 1.1);
-  assert.equal(rows[2].xgH, undefined, 'μία μόνο ψήφος: όχι σίγουρο ταίριασμα');
-  assert.equal(understatYear('2425'), 2024);
+test('xG από σουτ: ~1,4 γκολ για μέσο αγώνα, περνά στο Elo/xG ομάδας', () => {
+  assert.ok(Math.abs(shotsXg(12.5, 4.3) - 1.45) < 0.01);
+  assert.equal(shotsXg(null, 3), null);
+  const R = newSeason(newRatings());
+  updateRatings(R, { home: 'A', away: 'B', hg: 1, ag: 0, hs: 10, as: 4, hst: 4, ast: 1 });
+  const a = teamRating(R, 'A');
+  assert.ok(Math.abs(a.xgF - shotsXg(10, 4)) < 1e-9); assert.ok(Math.abs(a.xgA - shotsXg(4, 1)) < 1e-9);
+  assert.equal(XG_LINKS.E0.name, 'Understat'); assert.equal(XG_LINKS.G1.name, 'FotMob');
 });

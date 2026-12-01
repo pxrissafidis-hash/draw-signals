@@ -3,7 +3,7 @@ import { paperStats, weekendWindow, freezeTime } from './paper.js';
 import { weekendDist, lossProb, longestStreak, simulate } from './variance.js';
 import { allocate, summary as stakeSummary, rankMatches, compareN, rateAt } from './stake.js';
 import { CRIT_BY_KEY, critFromOdds, critSnapshot, analyzeAll, rangeLabel, ratingCrit } from './criteria.js';
-import { UNDERSTAT } from './xg-leagues.js';
+import { XG_LINKS } from './xg-leagues.js';
 import { compareBooks, allBookNames } from './books.js';
 import { matchStakes, STAKES_BACKTEST } from './motivation.js';
 import { geocodeUrl, pickPlace, forecastUrl, pickHour, weatherText, tooFar } from './weather.js';
@@ -491,18 +491,16 @@ function equivHtml(x) {
   const { f } = x, code = x.league.code, r = matchRatings(code, f.home, f.away);
   const v = ratingCrit(r?.home, r?.away);
   const p1 = x.ev.noVig?.p1, p2 = x.ev.noVig?.p2;
-  const lg = UNDERSTAT[code];
-  const xgLink = lg ? `<a href="https://understat.com/league/${lg}" target="_blank" rel="noopener">Understat</a>` : '';
-  const xgLine = (name, t) => (t?.xgN ? `${esc(name)}: δημιουργεί ${fmtNum(t.xgF, 2)} · δέχεται ${fmtNum(t.xgA, 2)} xG ανά αγώνα (τελευταίοι ${t.xgN})${t.xgOld ? ' · παλιότερα στοιχεία' : ''}` : `${esc(name)}: λίγοι αγώνες με xG ακόμα`);
+  const link = XG_LINKS[code];
+  const xgLine = (name, t) => (t?.xgN ? `${esc(name)}: δημιουργεί ${fmtNum(t.xgF, 2)} · δέχεται ${fmtNum(t.xgA, 2)} xG ανά αγώνα (τελευταίοι ${t.xgN})` : `${esc(name)}: λίγοι αγώνες με σουτ ακόμα`);
   return `<h3>Ισοδυναμία ομάδων & xG</h3>
       <ul class="plain">
         <li><b>Από τις αποδόσεις</b>: 1 ${esc(fmtPct(p1))} vs 2 ${esc(fmtPct(p2))}${p1 != null && p2 != null ? ` · διαφορά ${esc(fmtPct(Math.abs(p1 - p2)))}${histRate('close', Math.abs(p1 - p2))}` : ''}</li>
         <li><b>Από τα αποτελέσματα (Elo)</b>: ${r?.home && r?.away ? `${esc(f.home)} ${r.home.elo} · ${esc(f.away)} ${r.away.elo}${v.elo != null ? ` · διαφορά με την έδρα <b>${Math.round(v.elo)}</b>${esc(histRate('elo', v.elo))}` : ' · λίγοι αγώνες ακόμα'}` : 'δεν βρέθηκαν οι ομάδες'}</li>
-        ${lg ? `<li>${xgLine(f.home, r?.home)}</li><li>${xgLine(f.away, r?.away)}</li>
-        <li><b>Αναμενόμενα γκολ (xG)</b>: ${v.xg != null ? `<b>${esc(fmtNum(v.xg, 1))}</b>${esc(histRate('xg', v.xg))}` : 'εκκρεμεί'}</li>`
-        : `<li class="muted small">xG: δεν υπάρχει δωρεάν πηγή για αυτό το πρωτάθλημα.</li>`}
+        <li>${xgLine(f.home, r?.home)}</li><li>${xgLine(f.away, r?.away)}</li>
+        <li><b>Αναμενόμενα γκολ αγώνα (xG)</b>: ${v.xg != null ? `<b>${esc(fmtNum(v.xg, 1))}</b>${esc(histRate('xg', v.xg))}` : 'εκκρεμεί'}</li>
       </ul>
-      <p class="muted small">Elo: βαθμοί από τα αποτελέσματα (μέσος όρος 1500), χωρίς αποδόσεις. Ενημερώνονται μία φορά τη μέρα.${lg ? ` Για να ελέγξεις μόνος σου το xG: ${xgLink}.` : ''}</p>`;
+      <p class="muted small">Elo: βαθμοί από τα αποτελέσματα (μέσος όρος 1500), χωρίς αποδόσεις. xG: εκτίμηση από τα σουτ (κάθε σουτ ~0,03 γκολ, στην εστία ~0,25 ακόμα), γιατί το επίσημο xG δεν κατεβαίνει αυτόματα και δεν υπάρχει δωρεάν για τη Super League. Ενημερώνονται μία φορά τη μέρα. Επίσημο xG για να το δεις μόνος σου: <a href="${esc(link.url)}" target="_blank" rel="noopener">${esc(link.name)}</a>.</p>`;
 }
 
 function card(x) {
