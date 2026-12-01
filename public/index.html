@@ -29,7 +29,8 @@
 
   <nav class="tabs" aria-label="Προβολή">
     <button data-view="matches" class="on">Αγώνες</button>
-    <button data-view="history">Ιστορικό</button>
+    <button data-view="journal">Ημερολόγιο</button>
+    <button data-view="history">Μοντέλο</button>
   </nav>
   <main>
     <div id="status" class="status" role="status"></div>
@@ -48,6 +49,7 @@
     <section id="leagues"></section>
     <section id="finished"></section>
     </div>
+    <div id="view-journal" hidden></div>
     <div id="view-history" hidden></div>
 
     <footer class="foot muted small">
@@ -105,15 +107,43 @@
   </dialog>
 
   <dialog id="bet" class="sheet">
-    <form method="dialog" id="bet-form">
+    <form method="dialog" id="bet-form" novalidate>
       <header class="sheet-head">
-        <h2 id="bet-title">Το έπαιξα</h2>
+        <h2 id="bet-title">Νέο στοίχημα</h2>
         <button value="close" class="btn icon" aria-label="Κλείσιμο">✕</button>
       </header>
-      <p class="muted small">Ισοπαλία (Χ). Μένει μόνο σε αυτό το κινητό.</p>
       <div class="fields">
-        <div class="field"><label for="bet-odds">Απόδοση που πήρες</label><input id="bet-odds" type="text" inputmode="decimal" required></div>
-        <div class="field"><label for="bet-stake">Ποσό σε €<small>Προαιρετικό. Κενό = 1 μονάδα</small></label><input id="bet-stake" type="text" inputmode="decimal" placeholder="π.χ. 10"></div>
+        <div class="stack">
+          <label for="bet-match">Αγώνας</label>
+          <select id="bet-match"></select>
+          <p id="bet-model" class="muted small"></p>
+        </div>
+        <div id="bet-free" class="stack" hidden>
+          <div class="two">
+            <input id="bet-home" type="text" placeholder="Γηπεδούχος" autocomplete="off" aria-label="Γηπεδούχος">
+            <input id="bet-away" type="text" placeholder="Φιλοξενούμενος" autocomplete="off" aria-label="Φιλοξενούμενος">
+          </div>
+          <div class="two">
+            <select id="bet-league" aria-label="Πρωτάθλημα"></select>
+            <input id="bet-date" type="date" aria-label="Ημερομηνία">
+          </div>
+        </div>
+        <div class="stack">
+          <span class="lbl">Σημείο</span>
+          <div class="seg seg-full" id="bet-pick" role="radiogroup" aria-label="Σημείο"></div>
+        </div>
+        <div class="two">
+          <div class="stack"><label for="bet-odds">Απόδοση</label><input id="bet-odds" type="text" inputmode="decimal" placeholder="π.χ. 3.40" autocomplete="off"></div>
+          <div class="stack"><label for="bet-stake">Ποσό €</label><input id="bet-stake" type="text" inputmode="decimal" placeholder="π.χ. 10" autocomplete="off"></div>
+        </div>
+        <p id="bet-return" class="muted small"></p>
+        <div class="stack">
+          <span class="lbl">Αποτέλεσμα</span>
+          <div class="seg seg-full" id="bet-status" role="radiogroup" aria-label="Αποτέλεσμα"></div>
+          <p id="bet-status-hint" class="muted small"></p>
+        </div>
+        <div class="stack"><label for="bet-note">Σημείωση <small class="muted">(προαιρετικό)</small></label><input id="bet-note" type="text" autocomplete="off" placeholder="π.χ. Bet365, live"></div>
+        <p id="bet-error" class="err small" role="alert"></p>
       </div>
       <div class="sheet-actions">
         <button type="button" id="btn-bet-delete" class="btn ghost" hidden>Διαγραφή</button>
