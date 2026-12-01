@@ -74,7 +74,12 @@ function compare(list, fav, ref) {
   if (!A.n || !B.n) return null;
   return { A, B, d: A.ex - B.ex, ci: 1.96 * Math.sqrt(A.se ** 2 + B.se ** 2), roiAvg: roi(v.filter(fav), 'avg'), roiMax: roi(v.filter(fav), 'max'), roiC: roi(v.filter(fav), 'cavg'), roiCmax: roi(v.filter(fav), 'cmax') };
 }
-const q = (k, p) => { const xs = all.map((x) => x[k]).filter((v) => v != null).sort((a, b) => a - b); return xs[Math.floor(p * (xs.length - 1))]; };
+const qCache = new Map();
+const q = (k, p) => {
+  const id = `${k}|${p}`;
+  if (!qCache.has(id)) { const xs = all.map((x) => x[k]).filter((v) => v != null).sort((a, b) => a - b); qCache.set(id, xs[Math.floor(p * (xs.length - 1))]); }
+  return qCache.get(id);
+};
 
 const TESTS = [
   // [όνομα, συνάρτηση «ευνοϊκό» (null = χωρίς τιμή), αναφορά αγοράς]
