@@ -10,3 +10,4 @@ jobs:
       - uses: actions/setup-node@v4
         with: { node-version: 22 }
       - run: node scripts/probe.mjs
+      - run: node scripts/motivation-backtest.mjs
