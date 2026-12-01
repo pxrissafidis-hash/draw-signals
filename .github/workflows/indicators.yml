@@ -1,0 +1,21 @@
+name: Έρευνα νέων δεικτών
+on:
+  workflow_dispatch: {}   # χειροκίνητα: Actions → «Έρευνα νέων δεικτών» → Run workflow
+  push:
+    branches: ['claude/project-thread-a4whfr']   # ΠΡΟΣΩΡΙΝΟ: για τον πρώτο έλεγχο, αφαιρείται πριν το merge
+permissions:
+  contents: read
+jobs:
+  research:
+    runs-on: ubuntu-latest
+    steps:
+      - uses: actions/checkout@v4
+      - uses: actions/setup-node@v4
+        with:
+          node-version: 22
+      - run: node scripts/indicators-research.mjs
+      - uses: actions/upload-artifact@v4
+        if: always()
+        with:
+          name: indicators-research
+          path: indicators-research.json
