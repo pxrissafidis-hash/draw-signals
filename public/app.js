@@ -161,7 +161,7 @@ function renderUpcomingNote(d, all, now) {
     .sort((a, b) => a.kickoff.localeCompare(b.kickoff));
   const msg = future.length
     ? `Κανένας επόμενος αγώνας σε αυτή την περίοδο. Ο επόμενος είναι ${esc(future[0].home)} – ${esc(future[0].away)}, ${fmtKick(future[0].kickoff, future[0].hasTime)}. Δες «7 ημέρες».`
-    : 'Δεν υπάρχουν ακόμη επόμενοι αγώνες. Το πρόγραμμα με αποδόσεις βγαίνει συνήθως Πέμπτη με Παρασκευή, και η εφαρμογή το παίρνει αυτόματα.';
+    : 'Δεν υπάρχουν ακόμη επόμενοι αγώνες. Οι αποδόσεις βγαίνουν συνήθως 4–5 μέρες πριν από τον αγώνα, και η εφαρμογή ελέγχει κάθε μέρα.';
   $('#summary').insertAdjacentHTML('afterbegin', `<div class="upcoming-note">${msg}</div>`);
 }
 const slug = (s) => String(s).toLowerCase().replace(/[^a-z0-9]+/g, '-');
@@ -256,7 +256,7 @@ function renderLeagues(all) {
     const L = state.data.leagues.find((l) => l.code === code);
     const g = groups.get(code);
     const items = g ? g.items.sort((a, b) => String(a.f.kickoff).localeCompare(String(b.f.kickoff))) : [];
-    const body = items.length ? items.map(card).join('') : `<div class="empty">${state.onlySignals ? 'Κανένα σήμα.' : L.fixtures.length ? 'Κανένας αγώνας σε αυτή την περίοδο.' : 'Το πρόγραμμα και οι αποδόσεις εκκρεμούν. Η πηγή τα ανεβάζει συνήθως Παρασκευή και η εφαρμογή τα παίρνει αυτόματα.'}</div>`;
+    const body = items.length ? items.map(card).join('') : `<div class="empty">${state.onlySignals ? 'Κανένα σήμα.' : L.fixtures.length ? 'Κανένας αγώνας σε αυτή την περίοδο.' : 'Το πρόγραμμα και οι αποδόσεις εκκρεμούν. Βγαίνουν συνήθως 4–5 μέρες πριν από τον αγώνα, και η εφαρμογή ελέγχει κάθε μέρα.'}</div>`;
     return `<section class="league"><div class="league-head"><h2>${esc(L.flag)} ${esc(L.name)}</h2><span class="muted small">${items.length} αγώνες</span></div>${body}</section>`;
   }).join('');
   $('#leagues').innerHTML = html;
