@@ -7,7 +7,7 @@ import { fileURLToPath } from 'node:url';
 import path from 'node:path';
 import { parseCsv, LEAGUES, pickOdds, ukToIso } from './update.mjs';
 import { activeSeason } from './season.mjs';
-import { analyzeAll, samplesFromSeason } from '../public/criteria.js';
+import { analyzeAll, samplesFromSeason, newRatings, ratingsSnapshot } from '../public/criteria.js';
 
 const BASE = process.env.FD_BASE || 'https://www.football-data.co.uk';
 const OUT = path.join(path.dirname(fileURLToPath(import.meta.url)), '..', 'public', 'criteria.json');
@@ -25,32 +25,39 @@ export function rowsFromCsv(text) {
   const int = (v) => (/^\d+$/.test(v || '') ? parseInt(v, 10) : null);
   return parseCsv(text)
     .filter((r) => r.HomeTeam && r.AwayTeam && int(r.FTHG) != null && int(r.FTAG) != null)
-    .map((r) => ({ kickoff: ukToIso(r.Date, r.Time)?.iso ?? '', home: r.HomeTeam, away: r.AwayTeam, hg: int(r.FTHG), ag: int(r.FTAG), odds: pickOdds(r) }))
+    .map((r) => ({ kickoff: ukToIso(r.Date, r.Time)?.iso ?? '', home: r.HomeTeam, away: r.AwayTeam, hg: int(r.FTHG), ag: int(r.FTAG), hs: int(r.HS), as: int(r.AS), hst: int(r.HST), ast: int(r.AST), odds: pickOdds(r) }))
     .sort((a, b) => a.kickoff.localeCompare(b.kickoff));
 }
 
 export async function buildCriteria({ now = new Date(), fetcher } = {}) {
   const seasons = seasonsUpTo(now);
-  const byLeague = {}, errors = [];
+  // Μία σεζόν πριν, μόνο για να «ζεσταθεί» το Elo (τα δείγματά της δεν μετράνε)
+  const warm = seasonsUpTo(now, seasons.length)[0];
+  const byLeague = {}, errors = [], ratings = {};
   for (const L of LEAGUES) {
     byLeague[L.code] = [];
-    for (const s of seasons) {
-      try {
-        byLeague[L.code].push(...samplesFromSeason(rowsFromCsv(await fetcher(`${BASE}/mmz4281/${s}/${L.code}.csv`)), { season: s }));
-      } catch (e) { errors.push(`${L.code} ${s}: ${e.message || e}`); }
+    const R = newRatings();
+    for (const s of [warm, ...seasons]) {
+      let rows;
+      try { rows = rowsFromCsv(await fetcher(`${BASE}/mmz4281/${s}/${L.code}.csv`)); }
+      catch (e) { if (s !== warm) errors.push(`${L.code} ${s}: ${e.message || e}`); continue; }
+      const smp = samplesFromSeason(rows, { season: s, ratings: R });
+      if (s !== warm) byLeague[L.code].push(...smp);
     }
+    if (R.seasons) ratings[L.code] = ratingsSnapshot(R);
   }
   const all = Object.values(byLeague).flat();
   if (!all.length) throw new Error('Καμία σεζόν δεν κατέβηκε: ' + errors.slice(0, 3).join('; '));
   const leagues = { ALL: { name: 'Όλα', flag: '', ...analyzeAll(all, { seasons: true }) } };
   for (const L of LEAGUES) if (byLeague[L.code].length) leagues[L.code] = { name: L.name, flag: L.flag, ...analyzeAll(byLeague[L.code], { seasons: true }) };
-  return { generatedAt: now.toISOString(), seasons, source: 'football-data.co.uk', errors, leagues };
+  return { generatedAt: now.toISOString(), seasons, source: 'football-data.co.uk', errors, leagues, ratings };
 }
 
 async function main() {
   let prev = null;
   try { prev = JSON.parse(await readFile(OUT, 'utf8')); } catch {}
-  if (!process.env.FORCE && prev?.generatedAt && Date.now() - Date.parse(prev.generatedAt) < FRESH_HOURS * 3600e3) {
+  // Χωρίς «ratings» = παλιά μορφή (πριν το Elo/xG): ξαναϋπολογίζεται αμέσως
+  if (!process.env.FORCE && prev?.ratings && prev?.generatedAt && Date.now() - Date.parse(prev.generatedAt) < FRESH_HOURS * 3600e3) {
     console.log(`criteria.json είναι φρέσκο (${prev.generatedAt}), παραλείπεται.`);
     return;
   }

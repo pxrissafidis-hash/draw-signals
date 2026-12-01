@@ -1,0 +1,19 @@
+name: Έρευνα ισοδυναμίας & xG
+on:
+  workflow_dispatch: {}   # χειροκίνητα: Actions → «Έρευνα ισοδυναμίας & xG» → Run workflow
+permissions:
+  contents: read
+jobs:
+  research:
+    runs-on: ubuntu-latest
+    steps:
+      - uses: actions/checkout@v4
+      - uses: actions/setup-node@v4
+        with:
+          node-version: 22
+      - run: node scripts/equiv-xg-research.mjs
+      - uses: actions/upload-artifact@v4
+        if: always()
+        with:
+          name: equiv-xg
+          path: equiv-xg.json

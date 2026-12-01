@@ -359,3 +359,4 @@ code { font-size: 12px; background: var(--surface-2); padding: 1px 4px; border-r
 .sort-row { display: flex; gap: 6px; flex-wrap: wrap; align-items: center; margin-top: 10px; }
 .sort-row .chip { min-height: 36px; }
 .card-top .tags { display: flex; gap: 6px; align-items: center; flex-wrap: wrap; justify-content: flex-end; }
+.crit-note { margin-top: 6px; padding: 6px 8px; border-left: 3px solid var(--near); background: var(--near-bg); border-radius: 6px; }

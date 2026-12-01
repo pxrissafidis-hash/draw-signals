@@ -2,12 +2,14 @@
 // Μετράμε σε ΟΛΟΥΣ τους αγώνες (όχι μόνο στα κερδισμένα): αν κοιτάξεις μόνο όσα ήρθαν Χ, κάθε κριτήριο
 // μοιάζει «καλό», γιατί δεν βλέπεις πόσες φορές είχε την ίδια τιμή και δεν ήρθε Χ.
 //
-// Δείγμα (sample): { px, close, under, team, since, draw: true|false, season? }. Ό,τι λείπει = null.
+// Δείγμα (sample): { px, close, under, team, since, elo, xg, draw: true|false, season? }. Ό,τι λείπει = null.
 
 export const CRITERIA = [
   { key: 'px', label: 'Πιθανότητα Χ (αγορά)', dir: 1, fmt: 'pct', hint: 'Πόσο πιθανό βρίσκουν το Χ οι στοιχηματικές. Βγαίνει από τις αποδόσεις τους, αφού αφαιρεθεί το κέρδος τους.' },
   { key: 'under', label: 'Under 2.5', dir: 1, fmt: 'pct', hint: 'Πόσο πιθανό βρίσκουν οι στοιχηματικές να μπουν 0 έως 2 γκολ. Ψηλό = κλειστό ματς με λίγα γκολ.' },
-  { key: 'close', label: 'Ισορροπία 1–2', dir: -1, fmt: 'pct', hint: 'Πόσο ισάξιες είναι οι ομάδες: η διαφορά ανάμεσα στην πιθανότητα να κερδίσει ο γηπεδούχος (1) και ο φιλοξενούμενος (2). Μικρή διαφορά = κανένα φαβορί.' },
+  { key: 'close', label: 'Ισοδυναμία ομάδων (αποδόσεις 1–2)', dir: -1, fmt: 'pct', hint: 'Πόσο ισάξιες είναι οι ομάδες: η διαφορά ανάμεσα στην πιθανότητα να κερδίσει ο γηπεδούχος (1) και ο φιλοξενούμενος (2). Μικρή διαφορά = κανένα φαβορί.' },
+  { key: 'elo', label: 'Ισοδυναμία ομάδων (Elo)', dir: -1, fmt: 'num', unit: 'βαθμοί', rank: false, note: 'Έλεγχος 2024–2026: σε αγώνες με ίδια πιθανότητα Χ από τις αποδόσεις, οι πιο ισοδύναμες κατά Elo ομάδες έφεραν Χ μόλις +0,5 στους 100 πιο συχνά (θόρυβος). Οι στοιχηματικές το έχουν ήδη μετρήσει, γι\'αυτό δεν μπαίνει στην κατάταξη.', hint: 'Πόσο ισάξιες είναι οι ομάδες με βάση ΜΟΝΟ τα αποτελέσματά τους (βαθμολογία Elo, μαζί με το πλεονέκτημα έδρας), χωρίς αποδόσεις. Μικρή διαφορά = ισοδύναμες ομάδες.' },
+  { key: 'xg', label: 'Χαμηλό xG (από σουτ)', dir: -1, fmt: 'dec', unit: 'γκολ', rank: false, note: 'Έλεγχος 2024–2026: σε αγώνες με ίδια πιθανότητα Χ από τις αποδόσεις, το χαμηλό xG έφερε Χ μόλις +0,1 στους 100 πιο συχνά (θόρυβος). Οι στοιχηματικές το έχουν ήδη μετρήσει, γι\'αυτό δεν μπαίνει στην κατάταξη.', hint: 'Πόσα γκολ «αξίζουν» να βάλουν μαζί οι δύο ομάδες, από τα σουτ που κάνουν και δέχονται (τελευταίοι 10 αγώνες). Χαμηλό = λίγες φάσεις. Εκτίμηση από σουτ, όχι το επίσημο xG, ώστε να υπάρχει σε όλα τα πρωταθλήματα.' },
   { key: 'team', label: 'Ποσοστό Χ ομάδων', dir: 1, fmt: 'pct', hint: 'Πόσο συχνά έφεραν Χ οι δύο ομάδες φέτος, μέχρι πριν από αυτόν τον αγώνα.' },
   { key: 'since', label: '«Χ που αργεί»', dir: 1, fmt: 'num', hint: 'Πόσους αγώνες έχουν οι δύο ομάδες να φέρουν Χ. Η ιδέα ότι μια ομάδα «χρωστάει» Χ.' },
 ];
@@ -36,6 +38,7 @@ export function critSnapshot(odds, ev) {
     c.team = (p.home.rate + p.away.rate) / 2;
     if (p.home.since != null || p.away.since != null) c.since = ((p.home.since ?? p.home.played) + (p.away.since ?? p.away.played)) / 2;
   }
+  if (ev?.ratings) Object.assign(c, ratingCrit(ev.ratings.home, ev.ratings.away));
   return Object.values(c).some((v) => v != null) ? c : null;
 }
 /**
@@ -83,7 +86,8 @@ export function analyzeCriterion(samples, c, nb) {
   const buckets = bucketize(valid, c.key, c.dir, nb ?? bucketCount(valid.length));
   const best = buckets[0], worst = buckets[buckets.length - 1];
   const lift = buckets.length >= 2 ? best.rate - worst.rate : null;
-  const edge = best && best.exp != null && best.expN === best.n ? best.rate - best.exp : null;
+  // Η σύγκριση με την αγορά μόνο όταν σχεδόν όλοι οι αγώνες του κομματιού έχουν αποδόσεις
+  const edge = best && best.exp != null && best.expN >= 0.95 * best.n ? best.rate - best.exp : null;
   return { key: c.key, n: valid.length, buckets, lift, edge };
 }
 
@@ -111,9 +115,11 @@ export function analyzeAll(samples, { nb, seasons = false } = {}) {
  * Από αποτελέσματα μιας σεζόν (χρονολογικά), δείγματα με ό,τι ήταν γνωστό ΠΡΙΝ από κάθε αγώνα.
  * rows: [{ home, away, hg, ag, odds:{h,d,a,over,under} }]
  */
-export function samplesFromSeason(rows, { season = null, minGames = 4 } = {}) {
+export function samplesFromSeason(rows, { season = null, minGames = 4, ratings = null } = {}) {
   const st = {};
   const out = [];
+  const R = ratings || newRatings();
+  newSeason(R);
   for (const r of rows) {
     if (!r.home || !r.away || !isNum(r.hg) || !isNum(r.ag)) continue;
     const h = (st[r.home] ||= { p: 0, d: 0, since: 0 }), a = (st[r.away] ||= { p: 0, d: 0, since: 0 });
@@ -123,16 +129,92 @@ export function samplesFromSeason(rows, { season = null, minGames = 4 } = {}) {
       ...critFromOdds(r.odds || {}),
       team: known ? (h.d / h.p + a.d / a.p) / 2 : null,
       since: known ? (h.since + a.since) / 2 : null,
+      ...ratingCrit(teamRating(R, r.home), teamRating(R, r.away)),
       draw, season,
     });
     for (const t of [h, a]) { t.p++; if (draw) { t.d++; t.since = 0; } else t.since++; }
+    updateRatings(R, r);
   }
   return out;
 }
 
+// ---------- Ισοδυναμία (Elo) και xG ----------
+// Elo: κάθε ομάδα έχει βαθμούς (μέσος όρος 1500). Μετά από κάθε αγώνα ο νικητής παίρνει βαθμούς από τον ηττημένο,
+// περισσότερους αν ήταν αουτσάιντερ ή κέρδισε με πολλά γκολ. Περνάει από σεζόν σε σεζόν (με λίγη επιστροφή στο 1500),
+// ώστε να ξέρει από την 1η αγωνιστική. Δεν χρησιμοποιεί αποδόσεις.
+export const ELO = { k: 20, home: 60, start: 1500, promoted: 1420, carry: 0.8, minGames: 4 };
+// xG από σουτ: το πραγματικό xG (Understat, FBref) δεν επιτρέπει αυτόματη λήψη και δεν υπάρχει δωρεάν για τη Super League,
+// οπότε το εκτιμούμε από τα σουτ του football-data: κάθε σουτ ~0,03 γκολ και κάθε σουτ στην εστία ~0,25 επιπλέον
+// (δίνει ~1,4 γκολ ανά ομάδα, όσο ο μέσος όρος). Μέσος όρος των τελευταίων XG_WINDOW αγώνων, αφού η ομάδα παίξει XG_MIN.
+export const XG_WINDOW = 10, XG_MIN = 4;
+export const SHOT_XG = { shot: 0.03, sot: 0.25 };
+/** xG μιας ομάδας σε έναν αγώνα από σουτ (s) και σουτ στην εστία (sot). */
+export const shotsXg = (s, sot) => (isNum(s) && isNum(sot) ? SHOT_XG.shot * s + SHOT_XG.sot * sot : null);
+
+export const newRatings = () => ({ teams: {}, seasons: 0 });
+
+/** Αρχή νέας σεζόν: Elo λίγο πιο κοντά στο 1500, xG από την αρχή. */
+export function newSeason(R) {
+  for (const t of Object.values(R.teams)) {
+    t.elo = ELO.start + (t.elo - ELO.start) * ELO.carry;
+    t.xgF = []; t.xgA = []; t.n = 0;
+  }
+  R.seasons++;
+  return R;
+}
+
+function teamOf(R, name) {
+  // Ομάδα που δεν έχουμε ξαναδεί σε σεζόν μετά την πρώτη = ανέβηκε κατηγορία, ξεκινά πιο χαμηλά
+  return (R.teams[name] ||= { elo: R.seasons > 1 ? ELO.promoted : ELO.start, games: 0, n: 0, xgF: [], xgA: [] });
+}
+
+/** Ό,τι ξέρουμε για μια ομάδα ΠΡΙΝ από τον αγώνα: { elo, games, xgF, xgA, xgN }. */
+export function teamRating(R, name) {
+  const t = teamOf(R, name);
+  const avg = (xs) => (xs.length ? xs.reduce((a, b) => a + b, 0) / xs.length : null);
+  return { elo: t.elo, games: t.games, xgF: avg(t.xgF), xgA: avg(t.xgA), xgN: t.xgF.length };
+}
+
+/** Από τα στοιχεία των δύο ομάδων: elo = |διαφορά Elo με την έδρα|, xg = αναμενόμενα γκολ του αγώνα. */
+export function ratingCrit(h, a) {
+  const out = { elo: null, xg: null };
+  if (!h || !a) return out;
+  if (isNum(h.elo) && isNum(a.elo) && (h.games ?? 0) >= ELO.minGames && (a.games ?? 0) >= ELO.minGames) out.elo = Math.abs(h.elo + ELO.home - a.elo);
+  if ([h.xgF, h.xgA, a.xgF, a.xgA].every(isNum) && (h.xgN ?? 0) >= XG_MIN && (a.xgN ?? 0) >= XG_MIN) {
+    out.xg = (h.xgF + a.xgA) / 2 + (a.xgF + h.xgA) / 2;
+  }
+  return out;
+}
+
+/** Ενημέρωση μετά τον αγώνα. r: { home, away, hg, ag, xgH?, xgA? } ή σουτ { hs, as, hst, ast } */
+export function updateRatings(R, r) {
+  if (r.xgH == null && r.hs != null) r = { ...r, xgH: shotsXg(r.hs, r.hst), xgA: shotsXg(r.as, r.ast) };
+  const h = teamOf(R, r.home), a = teamOf(R, r.away);
+  const exp = 1 / (1 + 10 ** ((a.elo - h.elo - ELO.home) / 400));
+  const res = r.hg > r.ag ? 1 : r.hg === r.ag ? 0.5 : 0;
+  const gd = Math.abs(r.hg - r.ag);
+  const mult = gd <= 1 ? 1 : gd === 2 ? 1.5 : (11 + gd) / 8;
+  const d = ELO.k * mult * (res - exp);
+  h.elo += d; a.elo -= d; h.games++; a.games++;
+  if (isNum(r.xgH) && isNum(r.xgA)) {
+    const push = (xs, v) => { xs.push(v); if (xs.length > XG_WINDOW) xs.shift(); };
+    push(h.xgF, r.xgH); push(h.xgA, r.xgA); push(a.xgF, r.xgA); push(a.xgA, r.xgH);
+  }
+  return R;
+}
+
+/** Συμπαγής μορφή για το criteria.json: { ομάδα: { elo, games, xgF, xgA, xgN } } (στρογγυλεμένα). */
+export function ratingsSnapshot(R) {
+  const r2 = (v) => (isNum(v) ? Math.round(v * 100) / 100 : null);
+  return Object.fromEntries(Object.keys(R.teams).map((name) => {
+    const t = teamRating(R, name);
+    return [name, { elo: Math.round(t.elo), games: t.games, xgF: r2(t.xgF), xgA: r2(t.xgA), xgN: t.xgN }];
+  }));
+}
+
 /** Ετικέτα εύρους για ένα κομμάτι. */
 export function rangeLabel(b, c) {
-  const f = (v) => (c.fmt === 'pct' ? `${(v * 100).toFixed(0)}%` : (Math.round(v * 10) / 10).toString().replace('.', ','));
+  const f = (v) => (c.fmt === 'pct' ? `${(v * 100).toFixed(0)}%` : c.fmt === 'dec' ? v.toFixed(1).replace('.', ',') : c.unit === 'βαθμοί' ? String(Math.round(v)) : (Math.round(v * 10) / 10).toString().replace('.', ','));
   const lo = f(b.lo), hi = f(b.hi);
   return lo === hi ? lo : `${lo}–${hi}`;
 }

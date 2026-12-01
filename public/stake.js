@@ -1,6 +1,7 @@
 // Κατανομή πονταρίσματος σε πολλά Χ: καθαροί υπολογισμοί (χωρίς DOM), ώστε να ελέγχονται με tests.
 // Κάθε επιλογή: { odds, p?, stake?, locked? }   p = πιθανότητα Χ της αγοράς (χωρίς γκανιότα).
 
+import { CRIT_BY_KEY } from './criteria.js';
 export const STEP = 0.5;
 const round2 = (x) => Math.round(x * 100) / 100;
 
@@ -141,7 +142,7 @@ export function rateAt(buckets, v) {
 export function priority(crit, table) {
   const parts = [];
   for (const c of table || []) {
-    if (!(c.lift > 0)) continue;
+    if (!(c.lift > 0) || CRIT_BY_KEY[c.key]?.rank === false) continue; // Elo/xG: δεν προσθέτουν πέρα από τις αποδόσεις
     const v = crit?.[c.key];
     const rate = rateAt(c.buckets, v);
     if (rate != null) parts.push({ key: c.key, value: v, rate, weight: c.lift });
