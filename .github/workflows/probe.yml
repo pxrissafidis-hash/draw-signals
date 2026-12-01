@@ -16,7 +16,8 @@ jobs:
           const msg = buildMessage([{ type: 'new', signal: 'STRONG', leagueName: 'Serie B', home: 'Cesena', away: 'Carrarese', kickoff: '2026-12-05T15:00:00Z', odds: 3.2, book: 'Bet365' }], topic);
           const r = await fetch('https://ntfy.sh/', { method: 'POST', headers: { 'Content-Type': 'application/json' }, body: JSON.stringify(msg) });
           console.log('publish', r.status);
-          const p = await (await fetch(`https://ntfy.sh/${topic}/json?poll=1`)).text();
+          await new Promise((r) => setTimeout(r, 3000)); const pub = await r.json(); console.log('pub', JSON.stringify(pub).slice(0, 400));
+          const p = await (await fetch(`https://ntfy.sh/${topic}/json?poll=1&since=all`)).text(); console.log('raw', p.slice(0, 300));
           const m = JSON.parse(p.trim().split('\n').pop());
           console.log('title:', m.title); console.log('message:', m.message); console.log('click:', m.click, 'prio:', m.priority, 'tags:', m.tags);
           const o = await fetch('https://ntfy.sh/', { method: 'OPTIONS', headers: { Origin: 'https://pxrissafidis-hash.github.io', 'Access-Control-Request-Method': 'POST', 'Access-Control-Request-Headers': 'content-type' } });
