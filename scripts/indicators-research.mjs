@@ -10,7 +10,7 @@ import { samplesFromSeason, newRatings } from '../public/criteria.js';
 import { pxOf, sharpGap, DERBIES } from '../public/indicators.js';
 
 const fetcher = async (url) => {
-  const r = await fetch(url, { headers: { 'User-Agent': 'draw-signals-research' } });
+  const r = await fetch(url, { headers: { 'User-Agent': 'draw-signals-research' }, signal: AbortSignal.timeout(45000) });
   if (!r.ok) throw new Error(`HTTP ${r.status}`);
   return r.text();
 };
@@ -22,10 +22,12 @@ const seasons = seasonsUpTo(new Date());
 const warm = seasonsUpTo(new Date(), seasons.length)[0];
 const TRAIN = new Set(seasons.slice(0, 3));
 const errors = [];
+const t0 = Date.now();
 const raw = await fetchAllRows([warm, ...seasons], fetcher, errors);
+say(`football-data: ${Object.values(raw).reduce((a, x) => a + Object.keys(x).length, 0)} αρχεία σε ${Math.round((Date.now() - t0) / 1000)}s${errors.length ? `, σφάλματα: ${errors.slice(0, 5).join('; ')}` : ''}`);
 const known = [...new Set(Object.values(raw).flatMap((x) => Object.values(x).flat()).flatMap((r) => [r.home, r.away]))];
 const other = await fetchOtherComps({ years: yearsOf([warm, ...seasons]), known, fetcher });
-say(`Ευρώπη/κύπελλα (ESPN): ${other.matches.length} αγώνες ομάδων μας, ${other.mapped} ονόματα αντιστοιχίστηκαν, σφάλματα: ${other.errors.slice(0, 5).join('; ') || 'κανένα'}`);
+say(`Ευρώπη/κύπελλα (ESPN, ${Math.round((Date.now() - t0) / 1000)}s): ${other.matches.length} αγώνες ομάδων μας, ${other.mapped} ονόματα αντιστοιχίστηκαν, σφάλματα: ${other.errors.slice(0, 5).join('; ') || 'κανένα'}`);
 const byComp = {};
 for (const m of other.matches) byComp[m.c] = (byComp[m.c] || 0) + 1;
 say(`  ανά διοργάνωση: ${Object.entries(byComp).map(([k, v]) => `${k} ${v}`).join(', ')}`);

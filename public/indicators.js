@@ -65,7 +65,7 @@ export function restOf(games, kickoff) {
     if (isFinite(t) && t < k - 20 * 3600e3 && (!last || t > last.t)) last = { t, c: g.c };
   }
   if (!last) return null;
-  return { days: Math.min(REST_CAP, Math.floor((k - last.t) / 864e5)), comp: last.c, at: new Date(last.t).toISOString() };
+  return { days: Math.min(REST_CAP, Math.round((k - last.t) / 864e5)), comp: last.c, at: new Date(last.t).toISOString() };
 }
 
 /** Το πιο κουρασμένο από τα δύο: οι λιγότερες μέρες ξεκούρασης. */
@@ -122,6 +122,64 @@ export const DERBIES = {
 export function isDerby(code, home, away) {
   const hit = (list) => (list || []).some(([a, b]) => (a === home && b === away) || (a === away && b === home));
   return hit(DERBIES[code]) || Object.values(DERBIES).some(hit);
+}
+
+// ---------- Όλοι μαζί για έναν επόμενο αγώνα (app) ----------
+const EXCH = /exchange|betfair|matchbook|smarkets|betdaq/i;
+export const AVG_SRC = 'Μέσος όρος αγοράς';
+
+/**
+ * code: πρωτάθλημα, f: αγώνας του data.json, prior: αποτελέσματα πριν τον αγώνα, other: othercomps.json → matches,
+ * manual: χειροκίνητες σημειώσεις του χρήστη { derby: true|false, tiredH, tiredA, attH, attA }.
+ * Επιστρέφει τις τιμές (ίδια κλίμακα με τα Κριτήρια) και λεπτομέρειες για την κάρτα.
+ */
+export function liveIndicators({ code, f, prior = [], other = [], manual = {} }) {
+  const o = f?.odds || {};
+  const out = { move: null, sharp: null, spread: null, stakes: null, rest: null, derby: null, abs: null, detail: {} };
+  // 1. Κίνηση: ανά πηγή, πρώτη απόδοση → τώρα (ή → τελευταία που είχε η πηγή πριν αντικατασταθεί)
+  const moves = [];
+  for (const [src, op] of Object.entries(o.openBy || {})) {
+    const cur = src === o.src1x2 ? o : o.lastBy?.[src];
+    const m = oddsMove(op, cur);
+    if (m != null) moves.push({ src, open: op, now: cur, move: m, current: src === o.src1x2 });
+  }
+  out.detail.moves = moves;
+  const cur = moves.find((m) => m.current);
+  out.move = cur ? cur.move : null; // 0 = δεν κουνήθηκε ακόμα
+  // 2. Εταιρείες: καλύτερη Χ vs μέσος όρος (χωρίς ανταλλακτήρια)
+  const books = Object.entries(o.books || {}).filter(([n, v]) => !EXCH.test(n) && v > 1);
+  let avg = null, best = null, bestName = null;
+  if (o.src1x2 === AVG_SRC && o.d > 1) { avg = o.d; best = o.dMax > 1 ? o.dMax : null; }
+  else if (books.length >= 2) avg = books.reduce((a, [, v]) => a + v, 0) / books.length;
+  for (const [n, v] of books) if (!bestName || v > books.find(([k]) => k === bestName)[1]) bestName = n;
+  if (bestName) best = Math.max(best || 0, o.books[bestName]);
+  out.spread = bookSpread(best, avg);
+  out.detail.books = { avg, best, bestName };
+  if (o.src1x2 === AVG_SRC) out.sharp = sharpGap(o.sharp, o);
+  out.detail.sharp = o.sharp ? { src: o.sharp.src, px: pxOf(o.sharp), pxAvg: o.src1x2 === AVG_SRC ? pxOf(o) : null } : null;
+  // 3. Κίνητρο
+  out.stakes = stakesCount(code, prior, f.home, f.away);
+  // 4. Κούραση: πρωτάθλημα + Ευρώπη/κύπελλα, και ό,τι σημείωσε ο χρήστης
+  const gamesOf = (team) => [
+    ...prior.filter((r) => r.home === team || r.away === team).map((r) => ({ d: r.kickoff, c: 'league' })),
+    ...other.filter((m) => m.home === team || m.away === team).map((m) => ({ d: m.d, c: m.c })),
+  ];
+  const side = (team, tired) => {
+    const g = gamesOf(team);
+    let r = restOf(g, f.kickoff);
+    if (tired) r = { days: Math.min(r?.days ?? 3, 3), comp: 'manual', at: r?.at ?? null };
+    return { rest: r, next: nextOther(g, f.kickoff) };
+  };
+  const H = side(f.home, manual.tiredH), A = side(f.away, manual.tiredA);
+  out.rest = minRest(H.rest, A.rest);
+  out.detail.rest = { home: H, away: A };
+  // 5. Ντέρμπι (ο χρήστης μπορεί να το αλλάξει)
+  const auto = isDerby(code, f.home, f.away);
+  out.derby = (typeof manual.derby === 'boolean' ? manual.derby : auto) ? 1 : 0;
+  out.detail.derbyAuto = auto;
+  // 6. Απουσίες επιθετικών: μόνο από τον χρήστη
+  if (manual.attH || manual.attA) out.abs = (manual.attH ? 1 : 0) + (manual.attA ? 1 : 0);
+  return out;
 }
 
 // ---------- Αποτελέσματα ελέγχου ----------

@@ -107,7 +107,7 @@ async function main() {
     return;
   }
   const fetcher = async (url) => {
-    const r = await fetch(url, { headers: { 'User-Agent': 'draw-signals-updater' } });
+    const r = await fetch(url, { headers: { 'User-Agent': 'draw-signals-updater' }, signal: AbortSignal.timeout(45000) });
     if (!r.ok) throw new Error(`HTTP ${r.status}`);
     return r.text();
   };

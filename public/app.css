@@ -360,3 +360,8 @@ code { font-size: 12px; background: var(--surface-2); padding: 1px 4px; border-r
 .sort-row .chip { min-height: 36px; }
 .card-top .tags { display: flex; gap: 6px; align-items: center; flex-wrap: wrap; justify-content: flex-end; }
 .crit-note { margin-top: 6px; padding: 6px 8px; border-left: 3px solid var(--near); background: var(--near-bg); border-radius: 6px; }
+/* Νέοι δείκτες στην Ανάλυση του αγώνα */
+.ind-block { margin: 8px 0; padding: 8px 10px; border: 1px solid var(--border); border-radius: 8px; background: var(--surface-2); }
+.ind-block ul.plain { margin: 4px 0; }
+.ind-toggle { display: inline-flex; gap: 6px; align-items: center; min-height: 32px; font-size: 13px; cursor: pointer; }
+.ind-toggle input { width: 18px; height: 18px; }
