@@ -56,7 +56,8 @@ export async function buildCriteria({ now = new Date(), fetcher } = {}) {
 async function main() {
   let prev = null;
   try { prev = JSON.parse(await readFile(OUT, 'utf8')); } catch {}
-  if (!process.env.FORCE && prev?.generatedAt && Date.now() - Date.parse(prev.generatedAt) < FRESH_HOURS * 3600e3) {
+  // Χωρίς «ratings» = παλιά μορφή (πριν το Elo/xG): ξαναϋπολογίζεται αμέσως
+  if (!process.env.FORCE && prev?.ratings && prev?.generatedAt && Date.now() - Date.parse(prev.generatedAt) < FRESH_HOURS * 3600e3) {
     console.log(`criteria.json είναι φρέσκο (${prev.generatedAt}), παραλείπεται.`);
     return;
   }

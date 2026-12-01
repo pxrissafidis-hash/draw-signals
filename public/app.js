@@ -498,7 +498,7 @@ function equivHtml(x) {
         <li><b>Από τις αποδόσεις</b>: 1 ${esc(fmtPct(p1))} vs 2 ${esc(fmtPct(p2))}${p1 != null && p2 != null ? ` · διαφορά ${esc(fmtPct(Math.abs(p1 - p2)))}${histRate('close', Math.abs(p1 - p2))}` : ''}</li>
         <li><b>Από τα αποτελέσματα (Elo)</b>: ${r?.home && r?.away ? `${esc(f.home)} ${r.home.elo} · ${esc(f.away)} ${r.away.elo}${v.elo != null ? ` · διαφορά με την έδρα <b>${Math.round(v.elo)}</b>${esc(histRate('elo', v.elo))}` : ' · λίγοι αγώνες ακόμα'}` : 'δεν βρέθηκαν οι ομάδες'}</li>
         <li>${xgLine(f.home, r?.home)}</li><li>${xgLine(f.away, r?.away)}</li>
-        <li><b>Αναμενόμενα γκολ αγώνα (xG)</b>: ${v.xg != null ? `<b>${esc(fmtNum(v.xg, 1))}</b>${esc(histRate('xg', v.xg))}` : 'εκκρεμεί'}</li>
+        <li><b>Αναμενόμενα γκολ αγώνα (xG)</b>: ${v.xg != null ? `<b>${esc(v.xg.toFixed(1))}</b>${esc(histRate('xg', v.xg))}` : 'εκκρεμεί'}</li>
       </ul>
       <p class="muted small">Elo: βαθμοί από τα αποτελέσματα (μέσος όρος 1500), χωρίς αποδόσεις. xG: εκτίμηση από τα σουτ (κάθε σουτ ~0,03 γκολ, στην εστία ~0,25 ακόμα), γιατί το επίσημο xG δεν κατεβαίνει αυτόματα και δεν υπάρχει δωρεάν για τη Super League. Ενημερώνονται μία φορά τη μέρα. Επίσημο xG για να το δεις μόνος σου: <a href="${esc(link.url)}" target="_blank" rel="noopener">${esc(link.name)}</a>.</p>`;
 }
@@ -537,8 +537,8 @@ function card(x) {
       ${booksHtml(o, matchKey(x.league.code, f.home, f.away, f.kickoff))}
       ${myOddsBox(matchKey(x.league.code, f.home, f.away, f.kickoff), c.ev.pEst)}
       ${preMatchHtml(x)}
-      ${equivHtml(x)}
       ${betButton({ key: matchKey(x.league.code, f.home, f.away, f.kickoff), league: x.league.code, leagueName: x.league.name, flag: x.league.flag, home: f.home, away: f.away, kickoff: f.kickoff, hasTime: f.hasTime !== false, odds: o.d, pX: c.ev.pEst })}
+      ${equivHtml(x)}
       <h3>Προφίλ Χ</h3>
       ${x.league.drawBase ? `<p class="muted small">Μέσο Χ πρωταθλήματος (${x.league.calib?.seasons?.length > 1 ? `σεζόν ${esc(x.league.calib.seasons[0].slice(0, 2))}/${esc(x.league.calib.seasons[0].slice(2))} έως ${esc(x.league.calib.seasons.at(-1).slice(0, 2))}/${esc(x.league.calib.seasons.at(-1).slice(2))}, ενημερώνεται μόνο του κάθε σεζόν` : '5 σεζόν'}): ${(x.league.drawBase * 100).toFixed(1)}%. «Συχνό Χ» εδώ: 1 ανά ≤ ${leagueSettings(state.settings, x.league.drawBase).nGood} αγώνες, «σπάνιο»: πάνω από 1 ανά ${leagueSettings(state.settings, x.league.drawBase).nBad}.</p>` : ''}
       ${ph.prior || pa.prior ? `<p class="muted small">Αρχή σεζόν: μέχρι τους ${leagueSettings(state.settings, x.league.drawBase).priorGames} αγώνες, το προφίλ Χ συμπληρώνεται από την περσινή σεζόν της ομάδας (ή από τον μέσο όρο του πρωταθλήματος για όσες ανέβηκαν). Όσο παίζονται φετινοί αγώνες, η περσινή μετράει όλο και λιγότερο.</p>` : ''}
