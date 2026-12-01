@@ -1,11 +1,12 @@
 // Κατεβάζει τα CSV του football-data.co.uk και γράφει το public/data.json.
-// Τρέχει αυτόματα στο GitHub Actions (Παρασκευή & Σάββατο) ή χειροκίνητα: `node scripts/update.mjs`.
+// Τρέχει αυτόματα στο GitHub Actions (κάθε μέρα) ή χειροκίνητα: `node scripts/update.mjs`.
+// Πρώιμο πρόγραμμα/αποδόσεις από ESPN όσο το football-data δεν έχει ανεβάσει ακόμη τους αγώνες.
 // Δεν εφευρίσκει τίποτα: αν μια λήψη αποτύχει, κρατάει τα προηγούμενα δεδομένα και τα σημειώνει ως παλιά.
 import { readFile, writeFile } from 'node:fs/promises';
 import { fileURLToPath } from 'node:url';
 import path from 'node:path';
 import { updateHistory } from './history.mjs';
-import { addEspnResults } from './espn.mjs';
+import { addEspnResults, addEspnFixtures } from './espn.mjs';
 
 // drawBase: ποσοστό ισοπαλιών 5 σεζόν (2021/22–2025/26), από scripts/draw-rates.mjs (30/11/2026).
 // Τα πρωταθλήματα που προστέθηκαν επιλέχθηκαν επειδή έχουν πάνω από ~27.5% Χ.
@@ -174,6 +175,7 @@ if (process.argv[1] && fileURLToPath(import.meta.url) === path.resolve(process.a
   let hist = null;
   try { hist = JSON.parse(await readFile(hfile, 'utf8')); } catch {}
   for (const line of await addEspnResults(data, hist, { fetcher: fetchText })) console.log(line);
+  for (const line of await addEspnFixtures(data, { fetcher: fetchText })) console.log(line);
   await writeFile(file, JSON.stringify(data));
   const newHist = updateHistory(hist, data);
   await writeFile(hfile, JSON.stringify(newHist, null, 1));

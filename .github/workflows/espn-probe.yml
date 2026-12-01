@@ -6,14 +6,11 @@ jobs:
   probe:
     runs-on: ubuntu-latest
     steps:
+      - uses: actions/checkout@v4
+      - uses: actions/setup-node@v4
+        with:
+          node-version: 22
+      - run: npm test
+      - run: DS_DEBUG=0 npm run update
       - run: |
-          for s in esp.1 ita.1 eng.1 fra.1 gre.1 ita.2 esp.2 sco.2 fra.2; do
-            for d in 20261204 20261205 20261206 20261207; do
-              curl -s "https://site.api.espn.com/apis/site/v2/sports/soccer/$s/scoreboard?dates=$d" > /tmp/$s-$d.json
-              echo "$s $d events=$(jq '.events|length' /tmp/$s-$d.json) withOdds=$(jq '[.events[]|select(.competitions[0].odds)]|length' /tmp/$s-$d.json)"
-            done
-          done
-          echo ---- sample odds esp.1
-          jq '[.events[]|{date,name,status:.status.type.name,odds:.competitions[0].odds}][0:2]' /tmp/esp.1-20261205.json
-          echo ---- competitors sample
-          jq '.events[0].competitions[0].competitors|map({homeAway,name:.team.displayName,short:.team.shortDisplayName})' /tmp/esp.1-20261205.json
+          node -e "const d=require('./public/data.json');for(const l of d.leagues){const f=l.fixtures.filter(x=>Date.parse(x.kickoff)>Date.now());console.log('##',l.name,f.length);for(const x of f)console.log(' ',x.kickoff.slice(0,16),x.source||'fd',x.home,'-',x.away,'1X2',x.odds.h,x.odds.d,x.odds.a,'OU',x.odds.over,x.odds.under)}"
