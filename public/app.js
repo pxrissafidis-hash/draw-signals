@@ -752,7 +752,7 @@ function critCard(a, rank, maxLift) {
   const share = parts === 5 ? 'καλύτερο 20%' : parts === 3 ? 'καλύτερο τρίτο' : 'καλύτερο μισό';
   const w = a.lift != null && maxLift > 0 ? Math.max(0, Math.min(100, (a.lift / maxLift) * 100)) : 0;
   const edgeTxt = a.key === 'px' ? '<span class="muted">αυτό είναι η ίδια η αγορά</span>'
-    : a.edge == null ? '<span class="muted">πάνω από την αγορά: εκκρεμεί</span>'
+    : a.edge == null || a.lift == null ? '<span class="muted">πάνω από την αγορά: εκκρεμεί</span>'
     : Math.abs(a.edge) < EDGE_MIN ? `<span class="muted">πάνω από την αγορά ${pp(a.edge)} μον.: το έχει ήδη μετρήσει</span>`
     : `<span class="${a.edge > 0 ? 'lv-pass' : 'lv-fail'}">πάνω από την αγορά ${pp(a.edge)} μον.</span>`;
   const rows = a.buckets.map((b, i) => `<tr${i === 0 ? ' class="best"' : ''}><td>${esc(rangeLabel(b, c))}</td><td class="num">${b.n}</td><td class="num"><b>${pc(b.rate)}</b></td><td class="num">${pc(b.exp)}</td><td class="num ${b.exp == null ? '' : b.rate - b.exp >= EDGE_MIN ? 'lv-pass' : b.rate - b.exp <= -EDGE_MIN ? 'lv-fail' : 'muted'}">${b.exp == null ? '—' : pp(b.rate - b.exp)}</td></tr>`).join('');
@@ -762,7 +762,7 @@ function critCard(a, rank, maxLift) {
     <summary>
       <div class="card-top"><div class="teams">${rank}. ${esc(c.label)}</div><b class="${a.lift > 0.02 ? 'lv-pass' : a.lift < 0 ? 'lv-fail' : 'muted'}">${pp(a.lift)} μον.</b></div>
       <div class="bar" aria-hidden="true"><span style="width:${w.toFixed(0)}%"></span></div>
-      <div class="small">Χ στο ${share}: <b>${pc(best?.rate)}</b> · στο χειρότερο: <b>${pc(worst?.rate)}</b></div>
+      <div class="small">${a.lift == null ? `Λίγοι αγώνες με τιμή (${a.n}) για σύγκριση.` : `Χ στο ${share}: <b>${pc(best?.rate)}</b> · στο χειρότερο: <b>${pc(worst?.rate)}</b>`}</div>
       <div class="small">${edgeTxt}</div>
       <div class="more">Ανάλυση</div>
     </summary>
@@ -796,9 +796,9 @@ function renderCriteria() {
     if (src === 'signals') warn += '<p class="muted small">Εδώ μετράνε μόνο αγώνες που το app ήδη διάλεξε, οπότε όλοι έχουν παρόμοιες τιμές και οι διαφορές βγαίνουν μικρότερες.</p>';
     if (src === 'mine') warn += '<p class="muted small">Μετράνε μόνο τα στοιχήματα στο Χ, με τις τιμές της στιγμής που τα πέρασες. Τα ελεύθερα (χωρίς αγώνα από τη λίστα) έχουν μόνο όσα ξέρουμε.</p>';
   }
-  const seg = `<div class="seg seg-full crit-src" role="group" aria-label="Δείγμα">${[['all', 'Όλοι οι αγώνες'], ['signals', 'Σήματα app'], ['mine', 'Τα στοιχήματά μου']].map(([v, l]) => `<button type="button" data-critsrc="${v}" class="${v === src ? 'on' : ''}">${l}</button>`).join('')}</div>`;
+  const seg = `<div class="seg seg-full crit-src" role="group" aria-label="Δείγμα">${[['all', 'Όλοι οι αγώνες'], ['signals', 'Σήματα'], ['mine', 'Δικά μου']].map(([v, l]) => `<button type="button" data-critsrc="${v}" class="${v === src ? 'on' : ''}">${l}</button>`).join('')}</div>`;
   const maxLift = res ? Math.max(0, ...res.crit.map((a) => a.lift ?? 0)) : 0;
-  const top = res?.crit.find((a) => a.lift != null);
+  const top = src === 'all' || (res && res.n >= MIN_SAMPLE) ? res?.crit.find((a) => a.lift != null) : null;
   const verdict = top ? `<p class="small">Πιο δυνατό κριτήριο εδώ: <b>${esc(CRIT_BY_KEY[top.key].label)}</b>. Στους αγώνες όπου ήταν πιο ευνοϊκό ήρθε Χ ${pc(top.buckets[0].rate)}, έναντι ${pc(top.buckets[top.buckets.length - 1].rate)} στους λιγότερο ευνοϊκούς.</p>` : '';
   const list = res?.crit.length
     ? `<ol class="crit-list">${res.crit.map((a, i) => critCard(a, i + 1, maxLift)).join('')}</ol>`
@@ -809,7 +809,7 @@ function renderCriteria() {
       ${seg}${meta}${warn}${verdict}
     </section>
     ${list}
-    <p class="muted small">Πώς διαβάζεται: οι αγώνες χωρίζονται σε ίσα κομμάτια ανάλογα με την τιμή του κριτηρίου. Ο αριθμός δίπλα στο όνομα είναι πόσες μονάδες ποσοστού περισσότερα Χ ήρθαν στο πιο ευνοϊκό κομμάτι από ό,τι στο λιγότερο ευνοϊκό. Το «πάνω από την αγορά» δείχνει αν το κριτήριο λέει κάτι που οι αποδόσεις δεν έχουν ήδη μετρήσει: η πιθανότητα Χ της αγοράς περιέχει ήδη τα περισσότερα από τα υπόλοιπα κριτήρια. Ενημερώνεται αυτόματα όσο έρχονται αποτελέσματα.</p>`;
+    <p class="muted small">Πώς διαβάζεται: οι αγώνες χωρίζονται σε ίσα κομμάτια ανάλογα με την τιμή του κριτηρίου. Ο αριθμός δίπλα στο όνομα είναι πόσες μονάδες ποσοστού περισσότερα Χ ήρθαν στο πιο ευνοϊκό κομμάτι από ό,τι στο λιγότερο ευνοϊκό. Το «πάνω από την αγορά» δείχνει αν το κριτήριο λέει κάτι που οι αποδόσεις δεν έχουν ήδη μετρήσει: η πιθανότητα Χ της αγοράς περιέχει ήδη τα περισσότερα από τα υπόλοιπα κριτήρια. Προσοχή: η «Αγορά περίμενε» είναι χωρίς γκανιότα· οι αποδόσεις που παίζεις έχουν περίπου 1–2 μονάδες γκανιότα στο Χ, οπότε μια μικρή θετική διαφορά δεν σημαίνει κέρδος. Ενημερώνεται αυτόματα όσο έρχονται αποτελέσματα.</p>`;
 }
 $('#view-criteria').addEventListener('click', (e) => {
   const s = e.target.closest('[data-critsrc]');
