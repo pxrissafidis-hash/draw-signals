@@ -343,3 +343,9 @@ code { font-size: 12px; background: var(--surface-2); padding: 1px 4px; border-r
 .book-pick, .notify { border: 1px solid var(--border); border-radius: 10px; margin: 14px 0 0; }
 #book-picks label { display: flex; gap: 8px; align-items: center; min-height: 36px; }
 #book-picks input { width: 18px; height: 18px; accent-color: var(--accent); }
+/* Αποδόσεις στις εταιρείες του χρήστη (χειροκίνητα) */
+.mybook-odds { margin: 6px 0 10px; }
+.mybook-grid { display: grid; grid-template-columns: repeat(auto-fill, minmax(96px, 1fr)); gap: 8px; }
+.mybook-grid label { display: flex; flex-direction: column; gap: 4px; font-size: 12px; color: var(--text-muted); }
+.mybook-grid input { width: 100%; min-height: 40px; font-size: 16px; }
+.mybook-grid input.bad { border-color: var(--fail); }
