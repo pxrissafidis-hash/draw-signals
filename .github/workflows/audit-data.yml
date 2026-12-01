@@ -1,0 +1,40 @@
+name: Έλεγχος μοντέλου - λήψη δεδομένων
+# Κατεβάζει τα ιστορικά CSV του football-data.co.uk για τον ανεξάρτητο έλεγχο
+# και τα αποθηκεύει στο ίδιο branch (audit/data/<σεζόν>/<κωδικός>.csv).
+# Τρέχει μόνο σε branches ελέγχου, ποτέ στο main.
+on:
+  workflow_dispatch: {}
+  push:
+    branches: ['claude/**']
+    paths: ['.github/workflows/audit-data.yml']
+permissions:
+  contents: write
+jobs:
+  fetch:
+    runs-on: ubuntu-latest
+    steps:
+      - uses: actions/checkout@v4
+      - name: Λήψη CSV
+        run: |
+          set -u
+          # 2010/11-2014/15: μόνο για το walk-forward ποσοστό Χ ανά πρωτάθλημα.
+          # 2015/16-2020/21: οι αθέατες σεζόν του ελέγχου. 2627: τρέχουσα σεζόν (ξεχωριστό δείγμα).
+          for s in 1011 1112 1213 1314 1415 1516 1617 1718 1819 1920 2021 2627; do
+            mkdir -p audit/data/$s
+            for c in E0 SP1 I1 F1 G1 I2 SP2 SC1 F2; do
+              ok=0
+              for i in 1 2 3; do
+                if curl -fsSL -A 'draw-signals-audit' -o audit/data/$s/$c.csv "https://www.football-data.co.uk/mmz4281/$s/$c.csv"; then ok=1; break; fi
+                sleep 3
+              done
+              if [ $ok = 1 ]; then echo "$s $c $(wc -l < audit/data/$s/$c.csv) γραμμές"; else echo "$s $c ΑΠΟΤΥΧΙΑ"; rm -f audit/data/$s/$c.csv; fi
+            done
+          done
+          date -u +%Y-%m-%dT%H:%M:%SZ > audit/data/FETCHED_AT
+      - name: Αποθήκευση στο branch
+        run: |
+          git config user.name 'github-actions[bot]'
+          git config user.email 'github-actions[bot]@users.noreply.github.com'
+          git add audit/data
+          git commit -m 'Έλεγχος μοντέλου: ιστορικά CSV football-data.co.uk' || exit 0
+          for i in 1 2 3; do git pull --rebase origin "$GITHUB_REF_NAME" && git push origin "HEAD:$GITHUB_REF_NAME" && break; sleep 5; done
