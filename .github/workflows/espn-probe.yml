@@ -1,0 +1,19 @@
+name: ESPN probe (προσωρινό)
+on:
+  push:
+    branches: ['claude/**']
+jobs:
+  probe:
+    runs-on: ubuntu-latest
+    steps:
+      - run: |
+          for s in esp.1 ita.1 eng.1 fra.1 gre.1 ita.2 esp.2 sco.2 fra.2; do
+            for d in 20261204 20261205 20261206 20261207; do
+              curl -s "https://site.api.espn.com/apis/site/v2/sports/soccer/$s/scoreboard?dates=$d" > /tmp/$s-$d.json
+              echo "$s $d events=$(jq '.events|length' /tmp/$s-$d.json) withOdds=$(jq '[.events[]|select(.competitions[0].odds)]|length' /tmp/$s-$d.json)"
+            done
+          done
+          echo ---- sample odds esp.1
+          jq '[.events[]|{date,name,status:.status.type.name,odds:.competitions[0].odds}][0:2]' /tmp/esp.1-20261205.json
+          echo ---- competitors sample
+          jq '.events[0].competitions[0].competitors|map({homeAway,name:.team.displayName,short:.team.shortDisplayName})' /tmp/esp.1-20261205.json
