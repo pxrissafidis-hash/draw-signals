@@ -1,6 +1,6 @@
 // Offline λειτουργία: το app ανοίγει χωρίς ίντερνετ με τα τελευταία δεδομένα.
-const CACHE = 'draw-signals-v13';
-const SHELL = ['./', 'index.html', 'app.css', 'theme.css', 'app.js', 'logic.js', 'journal.js', 'stake.js', 'criteria.js', 'manifest.webmanifest', 'icon.svg', 'icon-192.png'];
+const CACHE = 'draw-signals-v14';
+const SHELL = ['./', 'index.html', 'app.css', 'theme.css', 'app.js', 'logic.js', 'journal.js', 'stake.js', 'criteria.js', 'paper.js', 'variance.js', 'manifest.webmanifest', 'icon.svg', 'icon-192.png'];
 self.addEventListener('install', (e) => {
   e.waitUntil(caches.open(CACHE).then((c) => c.addAll(SHELL)).then(() => self.skipWaiting()));
 });
@@ -8,7 +8,7 @@ self.addEventListener('activate', (e) => {
   e.waitUntil(caches.keys().then((ks) => Promise.all(ks.filter((k) => k !== CACHE).map((k) => caches.delete(k)))).then(() => self.clients.claim()));
 });
 // Τα JSON δεδομένων αποθηκεύονται χωρίς το ?t=..., ώστε να βρίσκονται offline
-const cacheKey = (url, req) => (/\/(data|history|criteria)\.json$/.test(url.pathname) ? url.pathname.split('/').pop() : req);
+const cacheKey = (url, req) => (/\/(data|history|criteria|paper|closing)\.json$/.test(url.pathname) ? url.pathname.split('/').pop() : req);
 self.addEventListener('fetch', (e) => {
   const url = new URL(e.request.url);
   if (e.request.method !== 'GET' || url.origin !== location.origin) return;

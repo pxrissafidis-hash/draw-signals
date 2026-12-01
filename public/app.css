@@ -282,3 +282,35 @@ code { font-size: 12px; background: var(--surface-2); padding: 1px 4px; border-r
 .why-chips { display: flex; flex-wrap: wrap; gap: 4px; margin-top: 4px; }
 .why-chips .cchip { white-space: normal; }
 @media (max-width: 380px) { .stake-cmp { font-size: 11.5px; } .stake-cmp td, .stake-cmp th { padding: 5px 2px; } }
+
+/* ---------- CLV, χάρτινο ημερολόγιο, σερί χασούρας ---------- */
+.clv { margin-top: 2px; }
+.clv-box { background: var(--surface-2); }
+.linkish { font: inherit; background: none; border: 0; padding: 0; color: var(--accent); text-decoration: underline; cursor: pointer; min-height: 32px; }
+.paper-n { display: flex; align-items: center; gap: 10px; flex-wrap: wrap; margin: 8px 0 4px; }
+.paper-n .seg button { min-width: 40px; min-height: 40px; }
+.cum-chart { display: block; width: 100%; height: auto; margin-top: 12px; background: var(--surface-2); border-radius: 8px; }
+.cum-chart polyline { fill: none; stroke-width: 2.5; stroke-linejoin: round; stroke-linecap: round; }
+.cum-chart polyline.up { stroke: var(--pass); }
+.cum-chart polyline.down { stroke: var(--fail); }
+.cum-chart .zero { stroke: var(--border); stroke-width: 1.5; stroke-dasharray: 4 4; }
+.chart-cap { margin-top: 4px; }
+.paper-week > summary { justify-content: space-between; gap: 8px; flex-wrap: wrap; }
+.paper-week > summary::after { order: 3; }
+.pw-sum { margin-left: auto; }
+.paper-picks { list-style: none; margin: 6px 0 0; padding: 0; }
+.paper-pick { display: grid; grid-template-columns: 22px 1fr auto; gap: 8px; align-items: start; padding: 8px 0; border-top: 1px solid var(--border); }
+.paper-pick .teams { font-size: 14px; }
+.pk-ico { font-weight: 700; text-align: center; }
+.pk-ico.won { color: var(--pass); }
+.pk-ico.lost { color: var(--fail); }
+.pk-ico.pending, .pk-ico.void { color: var(--pending); }
+.pk-res { white-space: nowrap; color: var(--text-muted); }
+.variance .seg-full { margin: 8px 0 4px; }
+.vbars { display: flex; align-items: flex-end; gap: 3px; height: 90px; margin: 6px 0 12px; padding: 0 2px; }
+.vbar { flex: 1; height: 100%; display: flex; flex-direction: column; justify-content: flex-end; align-items: stretch; min-width: 0; }
+.vbar i { display: block; background: var(--none); border-radius: 3px 3px 0 0; opacity: .55; }
+.vbar.med i { background: var(--accent); opacity: 1; }
+.vbar span { font-size: 11px; text-align: center; color: var(--text-muted); margin-top: 2px; }
+.vbars-cap { margin-bottom: 0; }
+@media (max-width: 380px) { .paper-pick { grid-template-columns: 18px 1fr auto; gap: 6px; } }

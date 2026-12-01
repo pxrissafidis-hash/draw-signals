@@ -103,3 +103,9 @@ test('σύγκριση 1..5: με 2 ή 3 ματς ένα Χ αρκεί, με 4�
   assert.ok(Math.abs(c[1].pProfit - (1 - 0.7 ** 2)) < 1e-9);
   assert.ok(c[2].net1 > 0 && c[2].net1 < 3); // 3 ματς: 1 Χ = μικρό κέρδος
 });
+
+test('χωρίς πιθανότητα (null) δεν βγαίνουν πιθανότητες, αντί να μετρηθεί ως 0%', () => {
+  assert.equal(poissonBinomial([0.3, null]), null);
+  const s = summary([{ odds: 3, p: 0.3 }, { odds: 3.2, p: null }], [10, 10]);
+  assert.equal(s.pProfit, null); assert.equal(s.expected, null);
+});
