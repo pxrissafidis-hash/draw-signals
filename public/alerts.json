@@ -1,6 +1,6 @@
 {
- "updatedAt": "2026-12-02T00:11:36.647Z",
- "push": "quiet",
+ "updatedAt": "2026-12-02T12:49:35.022Z",
+ "push": "sent",
  "topicSet": true,
  "state": {
   "SP1|Sociedad|Real Madrid|2026-12-02": {
@@ -22,13 +22,13 @@
    "sentBest": null
   },
   "SP1|Alaves|Espanol|2026-12-04": {
-   "signal": "STRONG",
-   "best": 3.35,
+   "signal": "NONE",
+   "best": 3.4,
    "book": "DraftKings",
    "kickoff": "2026-12-04T20:00:00.000Z",
-   "score": 0.29063426673163323,
-   "sentSignal": "STRONG",
-   "sentBest": 3.4
+   "score": null,
+   "sentSignal": null,
+   "sentBest": null
   },
   "SP1|Santander|La Coruna|2026-12-05": {
    "signal": "NONE",
@@ -71,7 +71,7 @@
    "best": 3.5,
    "book": "DraftKings",
    "kickoff": "2026-12-06T13:00:00.000Z",
-   "score": 0.2811437066190079,
+   "score": 0.28546338240681307,
    "sentSignal": "STRONG",
    "sentBest": 3.55
   },
@@ -95,7 +95,7 @@
   },
   "SP1|Ath Madrid|Betis|2026-12-06": {
    "signal": "NONE",
-   "best": 4.4,
+   "best": 4.3,
    "book": "DraftKings",
    "kickoff": "2026-12-06T20:00:00.000Z",
    "score": null,
@@ -117,8 +117,8 @@
    "book": "DraftKings",
    "kickoff": "2026-12-09T19:00:00.000Z",
    "score": 0.3054875937456237,
-   "sentSignal": null,
-   "sentBest": null
+   "sentSignal": "STRONG",
+   "sentBest": 3.25
   },
   "I1|Bologna|Roma|2026-12-04": {
    "signal": "NONE",
@@ -222,7 +222,7 @@
   "E0|Hull|Nott'm Forest|2026-12-02": {
    "signal": "NONE",
    "best": 3.6,
-   "book": "DraftKings",
+   "book": "καλύτερη αγοράς",
    "kickoff": "2026-12-02T19:30:00.000Z",
    "score": null,
    "sentSignal": null,
@@ -293,7 +293,7 @@
   },
   "E0|Chelsea|Liverpool|2026-12-05": {
    "signal": "NONE",
-   "best": 3.8,
+   "best": 3.85,
    "book": "DraftKings",
    "kickoff": "2026-12-05T12:30:00.000Z",
    "score": null,
@@ -320,7 +320,7 @@
   },
   "E0|Leeds|Ipswich|2026-12-05": {
    "signal": "NONE",
-   "best": 4.4,
+   "best": 4.6,
    "book": "DraftKings",
    "kickoff": "2026-12-05T15:00:00.000Z",
    "score": null,
@@ -329,7 +329,7 @@
   },
   "E0|Man United|Coventry|2026-12-05": {
    "signal": "NONE",
-   "best": 4.8,
+   "best": 4.9,
    "book": "DraftKings",
    "kickoff": "2026-12-05T15:00:00.000Z",
    "score": null,
@@ -518,7 +518,7 @@
   },
   "I2|Pisa|Sampdoria|2026-12-04": {
    "signal": "NONE",
-   "best": 3.55,
+   "best": 3.5,
    "book": "DraftKings",
    "kickoff": "2026-12-04T19:30:00.000Z",
    "score": null,
@@ -527,10 +527,10 @@
   },
   "I2|Cesena|Carrarese|2026-12-05": {
    "signal": "STRONG",
-   "best": 3.2,
+   "best": 3.15,
    "book": "DraftKings",
    "kickoff": "2026-12-05T14:00:00.000Z",
-   "score": 0.29974333047017027,
+   "score": 0.3032853404888195,
    "sentSignal": "STRONG",
    "sentBest": 3.2
   },
@@ -779,7 +779,7 @@
   },
   "SP2|Burgos|Cadiz|2026-12-07": {
    "signal": "NONE",
-   "best": 3.55,
+   "best": 3.45,
    "book": "DraftKings",
    "kickoff": "2026-12-07T15:15:00.000Z",
    "score": null,
@@ -833,8 +833,8 @@
   },
   "SC1|Morton|Inverness C|2026-12-05": {
    "signal": "NONE",
-   "best": null,
-   "book": null,
+   "best": 3.75,
+   "book": "DraftKings",
    "kickoff": "2026-12-05T15:00:00.000Z",
    "score": null,
    "sentSignal": null,
@@ -842,8 +842,8 @@
   },
   "SC1|Partick|Dunfermline|2026-12-05": {
    "signal": "NONE",
-   "best": null,
-   "book": null,
+   "best": 3.25,
+   "book": "DraftKings",
    "kickoff": "2026-12-05T15:00:00.000Z",
    "score": null,
    "sentSignal": null,
@@ -851,8 +851,8 @@
   },
   "SC1|Queens Park|Arbroath|2026-12-05": {
    "signal": "NONE",
-   "best": null,
-   "book": null,
+   "best": 3.1,
+   "book": "DraftKings",
    "kickoff": "2026-12-05T15:00:00.000Z",
    "score": null,
    "sentSignal": null,
@@ -860,8 +860,8 @@
   },
   "SC1|Stenhousemuir|Ayr|2026-12-05": {
    "signal": "NONE",
-   "best": null,
-   "book": null,
+   "best": 3.15,
+   "book": "DraftKings",
    "kickoff": "2026-12-05T15:00:00.000Z",
    "score": null,
    "sentSignal": null,
@@ -950,6 +950,40 @@
   }
  },
  "log": [
+  {
+   "key": "SP1|Alaves|Espanol|2026-12-04",
+   "league": "SP1",
+   "leagueName": "La Liga",
+   "flag": "🇪🇸",
+   "home": "Alaves",
+   "away": "Espanol",
+   "kickoff": "2026-12-04T20:00:00.000Z",
+   "signal": "NONE",
+   "odds": 3.4,
+   "book": "DraftKings",
+   "score": null,
+   "type": "lost",
+   "prevSignal": "STRONG",
+   "at": "2026-12-02T12:49:35.022Z",
+   "push": "sent"
+  },
+  {
+   "key": "SP1|Vallecano|Ath Bilbao|2026-12-09",
+   "league": "SP1",
+   "leagueName": "La Liga",
+   "flag": "🇪🇸",
+   "home": "Vallecano",
+   "away": "Ath Bilbao",
+   "kickoff": "2026-12-09T19:00:00.000Z",
+   "signal": "STRONG",
+   "odds": 3.25,
+   "book": "DraftKings",
+   "score": 0.3054875937456237,
+   "type": "new",
+   "rank": 6,
+   "at": "2026-12-02T12:49:35.022Z",
+   "push": "sent"
+  },
   {
    "key": "SP1|Alaves|Espanol|2026-12-04",
    "league": "SP1",
