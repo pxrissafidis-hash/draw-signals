@@ -235,7 +235,7 @@ function fit(X, y, iters = 30, l2 = 1e-3) {
 {
   const ok = (m) => m.px > 0 && m.crit.close != null && m.crit.under != null;
   const tr = matches.filter((m) => m.part === 'train' && ok(m)), te = matches.filter((m) => m.part === 'test' && ok(m));
-  const mean = (k) => { const v = tr.map(k).filter((x) => x != null && isFinite(x)); return v.reduce((a, b) => a + b, 0) / v.length; };
+  const mean = (k) => { const v = tr.map(k).filter((x) => x != null && isFinite(x)); return v.length ? v.reduce((a, b) => a + b, 0) / v.length : 0; };
   const mTeam = mean((m) => m.crit.team), mSince = mean((m) => m.crit.since), mElo = mean((m) => m.elo), mXg = mean((m) => m.xg);
   const fill = (v, mu) => (v == null || !isFinite(v) ? mu : v);
   const FEATS = {
