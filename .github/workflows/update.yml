@@ -64,7 +64,16 @@ jobs:
           git config user.email "draw-signals-bot@users.noreply.github.com"
           for f in public/data.json public/history.json public/criteria.json public/paper.json public/closing.json public/alerts.json public/othercomps.json; do if [ -f "$f" ]; then git add "$f"; fi; done
           git diff --cached --quiet || git commit -m "Ενημέρωση δεδομένων $(date -u +%F)"
-          for i in 1 2 3; do git pull --rebase -q origin main && git push && break; sleep 5; done
+          # Αν τρέξουν δύο ενημερώσεις μαζί, κρατάμε τα δικά μας (νεότερα) αρχεία δεδομένων αντί για σύγκρουση.
+          # Μια αποτυχημένη προσπάθεια ακυρώνεται καθαρά, ώστε να μη δημοσιευτούν ποτέ μισο-συγχωνευμένα αρχεία.
+          for i in 1 2 3; do
+            if git pull --rebase -X theirs -q origin main && git push; then break; fi
+            git rebase --abort 2>/dev/null || true
+            sleep 5
+          done
+      - name: Έλεγχος ότι όλα τα JSON είναι έγκυρα πριν τη δημοσίευση
+        run: |
+          for f in public/*.json; do node -e "JSON.parse(require('fs').readFileSync('$f','utf8'))" || { echo "Χαλασμένο $f"; exit 1; }; done
       - uses: actions/configure-pages@v5
       - uses: actions/upload-pages-artifact@v3
         with:
