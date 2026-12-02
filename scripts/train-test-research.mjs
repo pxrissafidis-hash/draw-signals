@@ -4,7 +4,7 @@
 import { readFile } from 'node:fs/promises';
 import { LEAGUES } from './update.mjs';
 import { rowsFromCsv } from './criteria.mjs';
-import { DEFAULT_SETTINGS, evaluateMatch, leagueSettings } from '../public/logic.js';
+import { DEFAULT_SETTINGS, evaluateMatch, leagueSettings, classify } from '../public/logic.js';
 import { analyzeAll, samplesFromSeason, newRatings, critFromOdds, ratingCrit, teamRating } from '../public/criteria.js';
 import { stakesCount } from '../public/indicators.js';
 import { priority, allocate } from '../public/stake.js';
@@ -87,7 +87,7 @@ for (const L of LEAGUES) {
           matches.push({
             part, season: s, lg: L.code, home: r.home, away: r.away, kickoff: r.kickoff,
             day: r.kickoff ? athensDay(r.kickoff) : null,
-            signal: ev.signal, crit: c, px: c.px, elo: x.elo, xg: x.xg,
+            signal: ev.signal, sigNoEv: classify({ ...ev.crit, ev: { level: 'pass' } }), crit: c, px: c.px, elo: x.elo, xg: x.xg,
             draw: r.hg === r.ag,
             odds: { avg: o.d, max: o.dMax ?? null, cavg: r.closeOdds?.d ?? null, cmax: r.dMaxClose ?? null },
           });
@@ -99,6 +99,12 @@ for (const L of LEAGUES) {
   }
 }
 const isSig = (m) => m.signal === 'STRONG' || m.signal === 'FULL';
+const isSigNoEv = (m) => m.sigNoEv === 'STRONG' || m.sigNoEv === 'FULL';
+for (const s of [...TRAIN, ...TEST]) {
+  const v = matches.filter((m) => m.season === s && m.odds.max > 1);
+  const gap = v.reduce((a, m) => a + m.odds.max / m.odds.avg - 1, 0) / (v.length || 1);
+  say(`Σεζόν ${s}: αγώνες ${v.length} · καλύτερη/μέση απόδοση Χ +${pct(gap)}% · STRONG/FULL ${matches.filter((m) => m.season === s && isSig(m)).length} · χωρίς το EV ${matches.filter((m) => m.season === s && isSigNoEv(m)).length}`);
+}
 say(`Αγώνες με αποδόσεις: εκπαίδευση ${matches.filter((m) => m.part === 'train').length}, έλεγχος ${matches.filter((m) => m.part === 'test').length} (2025/26 ${matches.filter((m) => m.season === '2526').length}, 2026/27 ${matches.filter((m) => m.season === '2627').length})`);
 const last = matches.filter((m) => m.season === '2627' && m.kickoff).map((m) => m.kickoff).sort().pop();
 say(`Τελευταίος αγώνας 2026/27 στα δεδομένα: ${last?.slice(0, 10)}`);
@@ -136,6 +142,7 @@ const groups = [
   ['Όλοι οι αγώνες', () => true],
   ['STRONG/FULL', isSig],
   ['STRONG/FULL, 5 κύρια πρωταθλήματα', (m) => isSig(m) && MAIN5.has(m.lg)],
+  ['Σήμα χωρίς το κριτήριο EV', isSigNoEv],
 ];
 for (const [part, label] of [['train', 'ΕΚΠΑΙΔΕΥΣΗ 2020/21–2024/25 (μέσα στο δείγμα)'], ['test', 'ΕΛΕΓΧΟΣ 2025/26 + 2026/27']]) {
   say(`\n=== ${label} ===`);
@@ -144,9 +151,9 @@ for (const [part, label] of [['train', 'ΕΚΠΑΙΔΕΥΣΗ 2020/21–2024/25 (
 for (const s of TEST) say(`  μόνο ${s} STRONG/FULL: ${fmtS(stats(matches.filter((m) => m.season === s && isSig(m))))}`);
 
 // Σκορ κατάταξης (μάθηση στην εκπαίδευση) → ζώνες στον έλεγχο: ανεβαίνει το Χ όσο ανεβαίνει το σκορ, πέρα από την αγορά;
-say('\n=== Έλεγχος: σήματα ανά ζώνη σκορ (5 ίσες ομάδες, από το υψηλότερο) ===');
+say('\n=== Έλεγχος: σήματα χωρίς EV ανά ζώνη σκορ (5 ίσες ομάδες, από το υψηλότερο) ===');
 {
-  const sig = matches.filter((m) => m.part === 'test' && isSig(m) && m.score != null).sort((a, b) => b.score - a.score);
+  const sig = matches.filter((m) => m.part === 'test' && isSigNoEv(m) && m.score != null).sort((a, b) => b.score - a.score);
   for (let q = 0; q < 5; q++) {
     const g = sig.slice(Math.floor((q * sig.length) / 5), Math.floor(((q + 1) * sig.length) / 5));
     say(`  ζώνη ${q + 1} (σκορ ${pct(g[g.length - 1]?.score)}–${pct(g[0]?.score)}): ${fmtS(stats(g))}`);
@@ -195,6 +202,9 @@ for (const part of ['train', 'test']) {
     ['Top-1 STRONG/FULL με τη σειρά του app', pool.filter(isSig), 1, byScore],
     ['Top-3 STRONG/FULL με μόνο την πιθανότητα Χ αγοράς', pool.filter(isSig), 3, byPx],
     ['Top-3 όλων των αγώνων με την πιθανότητα Χ αγοράς (χωρίς σήμα)', pool, 3, byPx],
+    ['Top-3 σήματα ΧΩΡΙΣ το EV, σειρά app', pool.filter(isSigNoEv), 3, byScore],
+    ['Top-2 σήματα ΧΩΡΙΣ το EV, σειρά app', pool.filter(isSigNoEv), 2, byScore],
+    ['Top-3 σήματα ΧΩΡΙΣ το EV, 5 κύρια, σειρά app', pool.filter((m) => isSigNoEv(m) && MAIN5.has(m.lg)), 3, byScore],
     ['Top-3 STRONG/FULL, 5 κύρια πρωταθλήματα, σειρά app', pool.filter((m) => isSig(m) && MAIN5.has(m.lg)), 3, byScore],
   ];
   for (const [name, list, n, by] of variants) {
@@ -207,6 +217,8 @@ for (const part of ['train', 'test']) {
     for (const s of TEST) {
       const w = topN(pool.filter((m) => isSig(m) && m.season === s), 3, byScore);
       say(`  Top-3 app μόνο ${s}: ${fmtS(stats(w.flatMap((x) => x.picks)))}\n    καλύτερη απόδοση: ${fmtP(portfolio(w, 'max'))}`);
+      const w2 = topN(pool.filter((m) => isSigNoEv(m) && m.season === s), 3, byScore);
+      say(`  Top-3 χωρίς EV μόνο ${s}: ${fmtS(stats(w2.flatMap((x) => x.picks)))}\n    καλύτερη απόδοση: ${fmtP(portfolio(w2, 'max'))}`);
     }
   }
 }
