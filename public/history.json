@@ -1,7 +1,55 @@
 {
- "updatedAt": "2026-12-01T23:22:49.280Z",
+ "updatedAt": "2026-12-02T00:11:22.626Z",
  "rules": "προεπιλεγμένα όρια",
  "entries": [
+  {
+   "key": "SP2|Granada|Tenerife|2026-12-09",
+   "league": "SP2",
+   "leagueName": "La Liga 2",
+   "flag": "🇪🇸",
+   "home": "Granada",
+   "away": "Tenerife",
+   "kickoff": "2026-12-09T20:00:00.000Z",
+   "kind": "NEAR",
+   "near": "closeness",
+   "odds": {
+    "h": 1.8,
+    "d": 3.4,
+    "a": 3.95,
+    "over": 2.05,
+    "under": 1.67,
+    "dMax": null,
+    "src": "DraftKings μέσω ESPN"
+   },
+   "pX": 0.26669167291822954,
+   "ev": null,
+   "recordedAt": "2026-12-02T00:11:22.626Z",
+   "result": null
+  },
+  {
+   "key": "SP1|Vallecano|Ath Bilbao|2026-12-09",
+   "league": "SP1",
+   "leagueName": "La Liga",
+   "flag": "🇪🇸",
+   "home": "Vallecano",
+   "away": "Ath Bilbao",
+   "kickoff": "2026-12-09T19:00:00.000Z",
+   "kind": "STRONG",
+   "near": null,
+   "odds": {
+    "h": 3.05,
+    "d": 3.25,
+    "a": 2.4,
+    "over": 2.1,
+    "under": 1.74,
+    "dMax": null,
+    "src": "DraftKings μέσω ESPN"
+   },
+   "pX": 0.2924198541895536,
+   "ev": null,
+   "recordedAt": "2026-12-02T00:11:22.626Z",
+   "result": null
+  },
   {
    "key": "F2|Rodez|Reims|2026-12-07",
    "league": "F2",
@@ -23,7 +71,7 @@
    },
    "pX": 0.27041666666666664,
    "ev": null,
-   "recordedAt": "2026-12-01T23:22:49.280Z",
+   "recordedAt": "2026-12-02T00:11:22.626Z",
    "result": null
   },
   {
@@ -47,7 +95,7 @@
    },
    "pX": 0.29299363057324845,
    "ev": null,
-   "recordedAt": "2026-12-01T23:22:49.280Z",
+   "recordedAt": "2026-12-02T00:11:22.626Z",
    "result": null
   },
   {
@@ -71,7 +119,7 @@
    },
    "pX": 0.27930274494089363,
    "ev": null,
-   "recordedAt": "2026-12-01T23:22:49.280Z",
+   "recordedAt": "2026-12-02T00:11:22.626Z",
    "result": null
   },
   {
@@ -95,7 +143,7 @@
    },
    "pX": 0.32087195680961594,
    "ev": null,
-   "recordedAt": "2026-12-01T23:22:49.280Z",
+   "recordedAt": "2026-12-02T00:11:22.626Z",
    "result": null
   },
   {
@@ -119,7 +167,7 @@
    },
    "pX": 0.29391431863412587,
    "ev": null,
-   "recordedAt": "2026-12-01T23:22:49.280Z",
+   "recordedAt": "2026-12-02T00:11:22.626Z",
    "result": null
   },
   {
@@ -143,7 +191,7 @@
    },
    "pX": 0.26767200754005654,
    "ev": null,
-   "recordedAt": "2026-12-01T23:22:49.280Z",
+   "recordedAt": "2026-12-02T00:11:22.626Z",
    "result": null
   },
   {
@@ -167,7 +215,7 @@
    },
    "pX": 0.26894865525672373,
    "ev": null,
-   "recordedAt": "2026-12-01T23:22:49.280Z",
+   "recordedAt": "2026-12-02T00:11:22.626Z",
    "result": null
   },
   {
@@ -191,7 +239,7 @@
    },
    "pX": 0.2673065141923627,
    "ev": null,
-   "recordedAt": "2026-12-01T23:22:49.280Z",
+   "recordedAt": "2026-12-02T00:11:22.626Z",
    "result": null
   },
   {
@@ -215,7 +263,7 @@
    },
    "pX": 0.27862289831865494,
    "ev": null,
-   "recordedAt": "2026-12-01T23:22:49.280Z",
+   "recordedAt": "2026-12-02T00:11:22.626Z",
    "result": null
   },
   {
@@ -239,7 +287,7 @@
    },
    "pX": 0.2591313540657211,
    "ev": null,
-   "recordedAt": "2026-12-01T23:22:49.280Z",
+   "recordedAt": "2026-12-02T00:11:22.626Z",
    "result": null
   },
   {
@@ -263,7 +311,7 @@
    },
    "pX": 0.2960526315789474,
    "ev": null,
-   "recordedAt": "2026-12-01T23:22:49.280Z",
+   "recordedAt": "2026-12-02T00:11:22.626Z",
    "result": null
   },
   {
@@ -287,7 +335,7 @@
    },
    "pX": 0.2697368421052631,
    "ev": null,
-   "recordedAt": "2026-12-01T23:22:49.280Z",
+   "recordedAt": "2026-12-02T00:11:22.626Z",
    "result": null
   },
   {
@@ -311,7 +359,7 @@
    },
    "pX": 0.2925890279114533,
    "ev": null,
-   "recordedAt": "2026-12-01T23:22:49.280Z",
+   "recordedAt": "2026-12-02T00:11:22.626Z",
    "result": null
   },
   {
@@ -335,7 +383,7 @@
    },
    "pX": 0.29914620006324444,
    "ev": null,
-   "recordedAt": "2026-12-01T23:22:49.280Z",
+   "recordedAt": "2026-12-02T00:11:22.626Z",
    "result": null
   },
   {
@@ -359,7 +407,7 @@
    },
    "pX": 0.30741910023677976,
    "ev": null,
-   "recordedAt": "2026-12-01T23:22:49.280Z",
+   "recordedAt": "2026-12-02T00:11:22.626Z",
    "result": null
   },
   {
@@ -383,7 +431,7 @@
    },
    "pX": 0.27754795035727714,
    "ev": null,
-   "recordedAt": "2026-12-01T23:22:49.280Z",
+   "recordedAt": "2026-12-02T00:11:22.626Z",
    "result": null
   },
   {
@@ -407,7 +455,7 @@
    },
    "pX": 0.2791344667697064,
    "ev": null,
-   "recordedAt": "2026-12-01T23:22:49.280Z",
+   "recordedAt": "2026-12-02T00:11:22.626Z",
    "result": null
   },
   {
@@ -431,7 +479,7 @@
    },
    "pX": 0.29340810496243785,
    "ev": null,
-   "recordedAt": "2026-12-01T23:22:49.280Z",
+   "recordedAt": "2026-12-02T00:11:22.626Z",
    "result": null
   },
   {
@@ -455,7 +503,7 @@
    },
    "pX": 0.29015381395835516,
    "ev": null,
-   "recordedAt": "2026-12-01T23:22:49.280Z",
+   "recordedAt": "2026-12-02T00:11:22.626Z",
    "result": null
   },
   {
@@ -479,7 +527,7 @@
    },
    "pX": 0.2893401015228426,
    "ev": null,
-   "recordedAt": "2026-12-01T23:22:49.280Z",
+   "recordedAt": "2026-12-02T00:11:22.626Z",
    "result": null
   },
   {
@@ -503,7 +551,7 @@
    },
    "pX": 0.25385749385749384,
    "ev": null,
-   "recordedAt": "2026-12-01T23:22:49.280Z",
+   "recordedAt": "2026-12-02T00:11:22.626Z",
    "result": null
   },
   {
@@ -527,7 +575,7 @@
    },
    "pX": 0.25595470519328384,
    "ev": null,
-   "recordedAt": "2026-12-01T23:22:49.280Z",
+   "recordedAt": "2026-12-02T00:11:22.626Z",
    "result": null
   },
   {
@@ -551,7 +599,7 @@
    },
    "pX": 0.27616009877559416,
    "ev": null,
-   "recordedAt": "2026-12-01T23:22:49.280Z",
+   "recordedAt": "2026-12-02T00:11:22.626Z",
    "result": null
   },
   {
@@ -575,7 +623,7 @@
    },
    "pX": 0.2838408335578909,
    "ev": null,
-   "recordedAt": "2026-12-01T23:22:49.280Z",
+   "recordedAt": "2026-12-02T00:11:22.626Z",
    "result": null
   },
   {
@@ -599,7 +647,7 @@
    },
    "pX": 0.27383009226923505,
    "ev": null,
-   "recordedAt": "2026-12-01T23:22:49.280Z",
+   "recordedAt": "2026-12-02T00:11:22.626Z",
    "result": null
   },
   {
@@ -623,7 +671,7 @@
    },
    "pX": 0.28435346574787185,
    "ev": null,
-   "recordedAt": "2026-12-01T23:22:49.280Z",
+   "recordedAt": "2026-12-02T00:11:22.626Z",
    "result": null
   },
   {
@@ -647,7 +695,7 @@
    },
    "pX": 0.2757962423389933,
    "ev": null,
-   "recordedAt": "2026-12-01T23:22:49.280Z",
+   "recordedAt": "2026-12-02T00:11:22.626Z",
    "result": null
   },
   {
@@ -671,7 +719,7 @@
    },
    "pX": 0.26994956986057556,
    "ev": null,
-   "recordedAt": "2026-12-01T23:22:49.280Z",
+   "recordedAt": "2026-12-02T00:11:22.626Z",
    "result": null
   },
   {
