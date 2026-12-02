@@ -1,0 +1,17 @@
+name: Έρευνα εκπαίδευση 2020-25 / έλεγχος 2025-27
+on:
+  workflow_dispatch: {}   # χειροκίνητα: Actions → Run workflow
+  push:
+    branches: [claude/project-thread-eho6l9]
+    paths: [scripts/train-test-research.mjs, .github/workflows/train-test.yml]
+permissions:
+  contents: read
+jobs:
+  research:
+    runs-on: ubuntu-latest
+    steps:
+      - uses: actions/checkout@v4
+      - uses: actions/setup-node@v4
+        with:
+          node-version: 22
+      - run: node scripts/train-test-research.mjs
