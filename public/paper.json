@@ -1,5 +1,352 @@
 {
  "rules": "Προεπιλεγμένα όρια, όλα τα πρωταθλήματα, σειρά της «Κατανομής»",
- "weeks": [],
- "updatedAt": "2026-12-03T16:59:27.085Z"
+ "weeks": [
+  {
+   "week": "2026-11-30",
+   "from": "2026-12-04",
+   "to": "2026-12-07",
+   "frozenAt": "2026-12-04T14:16:07.254Z",
+   "budget": 50,
+   "method": "return",
+   "picks": [
+    {
+     "key": "SP2|Sabadell|Eibar|2026-12-05",
+     "league": "SP2",
+     "leagueName": "La Liga 2",
+     "flag": "🇪🇸",
+     "home": "Sabadell",
+     "away": "Eibar",
+     "kickoff": "2026-12-05T15:15:00.000Z",
+     "signal": "STRONG",
+     "odds": 3.15,
+     "dMax": null,
+     "src": "DraftKings μέσω ESPN",
+     "pMkt": 0.2960893854748603,
+     "rank": 1,
+     "score": 0.31355914414740843,
+     "close": {
+      "d": 3.15,
+      "src": "Τελευταία πριν τη σέντρα · DraftKings μέσω ESPN",
+      "final": false
+     }
+    },
+    {
+     "key": "F2|Boulogne|Pau FC|2026-12-04",
+     "league": "F2",
+     "leagueName": "Ligue 2",
+     "flag": "🇫🇷",
+     "home": "Boulogne",
+     "away": "Pau FC",
+     "kickoff": "2026-12-04T19:00:00.000Z",
+     "signal": "STRONG",
+     "odds": 3.15,
+     "dMax": null,
+     "src": "DraftKings μέσω ESPN",
+     "pMkt": 0.3007699230076992,
+     "rank": 2,
+     "score": 0.31352732633224945,
+     "close": {
+      "d": 3.15,
+      "src": "Τελευταία πριν τη σέντρα · DraftKings μέσω ESPN",
+      "final": false
+     }
+    },
+    {
+     "key": "G1|Asteras Tripolis|Kifisia|2026-12-06",
+     "league": "G1",
+     "leagueName": "Super League 1",
+     "flag": "🇬🇷",
+     "home": "Asteras Tripolis",
+     "away": "Kifisia",
+     "kickoff": "2026-12-06T14:00:00.000Z",
+     "signal": "STRONG",
+     "odds": 3.15,
+     "dMax": null,
+     "src": "DraftKings μέσω ESPN",
+     "pMkt": 0.296774193548387,
+     "rank": 3,
+     "score": 0.31272906641366005,
+     "close": {
+      "d": 3.15,
+      "src": "Τελευταία πριν τη σέντρα · DraftKings μέσω ESPN",
+      "final": false
+     }
+    },
+    {
+     "key": "SP1|Getafe|Valencia|2026-12-06",
+     "league": "SP1",
+     "leagueName": "La Liga",
+     "flag": "🇪🇸",
+     "home": "Getafe",
+     "away": "Valencia",
+     "kickoff": "2026-12-06T17:30:00.000Z",
+     "signal": "STRONG",
+     "odds": 2.9,
+     "dMax": null,
+     "src": "DraftKings μέσω ESPN",
+     "pMkt": 0.33008065319127755,
+     "rank": 4,
+     "score": 0.313042652491162,
+     "close": {
+      "d": 2.9,
+      "src": "Τελευταία πριν τη σέντρα · DraftKings μέσω ESPN",
+      "final": false
+     }
+    },
+    {
+     "key": "G1|Kalamata|Levadeiakos|2026-12-06",
+     "league": "G1",
+     "leagueName": "Super League 1",
+     "flag": "🇬🇷",
+     "home": "Kalamata",
+     "away": "Levadeiakos",
+     "kickoff": "2026-12-06T13:00:00.000Z",
+     "signal": "STRONG",
+     "odds": 3.15,
+     "dMax": null,
+     "src": "DraftKings μέσω ESPN",
+     "pMkt": 0.2958320275775619,
+     "rank": 5,
+     "score": 0.3117460558289138,
+     "close": {
+      "d": 3.15,
+      "src": "Τελευταία πριν τη σέντρα · DraftKings μέσω ESPN",
+      "final": false
+     }
+    },
+    {
+     "key": "SP2|Tenerife|Eldense|2026-12-05",
+     "league": "SP2",
+     "leagueName": "La Liga 2",
+     "flag": "🇪🇸",
+     "home": "Tenerife",
+     "away": "Eldense",
+     "kickoff": "2026-12-05T20:00:00.000Z",
+     "signal": "STRONG",
+     "odds": 3,
+     "dMax": null,
+     "src": "DraftKings μέσω ESPN",
+     "pMkt": 0.30973451327433627,
+     "rank": 6,
+     "score": 0.30595614346229527,
+     "close": {
+      "d": 3,
+      "src": "Τελευταία πριν τη σέντρα · DraftKings μέσω ESPN",
+      "final": false
+     }
+    },
+    {
+     "key": "I2|Cesena|Carrarese|2026-12-05",
+     "league": "I2",
+     "leagueName": "Serie B",
+     "flag": "🇮🇹",
+     "home": "Cesena",
+     "away": "Carrarese",
+     "kickoff": "2026-12-05T14:00:00.000Z",
+     "signal": "STRONG",
+     "odds": 3.05,
+     "dMax": null,
+     "src": "DraftKings μέσω ESPN",
+     "pMkt": 0.30872894333843803,
+     "rank": 7,
+     "score": 0.30501828889095495,
+     "close": {
+      "d": 3.05,
+      "src": "Τελευταία πριν τη σέντρα · DraftKings μέσω ESPN",
+      "final": false
+     }
+    },
+    {
+     "key": "I2|Padova|Vicenza|2026-12-05",
+     "league": "I2",
+     "leagueName": "Serie B",
+     "flag": "🇮🇹",
+     "home": "Padova",
+     "away": "Vicenza",
+     "kickoff": "2026-12-05T16:15:00.000Z",
+     "signal": "STRONG",
+     "odds": 3.15,
+     "dMax": null,
+     "src": "DraftKings μέσω ESPN",
+     "pMkt": 0.2949482271728899,
+     "rank": 8,
+     "score": 0.30309132458810667,
+     "close": {
+      "d": 3.15,
+      "src": "Τελευταία πριν τη σέντρα · DraftKings μέσω ESPN",
+      "final": false
+     }
+    },
+    {
+     "key": "F2|Montpellier|Nantes|2026-12-04",
+     "league": "F2",
+     "leagueName": "Ligue 2",
+     "flag": "🇫🇷",
+     "home": "Montpellier",
+     "away": "Nantes",
+     "kickoff": "2026-12-04T19:00:00.000Z",
+     "signal": "STRONG",
+     "odds": 3.25,
+     "dMax": null,
+     "src": "DraftKings μέσω ESPN",
+     "pMkt": 0.28954423592493295,
+     "rank": 9,
+     "score": 0.30145708831519946,
+     "close": {
+      "d": 3.25,
+      "src": "Τελευταία πριν τη σέντρα · DraftKings μέσω ESPN",
+      "final": false
+     }
+    },
+    {
+     "key": "G1|Panetolikos|Atromitos|2026-12-07",
+     "league": "G1",
+     "leagueName": "Super League 1",
+     "flag": "🇬🇷",
+     "home": "Panetolikos",
+     "away": "Atromitos",
+     "kickoff": "2026-12-07T17:00:00.000Z",
+     "signal": "STRONG",
+     "odds": 3.2,
+     "dMax": null,
+     "src": "DraftKings μέσω ESPN",
+     "pMkt": 0.2874361593462717,
+     "rank": 10,
+     "score": 0.29929740743887834,
+     "close": {
+      "d": 3.2,
+      "src": "Τελευταία πριν τη σέντρα · DraftKings μέσω ESPN",
+      "final": false
+     }
+    },
+    {
+     "key": "E0|Everton|Fulham|2026-12-06",
+     "league": "E0",
+     "leagueName": "Premier League",
+     "flag": "🏴",
+     "home": "Everton",
+     "away": "Fulham",
+     "kickoff": "2026-12-06T14:00:00.000Z",
+     "signal": "STRONG",
+     "odds": 3.4,
+     "dMax": null,
+     "src": "DraftKings μέσω ESPN",
+     "pMkt": 0.2807756341200666,
+     "rank": 11,
+     "score": 0.29385373787373337,
+     "close": {
+      "d": 3.4,
+      "src": "Τελευταία πριν τη σέντρα · DraftKings μέσω ESPN",
+      "final": false
+     }
+    },
+    {
+     "key": "I2|Virtus Entella|Empoli|2026-12-06",
+     "league": "I2",
+     "leagueName": "Serie B",
+     "flag": "🇮🇹",
+     "home": "Virtus Entella",
+     "away": "Empoli",
+     "kickoff": "2026-12-06T18:30:00.000Z",
+     "signal": "STRONG",
+     "odds": 3.35,
+     "dMax": null,
+     "src": "DraftKings μέσω ESPN",
+     "pMkt": 0.2804063860667634,
+     "rank": 12,
+     "score": 0.2888471359400168,
+     "close": {
+      "d": 3.35,
+      "src": "Τελευταία πριν τη σέντρα · DraftKings μέσω ESPN",
+      "final": false
+     }
+    },
+    {
+     "key": "F1|Strasbourg|Lorient|2026-12-05",
+     "league": "F1",
+     "leagueName": "Ligue 1",
+     "flag": "🇫🇷",
+     "home": "Strasbourg",
+     "away": "Lorient",
+     "kickoff": "2026-12-05T19:45:00.000Z",
+     "signal": "STRONG",
+     "odds": 3.4,
+     "dMax": null,
+     "src": "DraftKings μέσω ESPN",
+     "pMkt": 0.2816461510196583,
+     "rank": 13,
+     "score": 0.2863907420617343,
+     "close": {
+      "d": 3.4,
+      "src": "Τελευταία πριν τη σέντρα · DraftKings μέσω ESPN",
+      "final": false
+     }
+    },
+    {
+     "key": "SP1|Osasuna|Elche|2026-12-06",
+     "league": "SP1",
+     "leagueName": "La Liga",
+     "flag": "🇪🇸",
+     "home": "Osasuna",
+     "away": "Elche",
+     "kickoff": "2026-12-06T13:00:00.000Z",
+     "signal": "STRONG",
+     "odds": 3.5,
+     "dMax": null,
+     "src": "DraftKings μέσω ESPN",
+     "pMkt": 0.27149321266968324,
+     "rank": 14,
+     "score": 0.2851942506080997,
+     "close": {
+      "d": 3.5,
+      "src": "Τελευταία πριν τη σέντρα · DraftKings μέσω ESPN",
+      "final": false
+     }
+    },
+    {
+     "key": "F2|Clermont|Metz|2026-12-04",
+     "league": "F2",
+     "leagueName": "Ligue 2",
+     "flag": "🇫🇷",
+     "home": "Clermont",
+     "away": "Metz",
+     "kickoff": "2026-12-04T19:00:00.000Z",
+     "signal": "STRONG",
+     "odds": 3.45,
+     "dMax": null,
+     "src": "DraftKings μέσω ESPN",
+     "pMkt": 0.2742553818932469,
+     "rank": 15,
+     "score": 0.284469533131312,
+     "close": {
+      "d": 3.45,
+      "src": "Τελευταία πριν τη σέντρα · DraftKings μέσω ESPN",
+      "final": false
+     }
+    },
+    {
+     "key": "G1|OFI Crete|Iraklis|2026-12-06",
+     "league": "G1",
+     "leagueName": "Super League 1",
+     "flag": "🇬🇷",
+     "home": "OFI Crete",
+     "away": "Iraklis",
+     "kickoff": "2026-12-06T16:00:00.000Z",
+     "signal": "STRONG",
+     "odds": 3.45,
+     "dMax": null,
+     "src": "DraftKings μέσω ESPN",
+     "pMkt": 0.2709367668721698,
+     "rank": 16,
+     "score": 0.2763635560808612,
+     "close": {
+      "d": 3.45,
+      "src": "Τελευταία πριν τη σέντρα · DraftKings μέσω ESPN",
+      "final": false
+     }
+    }
+   ]
+  }
+ ],
+ "updatedAt": "2026-12-04T14:16:07.254Z"
 }
