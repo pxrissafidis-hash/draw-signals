@@ -109,3 +109,56 @@ test('CLV στα σύνολα: όχι από την απόδοση «τώρα» 
   const s = paperStats(weeks, 5, 50);
   assert.equal(s.clvN, 2); assert.ok(Math.abs(s.clv - 0.05) < 1e-9);
 });
+
+// ---------- Πόσα Χ ήρθαν ----------
+import { hitStats, weekClosed, weekSummaryText } from '../public/paper.js';
+import { paperNotice } from '../scripts/alerts.mjs';
+const pk = (rank, home, result, extra = {}) => ({ key: `I1|${home}|Z|2026-12-05`, league: 'I1', leagueName: 'Serie A', flag: '🇮🇹', home, away: 'Z', kickoff: '2026-12-05T17:00:00.000Z', rank, odds: 3.2, pMkt: 0.3, ...(result ? { result } : {}), ...extra });
+const WK = { week: '2026-11-30', from: '2026-12-04', to: '2026-12-07', picks: [
+  pk(2, 'B', { hg: 0, ag: 1, source: 'espn' }), pk(1, 'A', { hg: 1, ag: 1, source: 'auto' }),
+  pk(4, 'D', null), pk(7, 'G', { hg: 2, ag: 2, source: 'espn' }), pk(5, 'E', { void: true, source: 'αναβολή' }),
+] };
+
+test('πόσα Χ ήρθαν: όλα τα σήματα, ανά θέση και πρωτάθλημα, με σειρά', () => {
+  const st = hitStats([WK], { played: new Set([WK.picks[0].key]) });
+  assert.equal(st.hits, 2); assert.equal(st.settled, 3); assert.equal(st.pending, 1); assert.equal(st.voids, 1);
+  assert.deepEqual(st.bands.map((b) => [b.hits, b.settled]), [[1, 2], [0, 0], [1, 1]]);
+  assert.equal(st.leagues[0].league, 'I1'); assert.ok(Math.abs(st.expRate - 0.3) < 1e-9);
+  const w = st.weeks[0];
+  assert.deepEqual(w.picks.map((p) => p.rank), [1, 2, 4, 5, 7]);
+  assert.deepEqual(w.draws.map((p) => p.home), ['A', 'G']);
+  assert.equal(w.picks.find((p) => p.home === 'B').played, true);
+  assert.equal(w.done, false);
+});
+
+test('πόσα Χ ήρθαν: δήλωση χρήστη μετράει μόνο όσο λείπει το επίσημο σκορ', () => {
+  const st = hitStats([WK], { manual: { [WK.picks[2].key]: { draw: true }, [WK.picks[1].key]: { hg: 0, ag: 3 } } });
+  assert.equal(st.hits, 3); assert.equal(st.settled, 4); assert.equal(st.pending, 0);
+  assert.equal(st.weeks[0].picks.find((p) => p.home === 'D').local, true);
+  assert.equal(st.weeks[0].picks.find((p) => p.home === 'A').status, 'won'); // επίσημο 1-1 κερδίζει
+});
+
+test('σύνοψη Σ/Κ: κλείνει όταν όλα έχουν σκορ ή την Τετάρτη', () => {
+  assert.equal(weekClosed(WK, new Date('2026-12-08T08:00:00Z')), false);
+  assert.equal(weekClosed(WK, new Date('2026-12-10T08:00:00Z')), true);
+  const full = { ...WK, picks: WK.picks.map((p) => (p.result ? p : { ...p, result: { hg: 1, ag: 0, source: 'espn' } })) };
+  assert.equal(weekClosed(full, new Date('2026-12-08T08:00:00Z')), true);
+  const t = weekSummaryText(full);
+  assert.equal(t.title, 'Draw Signals: ήρθαν 2/4 Χ το Σ/Κ');
+  assert.match(t.message, /✓ Χ: #1 A – Z 1-1 · #7 G – Z 2-2/);
+  assert.match(t.message, /Οι 3 πρώτοι: 1\/2/);
+});
+
+test('σύνοψη Σ/Κ στο ntfy: μία φορά, όχι σε ώρες ησυχίας, όχι χωρίς θέμα', async () => {
+  const full = { ...WK, picks: WK.picks.map((p) => (p.result ? p : { ...p, result: { hg: 1, ag: 1, source: 'espn' } })) };
+  const sent = []; const send = async (m) => { sent.push(m); };
+  const now = new Date('2026-12-08T10:00:00Z');
+  const none = await paperNotice({ prev: null, paper: { weeks: [full] }, now, topic: '', send });
+  assert.equal(sent.length, 0); assert.deepEqual(none.paperSent, []);
+  const quiet = await paperNotice({ prev: null, paper: { weeks: [full] }, now: new Date('2026-12-08T22:30:00Z'), topic: 't', send });
+  assert.equal(sent.length, 0); assert.deepEqual(quiet.sentNow, []);
+  const a = await paperNotice({ prev: null, paper: { weeks: [full] }, now, topic: 't', send });
+  assert.equal(sent.length, 1); assert.deepEqual(a.paperSent, ['2026-11-30']); assert.equal(sent[0].topic, 't');
+  await paperNotice({ prev: { paperSent: a.paperSent }, paper: { weeks: [full] }, now, topic: 't', send });
+  assert.equal(sent.length, 1);
+});

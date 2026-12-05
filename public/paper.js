@@ -157,3 +157,68 @@ export function paperStats(weeks, n = 5, budget = PAPER_BUDGET, method = PAPER_M
     currentStreak: run, longestStreak: longest, series,
   };
 }
+
+// ---------- Πόσα Χ ήρθαν (όλα τα σήματα που κλείδωσαν, όχι μόνο οι πρώτοι N) ----------
+export const RANK_BANDS = [{ from: 1, to: 3, label: '#1–3' }, { from: 4, to: 5, label: '#4–5' }, { from: 6, to: Infinity, label: '#6 και κάτω' }];
+
+/**
+ * Πόσα από τα προτεινόμενα Χ ήρθαν, ανά Σαββατοκύριακο και συνολικά (ανά θέση κατάταξης και ανά πρωτάθλημα).
+ * manual: { key: {hg, ag} | {draw} } δηλώσεις του χρήστη, μετράνε μόνο όσο δεν υπάρχει επίσημο σκορ.
+ * played: Set με τα key που έπαιξε ο χρήστης (μόνο για σήμανση, δεν αλλάζει τα νούμερα).
+ */
+export function hitStats(weeks, { manual = {}, played = new Set() } = {}) {
+  const tally = () => ({ hits: 0, settled: 0, exp: 0 });
+  const add = (t, won, p) => { t.settled++; t.exp += p ?? 0; if (won) t.hits++; };
+  const fin = (t) => ({ ...t, rate: t.settled ? t.hits / t.settled : null, expRate: t.settled ? t.exp / t.settled : null });
+  const total = tally(), bands = RANK_BANDS.map(tally), leagues = new Map();
+  let pending = 0, voids = 0;
+  const out = [...(weeks || [])].sort((a, b) => b.week.localeCompare(a.week)).map((w) => {
+    const wt = tally(); let wp = 0;
+    const picks = [...w.picks].sort((a, b) => a.rank - b.rank).map((p) => {
+      let status = pickStatus(p), local = false, result = p.result;
+      if (status === 'pending' && manual[p.key]) {
+        const m = manual[p.key];
+        const d = typeof m.hg === 'number' ? m.hg === m.ag : typeof m.draw === 'boolean' ? m.draw : null;
+        if (d != null) { status = d ? 'won' : 'lost'; local = true; result = { ...m, source: 'local' }; }
+      }
+      if (status === 'won' || status === 'lost') {
+        const won = status === 'won';
+        add(wt, won, p.pMkt); add(total, won, p.pMkt);
+        const bi = RANK_BANDS.findIndex((b) => p.rank >= b.from && p.rank <= b.to);
+        if (bi >= 0) add(bands[bi], won, p.pMkt);
+        if (!leagues.has(p.league)) leagues.set(p.league, { league: p.league, leagueName: p.leagueName, flag: p.flag, ...tally() });
+        add(leagues.get(p.league), won, p.pMkt);
+      } else if (status === 'pending') { wp++; pending++; } else voids++;
+      return { ...p, status, result, local, played: played.has(p.key) };
+    });
+    return { week: w.week, from: w.from, to: w.to, frozenAt: w.frozenAt, picks, ...fin(wt), pending: wp, done: picks.length > 0 && wp === 0, draws: picks.filter((p) => p.status === 'won') };
+  });
+  return {
+    weeks: out, ...fin(total), pending, voids,
+    bands: RANK_BANDS.map((b, i) => ({ label: b.label, ...fin(bands[i]) })),
+    leagues: [...leagues.values()].map(fin).sort((a, b) => b.settled - a.settled || (b.rate ?? 0) - (a.rate ?? 0)),
+  };
+}
+
+/** Σαββατοκύριακο «κλειστό» για σύνοψη: όλα έχουν σκορ/αναβολή, ή πέρασαν 2 μέρες μετά τη Δευτέρα του. */
+export function weekClosed(w, now) {
+  const pend = w.picks.filter((p) => pickStatus(p) === 'pending').length;
+  if (!w.picks.length) return false;
+  return pend === 0 || +new Date(now) > Date.parse(`${w.to}T23:59:59Z`) + 2 * 864e5;
+}
+
+/** Το κείμενο της σύνοψης ενός Σ/Κ (για το ntfy). */
+export function weekSummaryText(w) {
+  const [st] = hitStats([w]).weeks;
+  const pct = st.rate == null ? '' : ` (${Math.round(st.rate * 100)}%)`;
+  const exp = st.expRate == null ? '' : `, η αγορά περίμενε ${Math.round(st.expRate * 100)}%`;
+  const top3 = st.picks.filter((p) => p.rank <= 3 && (p.status === 'won' || p.status === 'lost'));
+  const sc = (p) => (typeof p.result?.hg === 'number' ? ` ${p.result.hg}-${p.result.ag}` : '');
+  const lines = [`Ήρθαν ${st.hits}/${st.settled} Χ${pct}${exp}.`];
+  if (top3.length) lines.push(`Οι 3 πρώτοι: ${top3.filter((p) => p.status === 'won').length}/${top3.length}.`);
+  lines.push(st.draws.length ? `✓ Χ: ${st.draws.map((p) => `#${p.rank} ${p.home} – ${p.away}${sc(p)}`).join(' · ')}` : '✓ Χ: κανένα');
+  const miss = st.picks.filter((p) => p.status === 'lost');
+  if (miss.length) lines.push(`✗ Όχι: ${miss.map((p) => `#${p.rank} ${p.home} – ${p.away}${sc(p)}`).join(' · ')}`);
+  if (st.pending) lines.push(`⏳ Χωρίς σκορ ακόμη: ${st.picks.filter((p) => p.status === 'pending').map((p) => `${p.home} – ${p.away}`).join(' · ')}`);
+  return { title: `Draw Signals: ήρθαν ${st.hits}/${st.settled} Χ το Σ/Κ`, message: lines.join('\n') };
+}
