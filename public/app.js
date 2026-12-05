@@ -4,6 +4,7 @@ import { weekendDist, lossProb, longestStreak, simulate } from './variance.js';
 import { allocate, summary as stakeSummary, rankMatches, compareN, rateAt } from './stake.js';
 import { CRIT_BY_KEY, critFromOdds, critSnapshot, analyzeAll, rangeLabel, ratingCrit } from './criteria.js';
 import { XG_LINKS } from './xg-leagues.js';
+import { liveTargets, applyLive, espnScoreboardUrl, parseScoreboard, matchEspn } from './espn.js';
 import { compareBooks, allBookNames } from './books.js';
 import { matchStakes, STAKES_BACKTEST } from './motivation.js';
 import { liveIndicators, AVG_SRC } from './indicators.js';
@@ -132,6 +133,37 @@ async function loadData({ manual = false } = {}) {
     if (manual) setTimeout(() => (btn.textContent = '↻ Ανανέωση'), 1800);
   }
   syncClosing();
+  render();
+  liveScores();
+}
+
+/**
+ * Σκορ κατευθείαν από το ESPN, από το κινητό: το GitHub συχνά καθυστερεί ή παραλείπει τα προγραμματισμένα
+ * τρεξίματα, οπότε ένας αγώνας που τελείωσε μπορεί να μείνει ώρες χωρίς σκορ. Μόνο στη μνήμη (προσωρινό):
+ * το επίσημο σκορ από το GitHub το αντικαθιστά. Αν το ESPN δεν απαντά, δεν αλλάζει τίποτα.
+ */
+async function liveScores() {
+  // Σήματα (paper), ιστορικό μοντέλου και ό,τι έχεις στο Ημερολόγιο
+  const bets = state.bets.filter((b) => b.key && b.league && !officialResult(b)).map((b) => ({ key: b.key, league: b.league, home: b.home, away: b.away, kickoff: b.kickoff }));
+  const groups = liveTargets(state.paper, { entries: [...(state.history?.entries || []), ...bets] }, Date.now());
+  if (!groups.length || !navigator.onLine) return;
+  const scores = {}, found = [];
+  await Promise.all(groups.map(async (g) => {
+    try {
+      const r = await fetch(espnScoreboardUrl(g.league, g.day), { cache: 'no-store' });
+      if (!r.ok) return;
+      for (const { target, ev } of matchEspn(parseScoreboard(await r.json()), g.targets)) { scores[target.key] = { hg: ev.hg, ag: ev.ag }; found.push({ target, ev }); }
+    } catch {}
+  }));
+  if (!found.length) return;
+  applyLive(state.paper, state.history, scores);
+  // και στα αποτελέσματα του πρωταθλήματος: Ημερολόγιο, «Αποτελέσματα», προφίλ ομάδων
+  for (const { target: t, ev } of found) {
+    const L = state.data?.leagues?.find((l) => l.code === t.league);
+    if (L && !L.results.some((x) => x.home === t.home && x.away === t.away && String(x.kickoff).slice(0, 10) === String(t.kickoff).slice(0, 10))) {
+      L.results.push({ kickoff: t.kickoff, home: t.home, away: t.away, hg: ev.hg, ag: ev.ag, source: 'espn-live' });
+    }
+  }
   render();
 }
 
@@ -1098,7 +1130,7 @@ function renderPaper() {
 
 // ---------- Πόσα Χ ήρθαν (όλα τα προτεινόμενα, ανεξάρτητα από το αν παίχτηκαν) ----------
 const PAPER_EDIT_URL = 'https://github.com/pxrissafidis-hash/draw-signals/edit/main/public/paper.json';
-const srcName = (r) => (!r?.source ? '' : r.source === 'auto' ? 'football-data' : r.source === 'espn' ? 'ESPN' : r.source === 'local' ? 'δική σου δήλωση' : r.source);
+const srcName = (r) => (!r?.source ? '' : r.source === 'auto' ? 'football-data' : r.source === 'espn' ? 'ESPN' : r.source === 'espn-live' ? 'ESPN, προσωρινό' : r.source === 'local' ? 'δική σου δήλωση' : r.source);
 const rateTxt = (t) => (t.settled ? `${t.hits}/${t.settled} (${fmtPct(t.rate)})` : '—');
 /** Σύντομη ένδειξη για τη στενή στήλη: πριν τη σέντρα η ώρα φαίνεται ήδη από κάτω. */
 function shortPending(kickoff) {
@@ -1156,7 +1188,7 @@ function renderHistory() {
   const localCount = entries.filter((e) => e.result?.source === 'local').length;
   const sig = historyStats(entries, ['FULL', 'STRONG']);
   const near = historyStats(entries, ['NEAR']);
-  const srcLabel = (r) => (!r?.source || r.source === 'auto' ? '' : r.source === 'espn' ? ' · σκορ ESPN' : r.source === 'local' ? ' · δική σου δήλωση' : ` · χειροκίνητα (${r.source})`);
+  const srcLabel = (r) => (!r?.source || r.source === 'auto' ? '' : r.source === 'espn' ? ' · σκορ ESPN' : r.source === 'espn-live' ? ' · σκορ ESPN (προσωρινό)' : r.source === 'local' ? ' · δική σου δήλωση' : ` · χειροκίνητα (${r.source})`);
   const row = (e) => {
     const p = entryProfit(e);
     const score = typeof e.result?.hg === 'number' ? `${e.result.hg}–${e.result.ag} ` : '';

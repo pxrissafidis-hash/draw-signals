@@ -113,3 +113,17 @@ test('ESPN: συμπληρώνει αποδόσεις μόνο όταν το foo
   assert.equal(fx.find((f) => f.home === 'Santander').odds.d, 3.7);
   assert.equal(fx.find((f) => f.home === 'Real Madrid').odds.d, null);
 });
+
+import { liveTargets, applyLive } from '../public/espn.js';
+test('σκορ από το κινητό: μόνο όσα τελείωσαν και δεν έχουν σκορ, μία ομάδα ανά πρωτάθλημα/ημέρα', () => {
+  const now = Date.parse('2026-12-05T18:30:00Z');
+  const pk = (home, kickoff, result) => ({ key: `I2|${home}|X|${kickoff.slice(0, 10)}`, league: 'I2', home, away: 'X', kickoff, ...(result ? { result } : {}) });
+  const paper = { weeks: [{ picks: [pk('Padova', '2026-12-05T16:15:00.000Z'), pk('Cesena', '2026-12-05T14:00:00.000Z', { hg: 0, ag: 2, source: 'espn' }), pk('Late', '2026-12-05T17:30:00.000Z'), pk('Entella', '2026-12-06T18:30:00.000Z')] }] };
+  const history = { entries: [pk('Padova', '2026-12-05T16:15:00.000Z'), { ...pk('Old', '2026-11-20T14:00:00.000Z') }] };
+  const g = liveTargets(paper, history, now);
+  assert.equal(g.length, 1); assert.equal(g[0].day, '20261205'); assert.deepEqual(g[0].targets.map((t) => t.home), ['Padova']);
+  const n = applyLive(paper, history, { [g[0].targets[0].key]: { hg: 1, ag: 1 } });
+  assert.equal(n, 2);
+  assert.deepEqual(paper.weeks[0].picks[0].result, { hg: 1, ag: 1, source: 'espn-live' });
+  assert.equal(paper.weeks[0].picks[1].result.source, 'espn'); // δεν αλλάζει υπάρχον σκορ
+});
