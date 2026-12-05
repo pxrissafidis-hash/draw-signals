@@ -1,5 +1,5 @@
 import { migrateBet, outcomeOf, betProfit, journalStats, groupStats, weekOf, weekLabel, validateBet, mergeBets, newId, parseNum, PICKS, STATUS_LABEL, betClv, clvStats } from './journal.js';
-import { paperStats, weekendWindow, freezeTime } from './paper.js';
+import { paperStats, weekendWindow, freezeTime, hitStats } from './paper.js';
 import { weekendDist, lossProb, longestStreak, simulate } from './variance.js';
 import { allocate, summary as stakeSummary, rankMatches, compareN, rateAt } from './stake.js';
 import { CRIT_BY_KEY, critFromOdds, critSnapshot, analyzeAll, rangeLabel, ratingCrit } from './criteria.js';
@@ -1096,10 +1096,61 @@ function renderPaper() {
     </section>`;
 }
 
+// ---------- Πόσα Χ ήρθαν (όλα τα προτεινόμενα, ανεξάρτητα από το αν παίχτηκαν) ----------
+const PAPER_EDIT_URL = 'https://github.com/pxrissafidis-hash/draw-signals/edit/main/public/paper.json';
+const srcName = (r) => (!r?.source ? '' : r.source === 'auto' ? 'football-data' : r.source === 'espn' ? 'ESPN' : r.source === 'local' ? 'δική σου δήλωση' : r.source);
+const rateTxt = (t) => (t.settled ? `${t.hits}/${t.settled} (${fmtPct(t.rate)})` : '—');
+/** Σύντομη ένδειξη για τη στενή στήλη: πριν τη σέντρα η ώρα φαίνεται ήδη από κάτω. */
+function shortPending(kickoff) {
+  const t = Date.parse(kickoff), now = Date.now();
+  if (!(t <= now)) return '🕒';
+  return now - t < 2.2 * 3600e3 ? '⚽ παίζεται' : '⌛ αναμονή';
+}
+function renderHits() {
+  const pp = state.paper;
+  if (!pp?.weeks?.length) return '';
+  const played = new Set(state.bets.filter((b) => b.key).map((b) => b.key));
+  const st = hitStats(pp.weeks, { manual: state.manual, played });
+  const vs = (t) => (t.settled ? `<span class="muted">αγορά ${fmtPct(t.expRate)}</span>` : '');
+  const bandRows = st.bands.map((b) => `<tr><td>${esc(b.label)}</td><td><b>${esc(rateTxt(b))}</b></td><td>${vs(b)}</td></tr>`).join('');
+  const lgRows = st.leagues.map((l) => `<tr><td>${esc(l.flag || '')} ${esc(l.leagueName || l.league)}</td><td><b>${esc(rateTxt(l))}</b></td><td>${vs(l)}</td></tr>`).join('');
+  const weekRow = (w, i) => {
+    const head = w.settled ? `<b>${w.hits}/${w.settled} Χ</b>${w.pending ? ` · ${w.pending} εκκρεμούν` : ''}` : `${w.pending} ματς, εκκρεμούν`;
+    const drawsLine = w.draws.length ? `<p class="small hits-line">✓ Ήρθαν Χ: ${w.draws.map((p) => `<b>#${p.rank}</b> ${esc(p.home)} – ${esc(p.away)}`).join(' · ')}</p>` : w.settled ? '<p class="small muted hits-line">Κανένα Χ ακόμη.</p>' : '';
+    const picks = w.picks.map((p) => {
+      const score = typeof p.result?.hg === 'number' ? `${p.result.hg}–${p.result.ag}` : p.status === 'void' ? 'αναβολή' : p.local ? (p.status === 'won' ? 'Χ' : 'όχι Χ') : shortPending(p.kickoff);
+      const canDeclare = Date.parse(p.kickoff) < Date.now() - 2.2 * 3600e3 && (p.status === 'pending' || p.local);
+      return `<li class="paper-pick${p.status === 'won' ? ' hit' : ''}"><span class="pk-ico ${p.status}">${PICK_ICON[p.status]}</span>
+        <div><div class="teams"><span class="rank-no">#${p.rank}</span> ${esc(p.flag || '')} ${esc(p.home)} – ${esc(p.away)}${p.played ? ' <span class="played-tag" title="Το έπαιξες (Ημερολόγιο)">🎟 έπαιξες</span>' : ''}</div>
+        <div class="muted small">${esc(fmtKick(p.kickoff))} · Χ @ ${esc(fmtNum(p.odds))}${p.result && srcName(p.result) ? ` · σκορ: ${esc(srcName(p.result))}` : ''}</div>
+        ${canDeclare ? scoreBtn(p) : ''}</div>
+        <span class="small pk-res">${esc(score)}</span></li>`;
+    }).join('');
+    return `<details class="jgroup paper-week" ${i === 0 ? 'open' : ''}><summary><h3>${esc(weekLabel(w.week))}</h3><span class="small pw-sum">${head}</span></summary>
+      ${drawsLine}<ul class="paper-picks">${picks || '<li class="muted small">Δεν υπήρχε κανένα σήμα τη στιγμή του κλειδώματος.</li>'}</ul></details>`;
+  };
+  const local = st.weeks.some((w) => w.picks.some((p) => p.local));
+  return `<section class="summary hits"><h2>Πόσα Χ ήρθαν</h2>
+      <p class="muted small">Όλα τα σήματα που κλείδωσαν την Παρασκευή, με τη σειρά κατάταξης, είτε τα έπαιξες είτε όχι (🎟 = το έπαιξες). Τα σκορ έρχονται μόνα τους από το ESPN λίγο μετά τη λήξη και επιβεβαιώνονται από το football-data.co.uk. Όταν κλείσει το Σ/Κ έρχεται και σύνοψη στο κινητό.</p>
+      <div class="kpis">
+        ${kpi('Χ ήρθαν', st.settled ? `${st.hits}/${st.settled}` : '—')}
+        ${kpi('Ποσοστό', st.settled ? fmtPct(st.rate) : '—', st.settled ? (st.rate >= st.expRate ? 'lv-pass' : 'lv-fail') : '')}
+        ${kpi('Η αγορά περίμενε', st.settled ? fmtPct(st.expRate) : '—')}
+        ${kpi('Εκκρεμούν', `${st.pending}`)}
+      </div>
+      ${st.settled ? `<div class="hits-tables"><table class="hits-tbl"><caption class="small muted">Ανά θέση κατάταξης</caption>${bandRows}</table>
+        <table class="hits-tbl"><caption class="small muted">Ανά πρωτάθλημα</caption>${lgRows}</table></div>
+        ${st.settled < 100 ? `<p class="muted small">Με ${st.settled} ματς η διαφορά από την αγορά είναι κυρίως τύχη. Θέλει 150+ για συμπέρασμα.</p>` : ''}` : ''}
+      ${st.weeks.map(weekRow).join('')}
+      ${local ? '<p class="muted small">Περιλαμβάνει δικές σου δηλώσεις σκορ (μόνο σε αυτό το κινητό). Το επίσημο σκορ τις αντικαθιστά όταν έρθει.</p>' : ''}
+      <p class="muted small">Λάθος ή αργεί κάποιο σκορ; Πάτα «✎ Δήλωσε σκορ», ή πέρασέ το για όλους στο <a href="${esc(PAPER_EDIT_URL)}" target="_blank" rel="noopener">paper.json</a> ως <code>"result": {"hg": 1, "ag": 1, "source": "χρήστης"}</code>.</p>
+    </section>`;
+}
+
 function renderHistory() {
   const box = $('#view-history');
   const h = state.history;
-  if (!h || !h.entries?.length) { box.innerHTML = renderPaper() + '<div class="empty">Δεν υπάρχει ακόμα ιστορικό μοντέλου. Καταγράφεται αυτόματα από κάθε λήψη.</div>'; return; }
+  if (!h || !h.entries?.length) { box.innerHTML = renderHits() + renderPaper() + '<div class="empty">Δεν υπάρχει ακόμα ιστορικό μοντέλου. Καταγράφεται αυτόματα από κάθε λήψη.</div>'; return; }
   // Τοπικές δηλώσεις μετράνε μόνο όσο δεν υπάρχει επίσημο σκορ
   const entries = h.entries.map((e) => (resultIsDraw(e.result) == null && state.manual[e.key] ? { ...e, result: { ...state.manual[e.key], source: 'local' } } : e));
   const localCount = entries.filter((e) => e.result?.source === 'local').length;
@@ -1118,7 +1169,7 @@ function renderHistory() {
       ${betButton({ key: e.key, league: e.league, leagueName: e.leagueName, flag: e.flag, home: e.home, away: e.away, kickoff: e.kickoff, odds: e.odds.d, pX: e.pX })}</div>
       <div class="hist-res">${res}<span class="muted small">${p == null ? '' : (p >= 0 ? '+' : '') + p.toFixed(2) + ' μον.'}</span>${canDeclare ? scoreBtn(e) : ''}</div></li>`;
   };
-  box.innerHTML = `${renderPaper()}
+  box.innerHTML = `${renderHits()}${renderPaper()}
     <section class="summary"><h2>Πώς πάει το μοντέλο</h2>
       <p class="muted small">1 μονάδα στο Χ σε κάθε αγώνα, με την απόδοση πριν τη σέντρα. Μετράει πάντα με τα προεπιλεγμένα όρια, ανεξάρτητα από τις δικές σου ρυθμίσεις.</p>
       ${statBox('Σήματα (FULL + STRONG)', sig)}

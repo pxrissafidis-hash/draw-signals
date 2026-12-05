@@ -15,6 +15,7 @@ import { bestX } from '../public/books.js';
 import { priority } from '../public/stake.js';
 import { stakesCount } from '../public/indicators.js';
 import { critSnapshot } from '../public/criteria.js';
+import { weekClosed, weekSummaryText } from '../public/paper.js';
 
 export const MIN_RISE = 0.05;
 const AHEAD_DAYS = 8;
@@ -178,6 +179,25 @@ export async function seasonNotice({ prev, data, now = new Date(), topic = '', s
   } catch (e) { console.log(`ntfy σφάλμα (νέα σεζόν): ${e.message || e}`); return { season: old, sent: false }; }
 }
 
+/**
+ * Σύνοψη Σαββατοκύριακου: ΕΝΑ μήνυμα όταν όλα τα σήματα που κλείδωσαν την Παρασκευή έχουν σκορ
+ * (ή το αργότερο την Τετάρτη): πόσα Χ ήρθαν και ποια. Επιστρέφει τη λίστα των Σ/Κ που έχουν σταλεί.
+ */
+export async function paperNotice({ prev, paper, now = new Date(), topic = '', send }) {
+  const sent = Array.isArray(prev?.paperSent) ? [...prev.paperSent] : [];
+  if (!topic || isQuiet(now)) return { paperSent: sent, sentNow: [] };
+  const recent = +new Date(now) - 14 * 864e5;
+  const sentNow = [];
+  for (const w of paper?.weeks || []) {
+    if (sent.includes(w.week) || Date.parse(`${w.to}T00:00:00Z`) < recent || !weekClosed(w, now)) continue;
+    try {
+      await send({ topic, ...weekSummaryText(w), tags: ['soccer', 'bar_chart'], priority: 3, click: APP_URL });
+      sent.push(w.week); sentNow.push(w.week);
+    } catch (e) { console.log(`ntfy σφάλμα (σύνοψη Σ/Κ): ${e.message || e}`); }
+  }
+  return { paperSent: sent.slice(-30), sentNow };
+}
+
 async function ntfySend(msg) {
   const res = await fetch('https://ntfy.sh/', { method: 'POST', headers: { 'Content-Type': 'application/json' }, body: JSON.stringify(msg) });
   if (!res.ok) throw new Error(`HTTP ${res.status}`);
@@ -195,6 +215,11 @@ if (process.argv[1] && fileURLToPath(import.meta.url) === path.resolve(process.a
   const { out, events, push } = await run({ prev, data, topic, send: ntfySend, table });
   const sn = await seasonNotice({ prev, data, topic, send: ntfySend });
   out.season = sn.season;
+  let paper = null;
+  try { paper = JSON.parse(await readFile(path.join(dir, 'paper.json'), 'utf8')); } catch {}
+  const pn = await paperNotice({ prev, paper, topic, send: ntfySend });
+  out.paperSent = pn.paperSent;
+  if (pn.sentNow.length) console.log(`Σύνοψη Σ/Κ στάλθηκε: ${pn.sentNow.join(', ')}`);
   if (sn.sent) console.log(`Ειδοποίηση νέας σεζόν ${data.season}: στάλθηκε`);
   await writeFile(path.join(dir, 'alerts.json'), JSON.stringify(out, null, 1));
   console.log(`Ειδοποιήσεις: ${events.length} αλλαγές · αποστολή: ${{ none: 'τίποτα για αποστολή', sent: 'στάλθηκε', welcome: 'στάλθηκε μήνυμα ενεργοποίησης', off: 'δεν έχει ρυθμιστεί NTFY_TOPIC', quiet: 'ώρες ησυχίας, αργότερα', error: 'σφάλμα, ξανά την επόμενη φορά' }[push]}`);
