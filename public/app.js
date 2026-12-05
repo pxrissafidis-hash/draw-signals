@@ -4,6 +4,7 @@ import { weekendDist, lossProb, longestStreak, simulate } from './variance.js';
 import { allocate, summary as stakeSummary, rankMatches, compareN, rateAt } from './stake.js';
 import { CRIT_BY_KEY, critFromOdds, critSnapshot, analyzeAll, rangeLabel, ratingCrit } from './criteria.js';
 import { XG_LINKS } from './xg-leagues.js';
+import { liveTargets, applyLive, espnScoreboardUrl, parseScoreboard, matchEspn } from './espn.js';
 import { compareBooks, allBookNames } from './books.js';
 import { matchStakes, STAKES_BACKTEST } from './motivation.js';
 import { liveIndicators, AVG_SRC } from './indicators.js';
@@ -133,6 +134,26 @@ async function loadData({ manual = false } = {}) {
   }
   syncClosing();
   render();
+  liveScores();
+}
+
+/**
+ * Σκορ κατευθείαν από το ESPN, από το κινητό: το GitHub συχνά καθυστερεί ή παραλείπει τα προγραμματισμένα
+ * τρεξίματα, οπότε ένας αγώνας που τελείωσε μπορεί να μείνει ώρες χωρίς σκορ. Μόνο στη μνήμη (προσωρινό):
+ * το επίσημο σκορ από το GitHub το αντικαθιστά. Αν το ESPN δεν απαντά, δεν αλλάζει τίποτα.
+ */
+async function liveScores() {
+  const groups = liveTargets(state.paper, state.history, Date.now());
+  if (!groups.length || !navigator.onLine) return;
+  const scores = {};
+  await Promise.all(groups.map(async (g) => {
+    try {
+      const r = await fetch(espnScoreboardUrl(g.league, g.day), { cache: 'no-store' });
+      if (!r.ok) return;
+      for (const { target, ev } of matchEspn(parseScoreboard(await r.json()), g.targets)) scores[target.key] = { hg: ev.hg, ag: ev.ag };
+    } catch {}
+  }));
+  if (applyLive(state.paper, state.history, scores)) render();
 }
 
 // ---------- Render ----------
@@ -1098,7 +1119,7 @@ function renderPaper() {
 
 // ---------- Πόσα Χ ήρθαν (όλα τα προτεινόμενα, ανεξάρτητα από το αν παίχτηκαν) ----------
 const PAPER_EDIT_URL = 'https://github.com/pxrissafidis-hash/draw-signals/edit/main/public/paper.json';
-const srcName = (r) => (!r?.source ? '' : r.source === 'auto' ? 'football-data' : r.source === 'espn' ? 'ESPN' : r.source === 'local' ? 'δική σου δήλωση' : r.source);
+const srcName = (r) => (!r?.source ? '' : r.source === 'auto' ? 'football-data' : r.source === 'espn' ? 'ESPN' : r.source === 'espn-live' ? 'ESPN, προσωρινό' : r.source === 'local' ? 'δική σου δήλωση' : r.source);
 const rateTxt = (t) => (t.settled ? `${t.hits}/${t.settled} (${fmtPct(t.rate)})` : '—');
 /** Σύντομη ένδειξη για τη στενή στήλη: πριν τη σέντρα η ώρα φαίνεται ήδη από κάτω. */
 function shortPending(kickoff) {
@@ -1156,7 +1177,7 @@ function renderHistory() {
   const localCount = entries.filter((e) => e.result?.source === 'local').length;
   const sig = historyStats(entries, ['FULL', 'STRONG']);
   const near = historyStats(entries, ['NEAR']);
-  const srcLabel = (r) => (!r?.source || r.source === 'auto' ? '' : r.source === 'espn' ? ' · σκορ ESPN' : r.source === 'local' ? ' · δική σου δήλωση' : ` · χειροκίνητα (${r.source})`);
+  const srcLabel = (r) => (!r?.source || r.source === 'auto' ? '' : r.source === 'espn' ? ' · σκορ ESPN' : r.source === 'espn-live' ? ' · σκορ ESPN (προσωρινό)' : r.source === 'local' ? ' · δική σου δήλωση' : ` · χειροκίνητα (${r.source})`);
   const row = (e) => {
     const p = entryProfit(e);
     const score = typeof e.result?.hg === 'number' ? `${e.result.hg}–${e.result.ag} ` : '';
