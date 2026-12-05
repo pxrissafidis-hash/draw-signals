@@ -143,17 +143,28 @@ async function loadData({ manual = false } = {}) {
  * το επίσημο σκορ από το GitHub το αντικαθιστά. Αν το ESPN δεν απαντά, δεν αλλάζει τίποτα.
  */
 async function liveScores() {
-  const groups = liveTargets(state.paper, state.history, Date.now());
+  // Σήματα (paper), ιστορικό μοντέλου και ό,τι έχεις στο Ημερολόγιο
+  const bets = state.bets.filter((b) => b.key && b.league && !officialResult(b)).map((b) => ({ key: b.key, league: b.league, home: b.home, away: b.away, kickoff: b.kickoff }));
+  const groups = liveTargets(state.paper, { entries: [...(state.history?.entries || []), ...bets] }, Date.now());
   if (!groups.length || !navigator.onLine) return;
-  const scores = {};
+  const scores = {}, found = [];
   await Promise.all(groups.map(async (g) => {
     try {
       const r = await fetch(espnScoreboardUrl(g.league, g.day), { cache: 'no-store' });
       if (!r.ok) return;
-      for (const { target, ev } of matchEspn(parseScoreboard(await r.json()), g.targets)) scores[target.key] = { hg: ev.hg, ag: ev.ag };
+      for (const { target, ev } of matchEspn(parseScoreboard(await r.json()), g.targets)) { scores[target.key] = { hg: ev.hg, ag: ev.ag }; found.push({ target, ev }); }
     } catch {}
   }));
-  if (applyLive(state.paper, state.history, scores)) render();
+  if (!found.length) return;
+  applyLive(state.paper, state.history, scores);
+  // και στα αποτελέσματα του πρωταθλήματος: Ημερολόγιο, «Αποτελέσματα», προφίλ ομάδων
+  for (const { target: t, ev } of found) {
+    const L = state.data?.leagues?.find((l) => l.code === t.league);
+    if (L && !L.results.some((x) => x.home === t.home && x.away === t.away && String(x.kickoff).slice(0, 10) === String(t.kickoff).slice(0, 10))) {
+      L.results.push({ kickoff: t.kickoff, home: t.home, away: t.away, hg: ev.hg, ag: ev.ag, source: 'espn-live' });
+    }
+  }
+  render();
 }
 
 // ---------- Render ----------
