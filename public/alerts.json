@@ -1,5 +1,5 @@
 {
- "updatedAt": "2026-12-04T22:16:41.506Z",
+ "updatedAt": "2026-12-05T03:47:29.203Z",
  "push": "quiet",
  "topicSet": true,
  "state": {
@@ -102,6 +102,42 @@
    "sentSignal": "STRONG",
    "sentBest": 3.35
   },
+  "SP1|Levante|Alaves|2026-12-12": {
+   "signal": "STRONG",
+   "best": 3.35,
+   "book": "DraftKings",
+   "kickoff": "2026-12-12T13:00:00.000Z",
+   "score": 0.29268432360858393,
+   "sentSignal": null,
+   "sentBest": null
+  },
+  "SP1|Villarreal|Vallecano|2026-12-12": {
+   "signal": "NONE",
+   "best": 4.3,
+   "book": "DraftKings",
+   "kickoff": "2026-12-12T15:15:00.000Z",
+   "score": null,
+   "sentSignal": null,
+   "sentBest": null
+  },
+  "SP1|Malaga|Barcelona|2026-12-12": {
+   "signal": "NONE",
+   "best": 9,
+   "book": "DraftKings",
+   "kickoff": "2026-12-12T17:30:00.000Z",
+   "score": null,
+   "sentSignal": null,
+   "sentBest": null
+  },
+  "SP1|Betis|Santander|2026-12-12": {
+   "signal": "NONE",
+   "best": 5.5,
+   "book": "DraftKings",
+   "kickoff": "2026-12-12T20:00:00.000Z",
+   "score": null,
+   "sentSignal": null,
+   "sentBest": null
+  },
   "I1|Monza|Como|2026-12-05": {
    "signal": "NONE",
    "best": 5.25,
@@ -188,6 +224,33 @@
    "best": 3.65,
    "book": "DraftKings",
    "kickoff": "2026-12-11T19:45:00.000Z",
+   "score": null,
+   "sentSignal": null,
+   "sentBest": null
+  },
+  "I1|Cagliari|Venezia|2026-12-12": {
+   "signal": "NONE",
+   "best": 3.15,
+   "book": "DraftKings",
+   "kickoff": "2026-12-12T14:00:00.000Z",
+   "score": null,
+   "sentSignal": null,
+   "sentBest": null
+  },
+  "I1|Lecce|Sassuolo|2026-12-12": {
+   "signal": "NONE",
+   "best": 3.4,
+   "book": "DraftKings",
+   "kickoff": "2026-12-12T17:00:00.000Z",
+   "score": null,
+   "sentSignal": null,
+   "sentBest": null
+  },
+  "I1|Como|Bologna|2026-12-12": {
+   "signal": "NONE",
+   "best": 4,
+   "book": "DraftKings",
+   "kickoff": "2026-12-12T19:45:00.000Z",
    "score": null,
    "sentSignal": null,
    "sentBest": null
@@ -282,9 +345,45 @@
    "sentSignal": null,
    "sentBest": null
   },
+  "E0|Fulham|Brentford|2026-12-12": {
+   "signal": "NONE",
+   "best": 3.6,
+   "book": "DraftKings",
+   "kickoff": "2026-12-12T15:00:00.000Z",
+   "score": null,
+   "sentSignal": null,
+   "sentBest": null
+  },
+  "E0|Ipswich|Newcastle|2026-12-12": {
+   "signal": "NONE",
+   "best": 3.6,
+   "book": "DraftKings",
+   "kickoff": "2026-12-12T15:00:00.000Z",
+   "score": null,
+   "sentSignal": null,
+   "sentBest": null
+  },
+  "E0|Liverpool|Leeds|2026-12-12": {
+   "signal": "NONE",
+   "best": 4.1,
+   "book": "DraftKings",
+   "kickoff": "2026-12-12T15:00:00.000Z",
+   "score": null,
+   "sentSignal": null,
+   "sentBest": null
+  },
+  "E0|Man City|Chelsea|2026-12-12": {
+   "signal": "NONE",
+   "best": 4.8,
+   "book": "DraftKings",
+   "kickoff": "2026-12-12T17:30:00.000Z",
+   "score": null,
+   "sentSignal": null,
+   "sentBest": null
+  },
   "F1|Lille|Auxerre|2026-12-05": {
    "signal": "NONE",
-   "best": 4.6,
+   "best": 4.7,
    "book": "DraftKings",
    "kickoff": "2026-12-05T16:15:00.000Z",
    "score": null,
@@ -356,9 +455,54 @@
   },
   "F1|Auxerre|Toulouse|2026-12-11": {
    "signal": "NONE",
-   "best": 3.55,
+   "best": 3.65,
    "book": "DraftKings",
    "kickoff": "2026-12-11T19:45:00.000Z",
+   "score": null,
+   "sentSignal": null,
+   "sentBest": null
+  },
+  "F1|Paris SG|Paris FC|2026-12-12": {
+   "signal": "NONE",
+   "best": 5,
+   "book": "DraftKings",
+   "kickoff": "2026-12-12T16:15:00.000Z",
+   "score": null,
+   "sentSignal": null,
+   "sentBest": null
+  },
+  "F1|Angers|Strasbourg|2026-12-12": {
+   "signal": "NONE",
+   "best": 3.8,
+   "book": "DraftKings",
+   "kickoff": "2026-12-12T19:45:00.000Z",
+   "score": null,
+   "sentSignal": null,
+   "sentBest": null
+  },
+  "F1|Brest|Troyes|2026-12-12": {
+   "signal": "NONE",
+   "best": 3.7,
+   "book": "DraftKings",
+   "kickoff": "2026-12-12T19:45:00.000Z",
+   "score": null,
+   "sentSignal": null,
+   "sentBest": null
+  },
+  "F1|Le Havre|Le Mans|2026-12-12": {
+   "signal": "NONE",
+   "best": 3.5,
+   "book": "DraftKings",
+   "kickoff": "2026-12-12T19:45:00.000Z",
+   "score": null,
+   "sentSignal": null,
+   "sentBest": null
+  },
+  "F1|Nice|Lens|2026-12-12": {
+   "signal": "NONE",
+   "best": 3.45,
+   "book": "DraftKings",
+   "kickoff": "2026-12-12T19:45:00.000Z",
    "score": null,
    "sentSignal": null,
    "sentBest": null
@@ -417,6 +561,33 @@
    "sentSignal": "STRONG",
    "sentBest": 3.15
   },
+  "G1|Kalamata|Panetolikos|2026-12-12": {
+   "signal": "NONE",
+   "best": null,
+   "book": null,
+   "kickoff": "2026-12-12T15:00:00.000Z",
+   "score": null,
+   "sentSignal": null,
+   "sentBest": null
+  },
+  "G1|Iraklis|Aris|2026-12-12": {
+   "signal": "NONE",
+   "best": null,
+   "book": null,
+   "kickoff": "2026-12-12T15:30:00.000Z",
+   "score": null,
+   "sentSignal": null,
+   "sentBest": null
+  },
+  "G1|Levadeiakos|Asteras Tripolis|2026-12-12": {
+   "signal": "NONE",
+   "best": null,
+   "book": null,
+   "kickoff": "2026-12-12T17:30:00.000Z",
+   "score": null,
+   "sentSignal": null,
+   "sentBest": null
+  },
   "I2|Cesena|Carrarese|2026-12-05": {
    "signal": "NONE",
    "best": 3.2,
@@ -437,8 +608,8 @@
   },
   "I2|Modena|Arezzo|2026-12-05": {
    "signal": "NONE",
-   "best": 4.75,
-   "book": "καλύτερη αγοράς",
+   "best": 4.9,
+   "book": "DraftKings",
    "kickoff": "2026-12-05T14:00:00.000Z",
    "score": null,
    "sentSignal": null,
@@ -588,6 +759,51 @@
    "sentSignal": null,
    "sentBest": null
   },
+  "I2|Juve Stabia|Padova|2026-12-12": {
+   "signal": "NONE",
+   "best": null,
+   "book": null,
+   "kickoff": "2026-12-12T14:00:00.000Z",
+   "score": null,
+   "sentSignal": null,
+   "sentBest": null
+  },
+  "I2|Mantova|Benevento|2026-12-12": {
+   "signal": "NONE",
+   "best": null,
+   "book": null,
+   "kickoff": "2026-12-12T14:00:00.000Z",
+   "score": null,
+   "sentSignal": null,
+   "sentBest": null
+  },
+  "I2|Pisa|Ascoli|2026-12-12": {
+   "signal": "NONE",
+   "best": null,
+   "book": null,
+   "kickoff": "2026-12-12T14:00:00.000Z",
+   "score": null,
+   "sentSignal": null,
+   "sentBest": null
+  },
+  "I2|Cesena|Palermo|2026-12-12": {
+   "signal": "NONE",
+   "best": null,
+   "book": null,
+   "kickoff": "2026-12-12T16:15:00.000Z",
+   "score": null,
+   "sentSignal": null,
+   "sentBest": null
+  },
+  "I2|Sampdoria|Vicenza|2026-12-12": {
+   "signal": "NONE",
+   "best": null,
+   "book": null,
+   "kickoff": "2026-12-12T18:30:00.000Z",
+   "score": null,
+   "sentSignal": null,
+   "sentBest": null
+  },
   "SP2|Sociedad B|Leganes|2026-12-05": {
    "signal": "NONE",
    "best": 3.5,
@@ -723,6 +939,42 @@
    "sentSignal": null,
    "sentBest": null
   },
+  "SP2|Leganes|Ceuta|2026-12-12": {
+   "signal": "NONE",
+   "best": null,
+   "book": null,
+   "kickoff": "2026-12-12T13:00:00.000Z",
+   "score": null,
+   "sentSignal": null,
+   "sentBest": null
+  },
+  "SP2|Cadiz|Sabadell|2026-12-12": {
+   "signal": "NONE",
+   "best": null,
+   "book": null,
+   "kickoff": "2026-12-12T15:15:00.000Z",
+   "score": null,
+   "sentSignal": null,
+   "sentBest": null
+  },
+  "SP2|Oviedo|Sociedad B|2026-12-12": {
+   "signal": "NONE",
+   "best": null,
+   "book": null,
+   "kickoff": "2026-12-12T17:30:00.000Z",
+   "score": null,
+   "sentSignal": null,
+   "sentBest": null
+  },
+  "SP2|Las Palmas|Celta B|2026-12-12": {
+   "signal": "NONE",
+   "best": null,
+   "book": null,
+   "kickoff": "2026-12-12T20:00:00.000Z",
+   "score": null,
+   "sentSignal": null,
+   "sentBest": null
+  },
   "SC1|Morton|Inverness C|2026-12-05": {
    "signal": "NONE",
    "best": 4,
@@ -764,6 +1016,42 @@
    "best": null,
    "book": null,
    "kickoff": "2026-12-11T19:30:00.000Z",
+   "score": null,
+   "sentSignal": null,
+   "sentBest": null
+  },
+  "SC1|Ayr|Livingston|2026-12-12": {
+   "signal": "NONE",
+   "best": null,
+   "book": null,
+   "kickoff": "2026-12-12T15:00:00.000Z",
+   "score": null,
+   "sentSignal": null,
+   "sentBest": null
+  },
+  "SC1|Dunfermline|Stenhousemuir|2026-12-12": {
+   "signal": "NONE",
+   "best": null,
+   "book": null,
+   "kickoff": "2026-12-12T15:00:00.000Z",
+   "score": null,
+   "sentSignal": null,
+   "sentBest": null
+  },
+  "SC1|Inverness C|Queens Park|2026-12-12": {
+   "signal": "NONE",
+   "best": null,
+   "book": null,
+   "kickoff": "2026-12-12T15:00:00.000Z",
+   "score": null,
+   "sentSignal": null,
+   "sentBest": null
+  },
+  "SC1|Raith Rvs|Morton|2026-12-12": {
+   "signal": "NONE",
+   "best": null,
+   "book": null,
+   "kickoff": "2026-12-12T15:00:00.000Z",
    "score": null,
    "sentSignal": null,
    "sentBest": null
@@ -836,6 +1124,33 @@
    "best": null,
    "book": null,
    "kickoff": "2026-12-11T19:00:00.000Z",
+   "score": null,
+   "sentSignal": null,
+   "sentBest": null
+  },
+  "F2|Pau FC|St Etienne|2026-12-12": {
+   "signal": "NONE",
+   "best": null,
+   "book": null,
+   "kickoff": "2026-12-12T13:00:00.000Z",
+   "score": null,
+   "sentSignal": null,
+   "sentBest": null
+  },
+  "F2|Red Star|Grenoble|2026-12-12": {
+   "signal": "NONE",
+   "best": null,
+   "book": null,
+   "kickoff": "2026-12-12T13:00:00.000Z",
+   "score": null,
+   "sentSignal": null,
+   "sentBest": null
+  },
+  "F2|Metz|Reims|2026-12-12": {
+   "signal": "NONE",
+   "best": null,
+   "book": null,
+   "kickoff": "2026-12-12T19:00:00.000Z",
    "score": null,
    "sentSignal": null,
    "sentBest": null

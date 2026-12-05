@@ -1,7 +1,151 @@
 {
- "updatedAt": "2026-12-04T22:16:28.893Z",
+ "updatedAt": "2026-12-05T03:47:13.734Z",
  "rules": "προεπιλεγμένα όρια",
  "entries": [
+  {
+   "key": "F1|Le Havre|Le Mans|2026-12-12",
+   "league": "F1",
+   "leagueName": "Ligue 1",
+   "flag": "🇫🇷",
+   "home": "Le Havre",
+   "away": "Le Mans",
+   "kickoff": "2026-12-12T19:45:00.000Z",
+   "kind": "NEAR",
+   "near": "under",
+   "odds": {
+    "h": 2.55,
+    "d": 3.5,
+    "a": 2.55,
+    "over": 1.69,
+    "under": 2.05,
+    "dMax": null,
+    "src": "DraftKings μέσω ESPN"
+   },
+   "pX": 0.26701570680628267,
+   "ev": null,
+   "recordedAt": "2026-12-05T03:47:13.734Z",
+   "result": null
+  },
+  {
+   "key": "I1|Lecce|Sassuolo|2026-12-12",
+   "league": "I1",
+   "leagueName": "Serie A",
+   "flag": "🇮🇹",
+   "home": "Lecce",
+   "away": "Sassuolo",
+   "kickoff": "2026-12-12T17:00:00.000Z",
+   "kind": "NEAR",
+   "near": "propensity",
+   "odds": {
+    "h": 2.6,
+    "d": 3.4,
+    "a": 2.4,
+    "over": 1.8,
+    "under": 1.95,
+    "dMax": null,
+    "src": "DraftKings μέσω ESPN"
+   },
+   "pX": 0.26850258175559377,
+   "ev": null,
+   "recordedAt": "2026-12-05T03:47:13.734Z",
+   "result": null
+  },
+  {
+   "key": "E0|Fulham|Brentford|2026-12-12",
+   "league": "E0",
+   "leagueName": "Premier League",
+   "flag": "🏴",
+   "home": "Fulham",
+   "away": "Brentford",
+   "kickoff": "2026-12-12T15:00:00.000Z",
+   "kind": "NEAR",
+   "near": "under",
+   "odds": {
+    "h": 2.5,
+    "d": 3.6,
+    "a": 2.6,
+    "over": 1.67,
+    "under": 2.15,
+    "dMax": null,
+    "src": "DraftKings μέσω ESPN"
+   },
+   "pX": 0.2614641995172969,
+   "ev": null,
+   "recordedAt": "2026-12-05T03:47:13.734Z",
+   "result": null
+  },
+  {
+   "key": "E0|Ipswich|Newcastle|2026-12-12",
+   "league": "E0",
+   "leagueName": "Premier League",
+   "flag": "🏴",
+   "home": "Ipswich",
+   "away": "Newcastle",
+   "kickoff": "2026-12-12T15:00:00.000Z",
+   "kind": "NEAR",
+   "near": "under",
+   "odds": {
+    "h": 3,
+    "d": 3.6,
+    "a": 2.25,
+    "over": 1.57,
+    "under": 2.35,
+    "dMax": null,
+    "src": "DraftKings μέσω ESPN"
+   },
+   "pX": 0.2631578947368421,
+   "ev": null,
+   "recordedAt": "2026-12-05T03:47:13.734Z",
+   "result": null
+  },
+  {
+   "key": "I1|Cagliari|Venezia|2026-12-12",
+   "league": "I1",
+   "leagueName": "Serie A",
+   "flag": "🇮🇹",
+   "home": "Cagliari",
+   "away": "Venezia",
+   "kickoff": "2026-12-12T14:00:00.000Z",
+   "kind": "NEAR",
+   "near": "propensity",
+   "odds": {
+    "h": 2.5,
+    "d": 3.15,
+    "a": 2.7,
+    "over": 1.91,
+    "under": 1.8,
+    "dMax": null,
+    "src": "DraftKings μέσω ESPN"
+   },
+   "pX": 0.29182879377431903,
+   "ev": null,
+   "recordedAt": "2026-12-05T03:47:13.734Z",
+   "result": null
+  },
+  {
+   "key": "SP1|Levante|Alaves|2026-12-12",
+   "league": "SP1",
+   "leagueName": "La Liga",
+   "flag": "🇪🇸",
+   "home": "Levante",
+   "away": "Alaves",
+   "kickoff": "2026-12-12T13:00:00.000Z",
+   "kind": "STRONG",
+   "near": null,
+   "odds": {
+    "h": 2.55,
+    "d": 3.35,
+    "a": 2.7,
+    "over": 1.87,
+    "under": 1.87,
+    "dMax": null,
+    "src": "DraftKings μέσω ESPN"
+   },
+   "pX": 0.28133619368679125,
+   "ev": null,
+   "recordedAt": "2026-12-05T03:47:13.734Z",
+   "result": null
+  },
   {
    "key": "SP1|Elche|Sevilla|2026-12-11",
    "league": "SP1",
@@ -23,7 +167,7 @@
    },
    "pX": 0.28265524625267663,
    "ev": null,
-   "recordedAt": "2026-12-04T22:16:28.893Z",
+   "recordedAt": "2026-12-05T03:47:13.734Z",
    "result": null
   },
   {
@@ -47,7 +191,7 @@
    },
    "pX": 0.2508551881413911,
    "ev": null,
-   "recordedAt": "2026-12-04T22:16:28.893Z",
+   "recordedAt": "2026-12-05T03:47:13.734Z",
    "result": null
   },
   {
@@ -61,17 +205,17 @@
    "kind": "NEAR",
    "near": "under",
    "odds": {
-    "h": 3.5,
-    "d": 3.55,
-    "a": 2,
-    "over": 1.74,
-    "under": 1.95,
+    "h": 3.75,
+    "d": 3.65,
+    "a": 1.91,
+    "over": 1.71,
+    "under": 2,
     "dMax": null,
     "src": "DraftKings μέσω ESPN"
    },
-   "pX": 0.2639019792648445,
+   "pX": 0.2574447819132685,
    "ev": null,
-   "recordedAt": "2026-12-04T22:16:28.893Z",
+   "recordedAt": "2026-12-05T03:47:13.734Z",
    "result": null
   },
   {
@@ -95,7 +239,7 @@
    },
    "pX": 0.26669167291822954,
    "ev": null,
-   "recordedAt": "2026-12-04T22:16:28.893Z",
+   "recordedAt": "2026-12-05T03:47:13.734Z",
    "result": null
   },
   {
@@ -119,7 +263,7 @@
    },
    "pX": 0.2924198541895536,
    "ev": null,
-   "recordedAt": "2026-12-04T22:16:28.893Z",
+   "recordedAt": "2026-12-05T03:47:13.734Z",
    "result": null
   },
   {
@@ -143,7 +287,7 @@
    },
    "pX": 0.28863162224899364,
    "ev": -0.04751564657832108,
-   "recordedAt": "2026-12-04T22:16:28.893Z",
+   "recordedAt": "2026-12-05T03:47:13.734Z",
    "result": null
   },
   {
@@ -167,7 +311,7 @@
    },
    "pX": 0.28380207059590773,
    "ev": -0.06345316703350456,
-   "recordedAt": "2026-12-04T22:16:28.893Z",
+   "recordedAt": "2026-12-05T03:47:13.734Z",
    "result": null
   },
   {
@@ -191,7 +335,7 @@
    },
    "pX": 0.3219319927850892,
    "ev": -0.03420402164473235,
-   "recordedAt": "2026-12-04T22:16:28.893Z",
+   "recordedAt": "2026-12-05T03:47:13.734Z",
    "result": null
   },
   {
@@ -215,7 +359,7 @@
    },
    "pX": 0.2739797515916919,
    "ev": -0.06846884458824753,
-   "recordedAt": "2026-12-04T22:16:28.893Z",
+   "recordedAt": "2026-12-05T03:47:13.734Z",
    "result": null
   },
   {
@@ -239,7 +383,7 @@
    },
    "pX": 0.28337226069825533,
    "ev": -0.03653431362593196,
-   "recordedAt": "2026-12-04T22:16:28.893Z",
+   "recordedAt": "2026-12-05T03:47:13.734Z",
    "result": null
   },
   {
@@ -263,7 +407,7 @@
    },
    "pX": 0.2945114135149483,
    "ev": -0.05756347675216533,
-   "recordedAt": "2026-12-04T22:16:28.893Z",
+   "recordedAt": "2026-12-05T03:47:13.734Z",
    "result": null
   },
   {
@@ -287,7 +431,7 @@
    },
    "pX": 0.275034208234855,
    "ev": -0.03738027117800735,
-   "recordedAt": "2026-12-04T22:16:28.893Z",
+   "recordedAt": "2026-12-05T03:47:13.734Z",
    "result": null
   },
   {
@@ -311,7 +455,7 @@
    },
    "pX": 0.28974166390106715,
    "ev": -0.04385250912647842,
-   "recordedAt": "2026-12-04T22:16:28.893Z",
+   "recordedAt": "2026-12-05T03:47:13.734Z",
    "result": null
   },
   {
@@ -335,7 +479,7 @@
    },
    "pX": 0.3010180500394704,
    "ev": -0.036742239873694627,
-   "recordedAt": "2026-12-04T22:16:28.893Z",
+   "recordedAt": "2026-12-05T03:47:13.734Z",
    "result": null
   },
   {
@@ -359,7 +503,7 @@
    },
    "pX": 0.2782632002144197,
    "ev": -0.02607879924953105,
-   "recordedAt": "2026-12-04T22:16:28.893Z",
+   "recordedAt": "2026-12-05T03:47:13.734Z",
    "result": null
   },
   {
@@ -383,7 +527,7 @@
    },
    "pX": 0.28835621127580185,
    "ev": -0.048424502789853885,
-   "recordedAt": "2026-12-04T22:16:28.893Z",
+   "recordedAt": "2026-12-05T03:47:13.734Z",
    "result": null
   },
   {
@@ -407,7 +551,7 @@
    },
    "pX": 0.2961152289333965,
    "ev": -0.0524312674131312,
-   "recordedAt": "2026-12-04T22:16:28.893Z",
+   "recordedAt": "2026-12-05T03:47:13.734Z",
    "result": null
   },
   {
@@ -431,7 +575,7 @@
    },
    "pX": 0.30078906471360983,
    "ev": -0.03747499291644851,
-   "recordedAt": "2026-12-04T22:16:28.893Z",
+   "recordedAt": "2026-12-05T03:47:13.734Z",
    "result": null
   },
   {
