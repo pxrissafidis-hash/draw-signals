@@ -1,17 +1,8 @@
 {
- "updatedAt": "2026-12-05T15:08:18.048Z",
- "push": "sent",
+ "updatedAt": "2026-12-05T17:08:49.338Z",
+ "push": "none",
  "topicSet": true,
  "state": {
-  "SP1|Vallecano|Levante|2026-12-05": {
-   "signal": "NONE",
-   "best": 4,
-   "book": "Betfred",
-   "kickoff": "2026-12-05T15:15:00.000Z",
-   "score": null,
-   "sentSignal": null,
-   "sentBest": null
-  },
   "SP1|Villarreal|Sociedad|2026-12-05": {
    "signal": "NONE",
    "best": 4.33,
@@ -41,8 +32,8 @@
   },
   "SP1|Ath Bilbao|Real Madrid|2026-12-06": {
    "signal": "NONE",
-   "best": 4.75,
-   "book": "καλύτερη αγοράς",
+   "best": 4.8,
+   "book": "DraftKings",
    "kickoff": "2026-12-06T15:15:00.000Z",
    "score": null,
    "sentSignal": null,
@@ -60,7 +51,7 @@
   "SP1|Ath Madrid|Betis|2026-12-06": {
    "signal": "NONE",
    "best": 4.5,
-   "book": "καλύτερη αγοράς",
+   "book": "DraftKings",
    "kickoff": "2026-12-06T20:00:00.000Z",
    "score": null,
    "sentSignal": null,
@@ -125,15 +116,6 @@
    "best": 5.5,
    "book": "DraftKings",
    "kickoff": "2026-12-12T20:00:00.000Z",
-   "score": null,
-   "sentSignal": null,
-   "sentBest": null
-  },
-  "I1|Frosinone|Inter|2026-12-05": {
-   "signal": "NONE",
-   "best": 5.25,
-   "book": "Sky Bet",
-   "kickoff": "2026-12-05T17:00:00.000Z",
    "score": null,
    "sentSignal": null,
    "sentBest": null
@@ -230,7 +212,7 @@
   },
   "I1|Como|Bologna|2026-12-12": {
    "signal": "NONE",
-   "best": 4,
+   "best": 3.95,
    "book": "DraftKings",
    "kickoff": "2026-12-12T19:45:00.000Z",
    "score": null,
@@ -284,7 +266,7 @@
   },
   "E0|Fulham|Brentford|2026-12-12": {
    "signal": "NONE",
-   "best": 3.6,
+   "best": 3.5,
    "book": "DraftKings",
    "kickoff": "2026-12-12T15:00:00.000Z",
    "score": null,
@@ -314,15 +296,6 @@
    "best": 4.8,
    "book": "DraftKings",
    "kickoff": "2026-12-12T17:30:00.000Z",
-   "score": null,
-   "sentSignal": null,
-   "sentBest": null
-  },
-  "F1|Lille|Auxerre|2026-12-05": {
-   "signal": "NONE",
-   "best": 4.8,
-   "book": "DraftKings",
-   "kickoff": "2026-12-05T16:15:00.000Z",
    "score": null,
    "sentSignal": null,
    "sentBest": null
@@ -401,7 +374,7 @@
   },
   "F1|Paris SG|Paris FC|2026-12-12": {
    "signal": "NONE",
-   "best": 5,
+   "best": 4.8,
    "book": "DraftKings",
    "kickoff": "2026-12-12T16:15:00.000Z",
    "score": null,
@@ -464,7 +437,7 @@
   },
   "G1|Panathinaikos|Aris|2026-12-06": {
    "signal": "NONE",
-   "best": 5,
+   "best": 5.25,
    "book": "DraftKings",
    "kickoff": "2026-12-06T15:30:00.000Z",
    "score": null,
@@ -473,7 +446,7 @@
   },
   "G1|OFI Crete|Iraklis|2026-12-06": {
    "signal": "NONE",
-   "best": 3.45,
+   "best": 3.55,
    "book": "DraftKings",
    "kickoff": "2026-12-06T16:00:00.000Z",
    "score": null,
@@ -521,15 +494,6 @@
    "best": null,
    "book": null,
    "kickoff": "2026-12-12T16:30:00.000Z",
-   "score": null,
-   "sentSignal": null,
-   "sentBest": null
-  },
-  "I2|Padova|Vicenza|2026-12-05": {
-   "signal": "NONE",
-   "best": 3.3,
-   "book": "καλύτερη αγοράς",
-   "kickoff": "2026-12-05T16:15:00.000Z",
    "score": null,
    "sentSignal": null,
    "sentBest": null
@@ -714,18 +678,9 @@
    "sentSignal": null,
    "sentBest": null
   },
-  "SP2|Sabadell|Eibar|2026-12-05": {
-   "signal": "NONE",
-   "best": 3.2,
-   "book": "Bet365",
-   "kickoff": "2026-12-05T15:15:00.000Z",
-   "score": null,
-   "sentSignal": null,
-   "sentBest": null
-  },
   "SP2|Andorra|Oviedo|2026-12-05": {
    "signal": "NONE",
-   "best": 3.65,
+   "best": 3.5,
    "book": "DraftKings",
    "kickoff": "2026-12-05T17:30:00.000Z",
    "score": null,
@@ -1545,5 +1500,6 @@
    "push": "off"
   }
  ],
- "season": "2627"
+ "season": "2627",
+ "paperSent": []
 }
