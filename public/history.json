@@ -1,7 +1,31 @@
 {
- "updatedAt": "2026-12-06T15:07:58.239Z",
+ "updatedAt": "2026-12-06T20:42:59.058Z",
  "rules": "προεπιλεγμένα όρια",
  "entries": [
+  {
+   "key": "I1|Napoli|Milan|2026-12-13",
+   "league": "I1",
+   "leagueName": "Serie A",
+   "flag": "🇮🇹",
+   "home": "Napoli",
+   "away": "Milan",
+   "kickoff": "2026-12-13T19:45:00.000Z",
+   "kind": "NEAR",
+   "near": "under",
+   "odds": {
+    "h": 2.2,
+    "d": 3.3,
+    "a": 2.95,
+    "over": 1.77,
+    "under": 1.95,
+    "dMax": null,
+    "src": "DraftKings μέσω ESPN"
+   },
+   "pX": 0.2763466042154567,
+   "ev": null,
+   "recordedAt": "2026-12-06T20:42:59.058Z",
+   "result": null
+  },
   {
    "key": "E0|Crystal Palace|Man United|2026-12-13",
    "league": "E0",
@@ -23,7 +47,7 @@
    },
    "pX": 0.2552221800227877,
    "ev": null,
-   "recordedAt": "2026-12-06T15:07:58.239Z",
+   "recordedAt": "2026-12-06T20:42:59.058Z",
    "result": null
   },
   {
@@ -47,7 +71,7 @@
    },
    "pX": 0.2512932208004356,
    "ev": null,
-   "recordedAt": "2026-12-06T15:07:58.239Z",
+   "recordedAt": "2026-12-06T20:42:59.058Z",
    "result": null
   },
   {
@@ -61,17 +85,17 @@
    "kind": "NEAR",
    "near": "under",
    "odds": {
-    "h": 2.3,
+    "h": 2.4,
     "d": 3.55,
-    "a": 2.8,
+    "a": 2.7,
     "over": 1.59,
     "under": 2.25,
     "dMax": null,
     "src": "DraftKings μέσω ESPN"
    },
-   "pX": 0.26237522917091055,
+   "pX": 0.263575350823673,
    "ev": null,
-   "recordedAt": "2026-12-06T15:07:58.239Z",
+   "recordedAt": "2026-12-06T20:42:59.058Z",
    "result": null
   },
   {
@@ -95,7 +119,7 @@
    },
    "pX": 0.27851458885941643,
    "ev": null,
-   "recordedAt": "2026-12-06T15:07:58.239Z",
+   "recordedAt": "2026-12-06T20:42:59.058Z",
    "result": null
   },
   {
@@ -119,7 +143,7 @@
    },
    "pX": 0.29142914291429145,
    "ev": null,
-   "recordedAt": "2026-12-06T15:07:58.239Z",
+   "recordedAt": "2026-12-06T20:42:59.058Z",
    "result": null
   },
   {
@@ -143,7 +167,31 @@
    },
    "pX": 0.3015157722244982,
    "ev": null,
-   "recordedAt": "2026-12-06T15:07:58.239Z",
+   "recordedAt": "2026-12-06T20:42:59.058Z",
+   "result": null
+  },
+  {
+   "key": "I1|Lazio|Roma|2026-12-13",
+   "league": "I1",
+   "leagueName": "Serie A",
+   "flag": "🇮🇹",
+   "home": "Lazio",
+   "away": "Roma",
+   "kickoff": "2026-12-13T11:30:00.000Z",
+   "kind": "NEAR",
+   "near": "under",
+   "odds": {
+    "h": 3.15,
+    "d": 3.35,
+    "a": 2.1,
+    "over": 1.57,
+    "under": 2.3,
+    "dMax": null,
+    "src": "DraftKings μέσω ESPN"
+   },
+   "pX": 0.2733188720173536,
+   "ev": null,
+   "recordedAt": "2026-12-06T20:42:59.058Z",
    "result": null
   },
   {
@@ -167,31 +215,7 @@
    },
    "pX": 0.2717491546264987,
    "ev": null,
-   "recordedAt": "2026-12-06T15:07:58.239Z",
-   "result": null
-  },
-  {
-   "key": "I1|Lecce|Sassuolo|2026-12-12",
-   "league": "I1",
-   "leagueName": "Serie A",
-   "flag": "🇮🇹",
-   "home": "Lecce",
-   "away": "Sassuolo",
-   "kickoff": "2026-12-12T17:00:00.000Z",
-   "kind": "NEAR",
-   "near": "propensity",
-   "odds": {
-    "h": 2.55,
-    "d": 3.4,
-    "a": 2.45,
-    "over": 1.8,
-    "under": 1.95,
-    "dMax": null,
-    "src": "DraftKings μέσω ESPN"
-   },
-   "pX": 0.2687385740402194,
-   "ev": null,
-   "recordedAt": "2026-12-06T15:07:58.239Z",
+   "recordedAt": "2026-12-06T20:42:59.058Z",
    "result": null
   },
   {
@@ -205,17 +229,17 @@
    "kind": "NEAR",
    "near": "under",
    "odds": {
-    "h": 2.55,
+    "h": 2.8,
     "d": 3.5,
-    "a": 2.6,
+    "a": 2.4,
     "over": 1.69,
     "under": 2.1,
     "dMax": null,
     "src": "DraftKings μέσω ESPN"
    },
-   "pX": 0.26891097140539444,
+   "pX": 0.2696629213483146,
    "ev": null,
-   "recordedAt": "2026-12-06T15:07:58.239Z",
+   "recordedAt": "2026-12-06T20:42:59.058Z",
    "result": null
   },
   {
@@ -239,7 +263,7 @@
    },
    "pX": 0.2589887107485058,
    "ev": null,
-   "recordedAt": "2026-12-06T15:07:58.239Z",
+   "recordedAt": "2026-12-06T20:42:59.058Z",
    "result": null
   },
   {
@@ -263,7 +287,7 @@
    },
    "pX": 0.29182879377431903,
    "ev": null,
-   "recordedAt": "2026-12-06T15:07:58.239Z",
+   "recordedAt": "2026-12-06T20:42:59.058Z",
    "result": null
   },
   {
@@ -287,7 +311,7 @@
    },
    "pX": 0.28133619368679125,
    "ev": null,
-   "recordedAt": "2026-12-06T15:07:58.239Z",
+   "recordedAt": "2026-12-06T20:42:59.058Z",
    "result": null
   },
   {
@@ -311,7 +335,7 @@
    },
    "pX": 0.28265524625267663,
    "ev": null,
-   "recordedAt": "2026-12-06T15:07:58.239Z",
+   "recordedAt": "2026-12-06T20:42:59.058Z",
    "result": null
   },
   {
@@ -335,7 +359,7 @@
    },
    "pX": 0.2695035460992908,
    "ev": null,
-   "recordedAt": "2026-12-06T15:07:58.239Z",
+   "recordedAt": "2026-12-06T20:42:59.058Z",
    "result": null
   },
   {
@@ -359,7 +383,7 @@
    },
    "pX": 0.26669167291822954,
    "ev": null,
-   "recordedAt": "2026-12-06T15:07:58.239Z",
+   "recordedAt": "2026-12-06T20:42:59.058Z",
    "result": null
   },
   {
@@ -383,7 +407,7 @@
    },
    "pX": 0.2924198541895536,
    "ev": null,
-   "recordedAt": "2026-12-06T15:07:58.239Z",
+   "recordedAt": "2026-12-06T20:42:59.058Z",
    "result": null
   },
   {
@@ -401,13 +425,13 @@
     "d": 3.1,
     "a": 2.4,
     "over": 2,
-    "under": 1.69,
+    "under": 1.71,
     "dMax": null,
     "src": "DraftKings μέσω ESPN"
    },
    "pX": 0.2991759983097401,
    "ev": null,
-   "recordedAt": "2026-12-06T15:07:58.239Z",
+   "recordedAt": "2026-12-06T20:42:59.058Z",
    "result": null
   },
   {
@@ -431,7 +455,7 @@
    },
    "pX": 0.28747054605060957,
    "ev": null,
-   "recordedAt": "2026-12-06T15:07:58.239Z",
+   "recordedAt": "2026-12-06T20:42:59.058Z",
    "result": null
   },
   {
@@ -455,7 +479,7 @@
    },
    "pX": 0.3005061155630536,
    "ev": null,
-   "recordedAt": "2026-12-06T15:07:58.239Z",
+   "recordedAt": "2026-12-06T20:42:59.058Z",
    "result": null
   },
   {
@@ -479,7 +503,7 @@
    },
    "pX": 0.28863162224899364,
    "ev": -0.04751564657832108,
-   "recordedAt": "2026-12-06T15:07:58.239Z",
+   "recordedAt": "2026-12-06T20:42:59.058Z",
    "result": null
   },
   {
@@ -504,7 +528,11 @@
    "pX": 0.28380207059590773,
    "ev": -0.06345316703350456,
    "recordedAt": "2026-12-06T15:07:58.239Z",
-   "result": null
+   "result": {
+    "hg": 1,
+    "ag": 1,
+    "source": "espn"
+   }
   },
   {
    "key": "SP1|Getafe|Valencia|2026-12-06",
@@ -528,7 +556,11 @@
    "pX": 0.3219319927850892,
    "ev": -0.03420402164473235,
    "recordedAt": "2026-12-06T15:07:58.239Z",
-   "result": null
+   "result": {
+    "hg": 0,
+    "ag": 3,
+    "source": "espn"
+   }
   },
   {
    "key": "G1|OFI Crete|Iraklis|2026-12-06",
@@ -552,7 +584,11 @@
    "pX": 0.2739797515916919,
    "ev": -0.06846884458824753,
    "recordedAt": "2026-12-06T15:07:58.239Z",
-   "result": null
+   "result": {
+    "hg": 2,
+    "ag": 0,
+    "source": "espn"
+   }
   },
   {
    "key": "E0|Everton|Fulham|2026-12-06",
@@ -576,7 +612,11 @@
    "pX": 0.28337226069825533,
    "ev": -0.03653431362593196,
    "recordedAt": "2026-12-06T03:24:35.411Z",
-   "result": null
+   "result": {
+    "hg": 2,
+    "ag": 2,
+    "source": "espn"
+   }
   },
   {
    "key": "G1|Asteras Tripolis|Kifisia|2026-12-06",
@@ -600,7 +640,11 @@
    "pX": 0.2945114135149483,
    "ev": -0.05756347675216533,
    "recordedAt": "2026-12-06T03:24:35.411Z",
-   "result": null
+   "result": {
+    "hg": 1,
+    "ag": 4,
+    "source": "espn"
+   }
   },
   {
    "key": "SP1|Osasuna|Elche|2026-12-06",
