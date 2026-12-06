@@ -1,7 +1,151 @@
 {
- "updatedAt": "2026-12-05T20:40:54.688Z",
+ "updatedAt": "2026-12-06T03:19:21.976Z",
  "rules": "προεπιλεγμένα όρια",
  "entries": [
+  {
+   "key": "E0|Crystal Palace|Man United|2026-12-13",
+   "league": "E0",
+   "leagueName": "Premier League",
+   "flag": "🏴",
+   "home": "Crystal Palace",
+   "away": "Man United",
+   "kickoff": "2026-12-13T19:00:00.000Z",
+   "kind": "NEAR",
+   "near": "under",
+   "odds": {
+    "h": 3.2,
+    "d": 3.7,
+    "a": 2.1,
+    "over": 1.57,
+    "under": 2.35,
+    "dMax": null,
+    "src": "DraftKings μέσω ESPN"
+   },
+   "pX": 0.2552221800227877,
+   "ev": null,
+   "recordedAt": "2026-12-06T03:19:21.976Z",
+   "result": null
+  },
+  {
+   "key": "E0|Coventry|Aston Villa|2026-12-13",
+   "league": "E0",
+   "leagueName": "Premier League",
+   "flag": "🏴",
+   "home": "Coventry",
+   "away": "Aston Villa",
+   "kickoff": "2026-12-13T16:30:00.000Z",
+   "kind": "NEAR",
+   "near": "under",
+   "odds": {
+    "h": 3.55,
+    "d": 3.75,
+    "a": 1.95,
+    "over": 1.61,
+    "under": 2.3,
+    "dMax": null,
+    "src": "DraftKings μέσω ESPN"
+   },
+   "pX": 0.2512932208004356,
+   "ev": null,
+   "recordedAt": "2026-12-06T03:19:21.976Z",
+   "result": null
+  },
+  {
+   "key": "F1|Rennes|Monaco|2026-12-13",
+   "league": "F1",
+   "leagueName": "Ligue 1",
+   "flag": "🇫🇷",
+   "home": "Rennes",
+   "away": "Monaco",
+   "kickoff": "2026-12-13T16:15:00.000Z",
+   "kind": "NEAR",
+   "near": "under",
+   "odds": {
+    "h": 2.3,
+    "d": 3.55,
+    "a": 2.8,
+    "over": 1.59,
+    "under": 2.25,
+    "dMax": null,
+    "src": "DraftKings μέσω ESPN"
+   },
+   "pX": 0.26237522917091055,
+   "ev": null,
+   "recordedAt": "2026-12-06T03:19:21.976Z",
+   "result": null
+  },
+  {
+   "key": "SP1|La Coruna|Ath Bilbao|2026-12-13",
+   "league": "SP1",
+   "leagueName": "La Liga",
+   "flag": "🇪🇸",
+   "home": "La Coruna",
+   "away": "Ath Bilbao",
+   "kickoff": "2026-12-13T15:15:00.000Z",
+   "kind": "STRONG",
+   "near": null,
+   "odds": {
+    "h": 3.15,
+    "d": 3.4,
+    "a": 2.25,
+    "over": 1.91,
+    "under": 1.83,
+    "dMax": null,
+    "src": "DraftKings μέσω ESPN"
+   },
+   "pX": 0.27851458885941643,
+   "ev": null,
+   "recordedAt": "2026-12-06T03:19:21.976Z",
+   "result": null
+  },
+  {
+   "key": "E0|Sunderland|Nott'm Forest|2026-12-13",
+   "league": "E0",
+   "leagueName": "Premier League",
+   "flag": "🏴",
+   "home": "Sunderland",
+   "away": "Nott'm Forest",
+   "kickoff": "2026-12-13T14:00:00.000Z",
+   "kind": "STRONG",
+   "near": null,
+   "odds": {
+    "h": 3.1,
+    "d": 3.25,
+    "a": 2.35,
+    "over": 2.1,
+    "under": 1.71,
+    "dMax": null,
+    "src": "DraftKings μέσω ESPN"
+   },
+   "pX": 0.29142914291429145,
+   "ev": null,
+   "recordedAt": "2026-12-06T03:19:21.976Z",
+   "result": null
+  },
+  {
+   "key": "F1|Lorient|Lille|2026-12-13",
+   "league": "F1",
+   "leagueName": "Ligue 1",
+   "flag": "🇫🇷",
+   "home": "Lorient",
+   "away": "Lille",
+   "kickoff": "2026-12-13T14:00:00.000Z",
+   "kind": "STRONG",
+   "near": null,
+   "odds": {
+    "h": 3.2,
+    "d": 3.1,
+    "a": 2.3,
+    "over": 2.25,
+    "under": 1.57,
+    "dMax": null,
+    "src": "DraftKings μέσω ESPN"
+   },
+   "pX": 0.3015157722244982,
+   "ev": null,
+   "recordedAt": "2026-12-06T03:19:21.976Z",
+   "result": null
+  },
   {
    "key": "F1|Le Havre|Le Mans|2026-12-12",
    "league": "F1",
@@ -23,7 +167,7 @@
    },
    "pX": 0.2717491546264987,
    "ev": null,
-   "recordedAt": "2026-12-05T20:40:54.688Z",
+   "recordedAt": "2026-12-06T03:19:21.976Z",
    "result": null
   },
   {
@@ -47,7 +191,7 @@
    },
    "pX": 0.26850258175559377,
    "ev": null,
-   "recordedAt": "2026-12-05T20:40:54.688Z",
+   "recordedAt": "2026-12-06T03:19:21.976Z",
    "result": null
   },
   {
@@ -71,7 +215,7 @@
    },
    "pX": 0.26891097140539444,
    "ev": null,
-   "recordedAt": "2026-12-05T20:40:54.688Z",
+   "recordedAt": "2026-12-06T03:19:21.976Z",
    "result": null
   },
   {
@@ -95,7 +239,7 @@
    },
    "pX": 0.2631578947368421,
    "ev": null,
-   "recordedAt": "2026-12-05T20:40:54.688Z",
+   "recordedAt": "2026-12-06T03:19:21.976Z",
    "result": null
   },
   {
@@ -119,7 +263,7 @@
    },
    "pX": 0.29182879377431903,
    "ev": null,
-   "recordedAt": "2026-12-05T20:40:54.688Z",
+   "recordedAt": "2026-12-06T03:19:21.976Z",
    "result": null
   },
   {
@@ -143,7 +287,7 @@
    },
    "pX": 0.28133619368679125,
    "ev": null,
-   "recordedAt": "2026-12-05T20:40:54.688Z",
+   "recordedAt": "2026-12-06T03:19:21.976Z",
    "result": null
   },
   {
@@ -167,7 +311,31 @@
    },
    "pX": 0.28265524625267663,
    "ev": null,
-   "recordedAt": "2026-12-05T20:40:54.688Z",
+   "recordedAt": "2026-12-06T03:19:21.976Z",
+   "result": null
+  },
+  {
+   "key": "F2|Laval|Dunkerque|2026-12-11",
+   "league": "F2",
+   "leagueName": "Ligue 2",
+   "flag": "🇫🇷",
+   "home": "Laval",
+   "away": "Dunkerque",
+   "kickoff": "2026-12-11T19:00:00.000Z",
+   "kind": "NEAR",
+   "near": "under",
+   "odds": {
+    "h": 2.35,
+    "d": 3.4,
+    "a": 2.75,
+    "over": 1.67,
+    "under": 2.05,
+    "dMax": null,
+    "src": "DraftKings μέσω ESPN"
+   },
+   "pX": 0.27150509400273076,
+   "ev": null,
+   "recordedAt": "2026-12-06T03:19:21.976Z",
    "result": null
   },
   {
@@ -191,7 +359,7 @@
    },
    "pX": 0.26669167291822954,
    "ev": null,
-   "recordedAt": "2026-12-05T20:40:54.688Z",
+   "recordedAt": "2026-12-06T03:19:21.976Z",
    "result": null
   },
   {
@@ -215,7 +383,79 @@
    },
    "pX": 0.2924198541895536,
    "ev": null,
-   "recordedAt": "2026-12-05T20:40:54.688Z",
+   "recordedAt": "2026-12-06T03:19:21.976Z",
+   "result": null
+  },
+  {
+   "key": "I2|Arezzo|Cesena|2026-12-09",
+   "league": "I2",
+   "leagueName": "Serie B",
+   "flag": "🇮🇹",
+   "home": "Arezzo",
+   "away": "Cesena",
+   "kickoff": "2026-12-09T19:00:00.000Z",
+   "kind": "STRONG",
+   "near": null,
+   "odds": {
+    "h": 2.95,
+    "d": 3.1,
+    "a": 2.4,
+    "over": 2,
+    "under": 1.69,
+    "dMax": null,
+    "src": "DraftKings μέσω ESPN"
+   },
+   "pX": 0.2991759983097401,
+   "ev": null,
+   "recordedAt": "2026-12-06T03:19:21.976Z",
+   "result": null
+  },
+  {
+   "key": "I2|Sampdoria|Modena|2026-12-08",
+   "league": "I2",
+   "leagueName": "Serie B",
+   "flag": "🇮🇹",
+   "home": "Sampdoria",
+   "away": "Modena",
+   "kickoff": "2026-12-08T18:30:00.000Z",
+   "kind": "NEAR",
+   "near": "propensity",
+   "odds": {
+    "h": 2.9,
+    "d": 3.3,
+    "a": 2.35,
+    "over": 1.91,
+    "under": 1.8,
+    "dMax": null,
+    "src": "DraftKings μέσω ESPN"
+   },
+   "pX": 0.2823115161557581,
+   "ev": null,
+   "recordedAt": "2026-12-06T03:19:21.976Z",
+   "result": null
+  },
+  {
+   "key": "I2|Carrarese|Pisa|2026-12-08",
+   "league": "I2",
+   "leagueName": "Serie B",
+   "flag": "🇮🇹",
+   "home": "Carrarese",
+   "away": "Pisa",
+   "kickoff": "2026-12-08T14:00:00.000Z",
+   "kind": "NEAR",
+   "near": "propensity",
+   "odds": {
+    "h": 2.85,
+    "d": 3.1,
+    "a": 2.5,
+    "over": 1.91,
+    "under": 1.8,
+    "dMax": null,
+    "src": "DraftKings μέσω ESPN"
+   },
+   "pX": 0.3005061155630536,
+   "ev": null,
+   "recordedAt": "2026-12-06T03:19:21.976Z",
    "result": null
   },
   {
@@ -239,7 +479,7 @@
    },
    "pX": 0.28863162224899364,
    "ev": -0.04751564657832108,
-   "recordedAt": "2026-12-05T20:40:54.688Z",
+   "recordedAt": "2026-12-06T03:19:21.976Z",
    "result": null
   },
   {
@@ -263,7 +503,7 @@
    },
    "pX": 0.28380207059590773,
    "ev": -0.06345316703350456,
-   "recordedAt": "2026-12-05T20:40:54.688Z",
+   "recordedAt": "2026-12-06T03:19:21.976Z",
    "result": null
   },
   {
@@ -287,7 +527,7 @@
    },
    "pX": 0.3219319927850892,
    "ev": -0.03420402164473235,
-   "recordedAt": "2026-12-05T20:40:54.688Z",
+   "recordedAt": "2026-12-06T03:19:21.976Z",
    "result": null
   },
   {
@@ -311,7 +551,7 @@
    },
    "pX": 0.2739797515916919,
    "ev": -0.06846884458824753,
-   "recordedAt": "2026-12-05T20:40:54.688Z",
+   "recordedAt": "2026-12-06T03:19:21.976Z",
    "result": null
   },
   {
@@ -335,7 +575,7 @@
    },
    "pX": 0.28337226069825533,
    "ev": -0.03653431362593196,
-   "recordedAt": "2026-12-05T20:40:54.688Z",
+   "recordedAt": "2026-12-06T03:19:21.976Z",
    "result": null
   },
   {
@@ -359,7 +599,7 @@
    },
    "pX": 0.2945114135149483,
    "ev": -0.05756347675216533,
-   "recordedAt": "2026-12-05T20:40:54.688Z",
+   "recordedAt": "2026-12-06T03:19:21.976Z",
    "result": null
   },
   {
@@ -383,7 +623,7 @@
    },
    "pX": 0.275034208234855,
    "ev": -0.03738027117800735,
-   "recordedAt": "2026-12-05T20:40:54.688Z",
+   "recordedAt": "2026-12-06T03:19:21.976Z",
    "result": null
   },
   {
@@ -407,7 +647,7 @@
    },
    "pX": 0.28974166390106715,
    "ev": -0.04385250912647842,
-   "recordedAt": "2026-12-05T20:40:54.688Z",
+   "recordedAt": "2026-12-06T03:19:21.976Z",
    "result": null
   },
   {
@@ -432,7 +672,11 @@
    "pX": 0.3010180500394704,
    "ev": -0.036742239873694627,
    "recordedAt": "2026-12-05T18:31:08.836Z",
-   "result": null
+   "result": {
+    "hg": 1,
+    "ag": 1,
+    "source": "espn"
+   }
   },
   {
    "key": "F1|Strasbourg|Lorient|2026-12-05",
@@ -456,7 +700,11 @@
    "pX": 0.2782632002144197,
    "ev": -0.02607879924953105,
    "recordedAt": "2026-12-05T18:31:08.836Z",
-   "result": null
+   "result": {
+    "hg": 0,
+    "ag": 2,
+    "source": "espn"
+   }
   },
   {
    "key": "I2|Padova|Vicenza|2026-12-05",
