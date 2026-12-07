@@ -111,7 +111,7 @@ test('CLV στα σύνολα: όχι από την απόδοση «τώρα» 
 });
 
 // ---------- Πόσα Χ ήρθαν ----------
-import { hitStats, weekClosed, weekSummaryText } from '../public/paper.js';
+import { hitStats, weekClosed, weekSummaryText, weeklyHistory, wilson } from '../public/paper.js';
 import { paperNotice } from '../scripts/alerts.mjs';
 const pk = (rank, home, result, extra = {}) => ({ key: `I1|${home}|Z|2026-12-05`, league: 'I1', leagueName: 'Serie A', flag: '🇮🇹', home, away: 'Z', kickoff: '2026-12-05T17:00:00.000Z', rank, odds: 3.2, pMkt: 0.3, ...(result ? { result } : {}), ...extra });
 const WK = { week: '2026-11-30', from: '2026-12-04', to: '2026-12-07', picks: [
@@ -161,4 +161,26 @@ test('σύνοψη Σ/Κ στο ntfy: μία φορά, όχι σε ώρες ησ
   assert.equal(sent.length, 1); assert.deepEqual(a.paperSent, ['2026-11-30']); assert.equal(sent[0].topic, 't');
   await paperNotice({ prev: { paperSent: a.paperSent }, paper: { weeks: [full] }, now, topic: 't', send });
   assert.equal(sent.length, 1);
+});
+
+test('ιστορικό ανά εβδομάδα: κάθε εβδομάδα χωριστά + σωρευτικό + 1€ σε όλα', () => {
+  const W2 = { week: '2026-12-07', from: '2026-12-11', to: '2026-12-14', picks: [
+    pk(1, 'H', { hg: 0, ag: 0, source: 'espn' }), pk(2, 'I', { hg: 1, ag: 0, source: 'espn' }),
+  ] };
+  const st = hitStats([WK, W2]);
+  const w1 = st.weeks.find((w) => w.week === WK.week);
+  assert.equal(w1.net, 3.4); // 2 Χ στα 3 @3.2
+  assert.ok(Math.abs(w1.breakEven - 1 / 3.2) < 1e-9);
+  const h = weeklyHistory(st);
+  assert.deepEqual(h.rows.map((r) => r.week), ['2026-12-07', '2026-11-30']); // νεότερη πρώτη
+  const [r2, r1] = h.rows;
+  assert.equal(r1.rate, 2 / 3); assert.equal(r2.rate, 0.5);
+  assert.equal(r2.cumHits, 3); assert.equal(r2.cumSettled, 5); assert.equal(r2.cumRate, 0.6);
+  assert.equal(r2.cumNet, 4.6);
+  assert.equal(h.closedWeeks, 1); // η πρώτη έχει ακόμη εκκρεμότητα
+  const ci = wilson(6, 15);
+  assert.ok(ci.lo > 0.19 && ci.lo < 0.21 && ci.hi > 0.63 && ci.hi < 0.65);
+  const t = weekSummaryText(W2, [WK, W2]);
+  assert.match(t.message, /1€ σε όλα: \+1,20€/);
+  assert.match(t.message, /Ανά εβδομάδα: 67% · 50%\. Σύνολο 3\/5 \(60%\)/);
 });

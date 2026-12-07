@@ -191,7 +191,7 @@ export async function paperNotice({ prev, paper, now = new Date(), topic = '', s
   for (const w of paper?.weeks || []) {
     if (sent.includes(w.week) || Date.parse(`${w.to}T00:00:00Z`) < recent || !weekClosed(w, now)) continue;
     try {
-      await send({ topic, ...weekSummaryText(w), tags: ['soccer', 'bar_chart'], priority: 3, click: APP_URL });
+      await send({ topic, ...weekSummaryText(w, paper.weeks), tags: ['soccer', 'bar_chart'], priority: 3, click: APP_URL });
       sent.push(w.week); sentNow.push(w.week);
     } catch (e) { console.log(`ntfy σφάλμα (σύνοψη Σ/Κ): ${e.message || e}`); }
   }
