@@ -1,5 +1,5 @@
 {
- "updatedAt": "2026-12-07T03:44:13.835Z",
+ "updatedAt": "2026-12-07T18:18:41.231Z",
  "rules": "προεπιλεγμένα όρια",
  "entries": [
   {
@@ -23,7 +23,31 @@
    },
    "pX": 0.29641693811074915,
    "ev": null,
-   "recordedAt": "2026-12-07T03:44:13.835Z",
+   "recordedAt": "2026-12-07T18:18:41.231Z",
+   "result": null
+  },
+  {
+   "key": "G1|Kifisia|OFI Crete|2026-12-14",
+   "league": "G1",
+   "leagueName": "Super League 1",
+   "flag": "🇬🇷",
+   "home": "Kifisia",
+   "away": "OFI Crete",
+   "kickoff": "2026-12-14T17:00:00.000Z",
+   "kind": "NEAR",
+   "near": "propensity",
+   "odds": {
+    "h": 2.2,
+    "d": 3.4,
+    "a": 3,
+    "over": 1.87,
+    "under": 1.8,
+    "dMax": null,
+    "src": "DraftKings μέσω ESPN"
+   },
+   "pX": 0.27182866556836904,
+   "ev": null,
+   "recordedAt": "2026-12-07T18:18:41.231Z",
    "result": null
   },
   {
@@ -47,7 +71,7 @@
    },
    "pX": 0.2763466042154567,
    "ev": null,
-   "recordedAt": "2026-12-07T03:44:13.835Z",
+   "recordedAt": "2026-12-07T18:18:41.231Z",
    "result": null
   },
   {
@@ -71,7 +95,7 @@
    },
    "pX": 0.2552221800227877,
    "ev": null,
-   "recordedAt": "2026-12-07T03:44:13.835Z",
+   "recordedAt": "2026-12-07T18:18:41.231Z",
    "result": null
   },
   {
@@ -95,7 +119,7 @@
    },
    "pX": 0.2512932208004356,
    "ev": null,
-   "recordedAt": "2026-12-07T03:44:13.835Z",
+   "recordedAt": "2026-12-07T18:18:41.231Z",
    "result": null
   },
   {
@@ -119,7 +143,7 @@
    },
    "pX": 0.263575350823673,
    "ev": null,
-   "recordedAt": "2026-12-07T03:44:13.835Z",
+   "recordedAt": "2026-12-07T18:18:41.231Z",
    "result": null
   },
   {
@@ -143,7 +167,7 @@
    },
    "pX": 0.27851458885941643,
    "ev": null,
-   "recordedAt": "2026-12-07T03:44:13.835Z",
+   "recordedAt": "2026-12-07T18:18:41.231Z",
    "result": null
   },
   {
@@ -158,16 +182,16 @@
    "near": null,
    "odds": {
     "h": 3.1,
-    "d": 3.25,
-    "a": 2.35,
-    "over": 2.1,
-    "under": 1.69,
+    "d": 3.1,
+    "a": 2.4,
+    "over": 2.2,
+    "under": 1.65,
     "dMax": null,
     "src": "DraftKings μέσω ESPN"
    },
-   "pX": 0.29142914291429145,
+   "pX": 0.3037974683544304,
    "ev": null,
-   "recordedAt": "2026-12-07T03:44:13.835Z",
+   "recordedAt": "2026-12-07T18:18:41.231Z",
    "result": null
   },
   {
@@ -191,7 +215,7 @@
    },
    "pX": 0.2998013175781658,
    "ev": null,
-   "recordedAt": "2026-12-07T03:44:13.835Z",
+   "recordedAt": "2026-12-07T18:18:41.231Z",
    "result": null
   },
   {
@@ -205,17 +229,17 @@
    "kind": "NEAR",
    "near": "under",
    "odds": {
-    "h": 3.15,
+    "h": 3.2,
     "d": 3.45,
     "a": 2.05,
-    "over": 1.57,
-    "under": 2.3,
+    "over": 1.59,
+    "under": 2.25,
     "dMax": null,
     "src": "DraftKings μέσω ESPN"
    },
-   "pX": 0.2646787580694744,
+   "pX": 0.2658830681933327,
    "ev": null,
-   "recordedAt": "2026-12-07T03:44:13.835Z",
+   "recordedAt": "2026-12-07T18:18:41.231Z",
    "result": null
   },
   {
@@ -239,7 +263,7 @@
    },
    "pX": 0.27464788732394363,
    "ev": null,
-   "recordedAt": "2026-12-07T03:44:13.835Z",
+   "recordedAt": "2026-12-07T18:18:41.231Z",
    "result": null
   },
   {
@@ -263,7 +287,7 @@
    },
    "pX": 0.3121996114122098,
    "ev": null,
-   "recordedAt": "2026-12-07T03:44:13.835Z",
+   "recordedAt": "2026-12-07T18:18:41.231Z",
    "result": null
   },
   {
@@ -277,17 +301,41 @@
    "kind": "STRONG",
    "near": null,
    "odds": {
-    "h": 3.45,
+    "h": 3.5,
     "d": 3.45,
-    "a": 2,
+    "a": 1.95,
     "over": 1.91,
     "under": 1.74,
     "dMax": null,
     "src": "DraftKings μέσω ESPN"
    },
-   "pX": 0.26845637583892623,
+   "pX": 0.2663154814164471,
    "ev": null,
-   "recordedAt": "2026-12-07T03:44:13.835Z",
+   "recordedAt": "2026-12-07T18:18:41.231Z",
+   "result": null
+  },
+  {
+   "key": "SP2|Cadiz|Sabadell|2026-12-12",
+   "league": "SP2",
+   "leagueName": "La Liga 2",
+   "flag": "🇪🇸",
+   "home": "Cadiz",
+   "away": "Sabadell",
+   "kickoff": "2026-12-12T15:15:00.000Z",
+   "kind": "STRONG",
+   "near": null,
+   "odds": {
+    "h": 2.8,
+    "d": 3,
+    "a": 2.55,
+    "over": 2.25,
+    "under": 1.56,
+    "dMax": null,
+    "src": "DraftKings μέσω ESPN"
+   },
+   "pX": 0.30789133247089256,
+   "ev": null,
+   "recordedAt": "2026-12-07T18:18:41.231Z",
    "result": null
   },
   {
@@ -311,7 +359,7 @@
    },
    "pX": 0.2696629213483146,
    "ev": null,
-   "recordedAt": "2026-12-07T03:44:13.835Z",
+   "recordedAt": "2026-12-07T18:18:41.231Z",
    "result": null
   },
   {
@@ -325,17 +373,17 @@
    "kind": "NEAR",
    "near": "under",
    "odds": {
-    "h": 3.35,
-    "d": 3.6,
+    "h": 3.45,
+    "d": 3.55,
     "a": 2.05,
-    "over": 1.59,
-    "under": 2.3,
+    "over": 1.61,
+    "under": 2.25,
     "dMax": null,
     "src": "DraftKings μέσω ESPN"
    },
-   "pX": 0.26104722987741136,
+   "pX": 0.26590845004229724,
    "ev": null,
-   "recordedAt": "2026-12-07T03:44:13.835Z",
+   "recordedAt": "2026-12-07T18:18:41.231Z",
    "result": null
   },
   {
@@ -359,7 +407,7 @@
    },
    "pX": 0.29182879377431903,
    "ev": null,
-   "recordedAt": "2026-12-07T03:44:13.835Z",
+   "recordedAt": "2026-12-07T18:18:41.231Z",
    "result": null
   },
   {
@@ -383,7 +431,7 @@
    },
    "pX": 0.28133619368679125,
    "ev": null,
-   "recordedAt": "2026-12-07T03:44:13.835Z",
+   "recordedAt": "2026-12-07T18:18:41.231Z",
    "result": null
   },
   {
@@ -407,7 +455,7 @@
    },
    "pX": 0.28265524625267663,
    "ev": null,
-   "recordedAt": "2026-12-07T03:44:13.835Z",
+   "recordedAt": "2026-12-07T18:18:41.231Z",
    "result": null
   },
   {
@@ -431,7 +479,7 @@
    },
    "pX": 0.2695035460992908,
    "ev": null,
-   "recordedAt": "2026-12-07T03:44:13.835Z",
+   "recordedAt": "2026-12-07T18:18:41.231Z",
    "result": null
   },
   {
@@ -446,16 +494,16 @@
    "near": null,
    "odds": {
     "h": 1.95,
-    "d": 3.25,
+    "d": 3.35,
     "a": 3.95,
-    "over": 2.2,
-    "under": 1.61,
+    "over": 2.15,
+    "under": 1.65,
     "dMax": null,
     "src": "DraftKings μέσω ESPN"
    },
-   "pX": 0.28657799274486095,
+   "pX": 0.28042231728406297,
    "ev": null,
-   "recordedAt": "2026-12-07T03:44:13.835Z",
+   "recordedAt": "2026-12-07T18:18:41.231Z",
    "result": null
   },
   {
@@ -479,7 +527,7 @@
    },
    "pX": 0.28778168286127764,
    "ev": null,
-   "recordedAt": "2026-12-07T03:44:13.835Z",
+   "recordedAt": "2026-12-07T18:18:41.231Z",
    "result": null
   },
   {
@@ -503,7 +551,7 @@
    },
    "pX": 0.2924198541895536,
    "ev": null,
-   "recordedAt": "2026-12-07T03:44:13.835Z",
+   "recordedAt": "2026-12-07T18:18:41.231Z",
    "result": null
   },
   {
@@ -527,7 +575,7 @@
    },
    "pX": 0.2991759983097401,
    "ev": null,
-   "recordedAt": "2026-12-07T03:44:13.835Z",
+   "recordedAt": "2026-12-07T18:18:41.231Z",
    "result": null
   },
   {
@@ -542,16 +590,16 @@
    "near": null,
    "odds": {
     "h": 2.25,
-    "d": 3.05,
+    "d": 3.1,
     "a": 3.35,
-    "over": 1.95,
+    "over": 2,
     "under": 1.74,
     "dMax": null,
     "src": "DraftKings μέσω ESPN"
    },
-   "pX": 0.3061846247588098,
+   "pX": 0.302741239080229,
    "ev": null,
-   "recordedAt": "2026-12-07T03:44:13.835Z",
+   "recordedAt": "2026-12-07T18:18:41.231Z",
    "result": null
   },
   {
@@ -575,7 +623,7 @@
    },
    "pX": 0.29490022172949,
    "ev": null,
-   "recordedAt": "2026-12-07T03:44:13.835Z",
+   "recordedAt": "2026-12-07T18:18:41.231Z",
    "result": null
   },
   {
@@ -599,7 +647,7 @@
    },
    "pX": 0.28747054605060957,
    "ev": null,
-   "recordedAt": "2026-12-07T03:44:13.835Z",
+   "recordedAt": "2026-12-07T18:18:41.231Z",
    "result": null
   },
   {
@@ -613,17 +661,17 @@
    "kind": "NEAR",
    "near": "propensity",
    "odds": {
-    "h": 2.85,
+    "h": 2.9,
     "d": 3.1,
-    "a": 2.5,
+    "a": 2.6,
     "over": 1.91,
-    "under": 1.8,
+    "under": 1.83,
     "dMax": null,
     "src": "DraftKings μέσω ESPN"
    },
-   "pX": 0.3005061155630536,
+   "pX": 0.3066287108580724,
    "ev": null,
-   "recordedAt": "2026-12-07T03:44:13.835Z",
+   "recordedAt": "2026-12-07T18:18:41.231Z",
    "result": null
   },
   {
