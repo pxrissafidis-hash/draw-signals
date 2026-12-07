@@ -1,5 +1,5 @@
 import { migrateBet, outcomeOf, betProfit, journalStats, groupStats, weekOf, weekLabel, validateBet, mergeBets, newId, parseNum, PICKS, STATUS_LABEL, betClv, clvStats } from './journal.js';
-import { paperStats, weekendWindow, freezeTime, hitStats } from './paper.js';
+import { paperStats, weekendWindow, freezeTime, hitStats, weeklyHistory } from './paper.js';
 import { weekendDist, lossProb, longestStreak, simulate } from './variance.js';
 import { allocate, summary as stakeSummary, rankMatches, compareN, rateAt } from './stake.js';
 import { CRIT_BY_KEY, critFromOdds, critSnapshot, analyzeAll, rangeLabel, ratingCrit } from './criteria.js';
@@ -1138,6 +1138,31 @@ function shortPending(kickoff) {
   if (!(t <= now)) return '🕒';
   return now - t < 2.2 * 3600e3 ? '⚽ παίζεται' : '⌛ αναμονή';
 }
+/** Ιστορικό ανά εβδομάδα: κάθε Παρ–Δευ με το δικό της ποσοστό, για να φαίνεται αν το ~40% επαναλαμβάνεται. */
+function renderWeekly(st) {
+  const h = weeklyHistory(st);
+  if (!h.rows.some((r) => r.settled || r.pending)) return '';
+  const dm = (d) => (d ? `${d.slice(8, 10)}/${d.slice(5, 7)}` : '');
+  const rows = h.rows.map((r) => {
+    const w = r.rate == null ? 0 : Math.min(100, r.rate * 100 / 0.6);
+    const be = r.breakEven == null ? null : Math.min(100, r.breakEven * 100 / 0.6);
+    const live = r.done ? '' : ' <span class="muted">· σε εξέλιξη</span>';
+    return `<tr><td>${esc(dm(r.from))}–${esc(dm(r.to))}${live}</td>
+      <td><b>${r.settled ? `${r.hits}/${r.settled}` : '—'}</b> ${r.settled ? `<b class="${r.net > 0 ? 'lv-pass' : 'lv-fail'}">${fmtPct(r.rate)}</b>` : ''}
+        <div class="wk-bar" aria-hidden="true"><span style="width:${w.toFixed(0)}%"></span>${be == null ? '' : `<i style="left:${be.toFixed(0)}%"></i>`}</div>
+        ${r.settled ? `<span class="muted small">αγορά ${fmtPct(r.expRate)}</span>` : ''}</td>
+      <td class="num">${r.settled ? `<b class="${r.net > 0 ? 'lv-pass' : r.net < 0 ? 'lv-fail' : ''}">${eurS(r.net)}</b>` : '—'}</td>
+      <td class="num">${r.cumSettled ? `${fmtPct(r.cumRate)}<br><span class="muted small">${eurS(r.cumNet)}</span>` : '—'}</td></tr>`;
+  }).join('');
+  const ci = h.ci && st.settled ? `<p class="muted small">Με ${st.settled} ματς, το πραγματικό ποσοστό του μοντέλου είναι πιθανότατα (95%) κάπου ανάμεσα σε ${fmtPct(h.ci.lo)} και ${fmtPct(h.ci.hi)}. Το διάστημα στενεύει όσο μαζεύονται εβδομάδες.</p>` : '';
+  const tally = h.closedWeeks ? `<p class="small">Κλειστές εβδομάδες: <b>${h.closedWeeks}</b> · με κέρδος: <b>${h.aboveBreakEven}/${h.closedWeeks}</b>${h.closedWeeks > 1 ? ` · ποσοστό από ${fmtPct(h.minRate)} έως ${fmtPct(h.maxRate)}` : ''}</p>` : '';
+  return `<h3 class="wk-title">Ιστορικό ανά εβδομάδα</h3>
+    <p class="muted small">Κάθε εβδομάδα (Παρασκευή–Δευτέρα) μένει ξεχωριστή με το δικό της ποσοστό. «1€ σε όλα» = 1€ στο Χ σε κάθε σήμα με την απόδοση του κλειδώματος. Η κάθετη γραμμή στη μπάρα είναι το νεκρό σημείο (1 / μέση απόδοση): πάνω από αυτήν η εβδομάδα βγαίνει κερδισμένη.</p>
+    <table class="hits-tbl wk-tbl"><thead><tr><th>Εβδομάδα</th><th>Χ ήρθαν</th><th class="num">1€ σε όλα</th><th class="num">Σύνολο ως τότε</th></tr></thead><tbody>${rows}</tbody></table>
+    ${tally}${ci}
+    <p class="muted small">Με ~15 ματς την εβδομάδα, το ποσοστό μιας εβδομάδας ανεβοκατεβαίνει φυσιολογικά πολύ (από ~15% έως ~50%) ακόμη κι αν το μοντέλο μένει ίδιο. Η απόφαση κρίνεται από τη στήλη «Σύνολο» μετά από αρκετές εβδομάδες, όχι από μία.</p>`;
+}
+
 function renderHits() {
   const pp = state.paper;
   if (!pp?.weeks?.length) return '';
@@ -1170,6 +1195,7 @@ function renderHits() {
         ${kpi('Η αγορά περίμενε', st.settled ? fmtPct(st.expRate) : '—')}
         ${kpi('Εκκρεμούν', `${st.pending}`)}
       </div>
+      ${renderWeekly(st)}
       ${st.settled ? `<div class="hits-tables"><table class="hits-tbl"><caption class="small muted">Ανά θέση κατάταξης</caption>${bandRows}</table>
         <table class="hits-tbl"><caption class="small muted">Ανά πρωτάθλημα</caption>${lgRows}</table></div>
         ${st.settled < 100 ? `<p class="muted small">Με ${st.settled} ματς η διαφορά από την αγορά είναι κυρίως τύχη. Θέλει 150+ για συμπέρασμα.</p>` : ''}` : ''}

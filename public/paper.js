@@ -167,9 +167,11 @@ export const RANK_BANDS = [{ from: 1, to: 3, label: '#1–3' }, { from: 4, to: 5
  * played: Set με τα key που έπαιξε ο χρήστης (μόνο για σήμανση, δεν αλλάζει τα νούμερα).
  */
 export function hitStats(weeks, { manual = {}, played = new Set() } = {}) {
-  const tally = () => ({ hits: 0, settled: 0, exp: 0 });
-  const add = (t, won, p) => { t.settled++; t.exp += p ?? 0; if (won) t.hits++; };
-  const fin = (t) => ({ ...t, rate: t.settled ? t.hits / t.settled : null, expRate: t.settled ? t.exp / t.settled : null });
+  // ret/odds: 1€ σε κάθε Χ με την απόδοση του κλειδώματος (για το «1€ σε όλα»)
+  const tally = () => ({ hits: 0, settled: 0, exp: 0, ret: 0, odds: 0 });
+  const add = (t, won, p, o) => { t.settled++; t.exp += p ?? 0; t.odds += o > 1 ? o : 0; if (won) { t.hits++; t.ret += o > 1 ? o : 0; } };
+  const fin = ({ ret, odds, ...t }) => ({ ...t, rate: t.settled ? t.hits / t.settled : null, expRate: t.settled ? t.exp / t.settled : null,
+    net: round2(ret - t.settled), avgOdds: t.settled ? odds / t.settled : null, breakEven: odds > 0 ? t.settled / odds : null });
   const total = tally(), bands = RANK_BANDS.map(tally), leagues = new Map();
   let pending = 0, voids = 0;
   const out = [...(weeks || [])].sort((a, b) => b.week.localeCompare(a.week)).map((w) => {
@@ -183,11 +185,11 @@ export function hitStats(weeks, { manual = {}, played = new Set() } = {}) {
       }
       if (status === 'won' || status === 'lost') {
         const won = status === 'won';
-        add(wt, won, p.pMkt); add(total, won, p.pMkt);
+        add(wt, won, p.pMkt, p.odds); add(total, won, p.pMkt, p.odds);
         const bi = RANK_BANDS.findIndex((b) => p.rank >= b.from && p.rank <= b.to);
-        if (bi >= 0) add(bands[bi], won, p.pMkt);
+        if (bi >= 0) add(bands[bi], won, p.pMkt, p.odds);
         if (!leagues.has(p.league)) leagues.set(p.league, { league: p.league, leagueName: p.leagueName, flag: p.flag, ...tally() });
-        add(leagues.get(p.league), won, p.pMkt);
+        add(leagues.get(p.league), won, p.pMkt, p.odds);
       } else if (status === 'pending') { wp++; pending++; } else voids++;
       return { ...p, status, result, local, played: played.has(p.key) };
     });
@@ -200,6 +202,42 @@ export function hitStats(weeks, { manual = {}, played = new Set() } = {}) {
   };
 }
 
+const eur = (x) => `${x >= 0 ? '+' : '−'}${Math.abs(x).toFixed(2).replace('.', ',')}€`;
+
+/** Διάστημα Wilson 95% για ποσοστό hits/n. */
+export function wilson(hits, n, z = 1.96) {
+  if (!n) return null;
+  const p = hits / n, d = 1 + (z * z) / n;
+  const c = (p + (z * z) / (2 * n)) / d, h = (z * Math.sqrt((p * (1 - p)) / n + (z * z) / (4 * n * n))) / d;
+  return { lo: Math.max(0, c - h), hi: Math.min(1, c + h) };
+}
+
+/**
+ * Ιστορικό ανά εβδομάδα (Παρ–Δευ): κάθε εβδομάδα μένει χωριστή με το δικό της ποσοστό,
+ * δίπλα στο σωρευτικό μέχρι εκείνη. Παίρνει το αποτέλεσμα της hitStats.
+ * Η πιο πρόσφατη πρώτη, όπως στη hitStats.
+ */
+export function weeklyHistory(st) {
+  const asc = [...(st?.weeks || [])].sort((a, b) => a.week.localeCompare(b.week));
+  let h = 0, n = 0, net = 0;
+  const rows = asc.map((w) => {
+    h += w.hits; n += w.settled; net += w.net;
+    return { week: w.week, from: w.from, to: w.to, hits: w.hits, settled: w.settled, pending: w.pending, done: w.done,
+      rate: w.rate, expRate: w.expRate, net: w.net, avgOdds: w.avgOdds, breakEven: w.breakEven,
+      cumHits: h, cumSettled: n, cumRate: n ? h / n : null, cumNet: round2(net) };
+  });
+  const closed = rows.filter((r) => r.done && r.settled);
+  const rates = closed.map((r) => r.rate);
+  return {
+    rows: rows.reverse(),
+    closedWeeks: closed.length,
+    aboveBreakEven: closed.filter((r) => r.net > 0).length,
+    minRate: rates.length ? Math.min(...rates) : null,
+    maxRate: rates.length ? Math.max(...rates) : null,
+    ci: wilson(st?.hits ?? 0, st?.settled ?? 0),
+  };
+}
+
 /** Σαββατοκύριακο «κλειστό» για σύνοψη: όλα έχουν σκορ/αναβολή, ή πέρασαν 2 μέρες μετά τη Δευτέρα του. */
 export function weekClosed(w, now) {
   const pend = w.picks.filter((p) => pickStatus(p) === 'pending').length;
@@ -208,17 +246,25 @@ export function weekClosed(w, now) {
 }
 
 /** Το κείμενο της σύνοψης ενός Σ/Κ (για το ntfy). */
-export function weekSummaryText(w) {
+export function weekSummaryText(w, allWeeks = null) {
   const [st] = hitStats([w]).weeks;
   const pct = st.rate == null ? '' : ` (${Math.round(st.rate * 100)}%)`;
   const exp = st.expRate == null ? '' : `, η αγορά περίμενε ${Math.round(st.expRate * 100)}%`;
   const top3 = st.picks.filter((p) => p.rank <= 3 && (p.status === 'won' || p.status === 'lost'));
   const sc = (p) => (typeof p.result?.hg === 'number' ? ` ${p.result.hg}-${p.result.ag}` : '');
   const lines = [`Ήρθαν ${st.hits}/${st.settled} Χ${pct}${exp}.`];
+  if (st.settled) lines.push(`1€ σε όλα: ${eur(st.net)} (μέση απόδοση ${st.avgOdds.toFixed(2).replace('.', ',')}, νεκρό σημείο ${Math.round(st.breakEven * 100)}%).`);
   if (top3.length) lines.push(`Οι 3 πρώτοι: ${top3.filter((p) => p.status === 'won').length}/${top3.length}.`);
   lines.push(st.draws.length ? `✓ Χ: ${st.draws.map((p) => `#${p.rank} ${p.home} – ${p.away}${sc(p)}`).join(' · ')}` : '✓ Χ: κανένα');
   const miss = st.picks.filter((p) => p.status === 'lost');
   if (miss.length) lines.push(`✗ Όχι: ${miss.map((p) => `#${p.rank} ${p.home} – ${p.away}${sc(p)}`).join(' · ')}`);
   if (st.pending) lines.push(`⏳ Χωρίς σκορ ακόμη: ${st.picks.filter((p) => p.status === 'pending').map((p) => `${p.home} – ${p.away}`).join(' · ')}`);
+  if (allWeeks?.length > 1) {
+    const upto = allWeeks.filter((x) => x.week <= w.week);
+    const hist = weeklyHistory(hitStats(upto));
+    const last = hist.rows[0];
+    const seq = [...hist.rows].reverse().filter((r) => r.settled).map((r) => `${Math.round(r.rate * 100)}%`).join(' · ');
+    if (last?.cumSettled) lines.push(`Ανά εβδομάδα: ${seq}. Σύνολο ${last.cumHits}/${last.cumSettled} (${Math.round(last.cumRate * 100)}%), 1€ σε όλα: ${eur(last.cumNet)}.`);
+  }
   return { title: `Draw Signals: ήρθαν ${st.hits}/${st.settled} Χ το Σ/Κ`, message: lines.join('\n') };
 }
