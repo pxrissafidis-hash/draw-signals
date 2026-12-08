@@ -386,3 +386,11 @@ code { font-size: 12px; background: var(--surface-2); padding: 1px 4px; border-r
 .wk-bar { position: relative; height: 6px; background: var(--surface-2); border-radius: 3px; margin: 4px 0 2px; max-width: 160px; }
 .wk-bar span { position: absolute; left: 0; top: 0; bottom: 0; background: var(--accent); border-radius: 3px; }
 .wk-bar i { position: absolute; top: -3px; bottom: -3px; width: 2px; background: var(--text); }
+/* Kelly */
+.kelly-checks { list-style: none; padding: 0; margin: 8px 0; display: grid; gap: 6px; }
+.kelly-checks li { line-height: 1.4; }
+.kbar { display: block; height: 6px; margin-top: 4px; border-radius: 3px; background: var(--surface-2); overflow: hidden; }
+.kbar i { display: block; height: 100%; background: var(--accent); }
+.kelly-controls { display: flex; flex-wrap: wrap; gap: 10px; align-items: center; margin: 8px 0; }
+.kelly-controls .seg button { min-height: 44px; }
+.kelly-line { margin-top: 6px; }

@@ -1,5 +1,6 @@
 import { migrateBet, outcomeOf, betProfit, journalStats, groupStats, weekOf, weekLabel, validateBet, mergeBets, newId, parseNum, PICKS, STATUS_LABEL, betClv, clvStats } from './journal.js';
 import { paperStats, weekendWindow, freezeTime, hitStats, weeklyHistory } from './paper.js';
+import { kellyGate, kellyStakes, betEdge, KELLY_DEFAULTS } from './kelly.js';
 import { weekendDist, lossProb, longestStreak, simulate } from './variance.js';
 import { allocate, summary as stakeSummary, rankMatches, compareN, rateAt } from './stake.js';
 import { CRIT_BY_KEY, critFromOdds, critSnapshot, analyzeAll, rangeLabel, ratingCrit } from './criteria.js';
@@ -52,6 +53,8 @@ const state = {
   criteria: null,
   critSrc: store.get('ds.critSrc', 'all'),
   stake: { budget: 50, method: 'return', picks: null, locks: {}, ...store.get('ds.stake', {}) },
+  // Kelly: ταμείο (€) και μέρος του Kelly. Μένει 0€ μέχρι το ημερολόγιο να αποδείξει πλεονέκτημα.
+  kelly: { bankroll: null, fraction: KELLY_DEFAULTS.fraction, ...store.get('ds.kelly', {}) },
   critLeague: store.get('ds.critLeague', 'ALL'),
   paper: null,
   closing: null,
@@ -743,6 +746,45 @@ function clvSummary(rows) {
     <span class="muted">Θετικό = έπιασες καλύτερη απόδοση από την έναρξη. Όποιος έχει σταθερά θετικό CLV, συνήθως κερδίζει μακροπρόθεσμα, και φαίνεται πολύ πιο γρήγορα από το κέρδος.${s.n < 30 ? ' Μικρό δείγμα ακόμα.' : ''}</span></p>`;
 }
 
+// ----- Kelly: πόσο να ποντάρεις, μόνο αν έχει αποδειχθεί πλεονέκτημα -----
+const saveKelly = () => store.set('ds.kelly', state.kelly);
+/** Πλεονέκτημα (χωρίς γκανιότα) στα κλεισμένα στοιχήματα του ημερολογίου. */
+function kellyModel() {
+  const edges = journalRows().filter((r) => r.status === 'won' || r.status === 'lost').map((r) => {
+    const b = r.bet;
+    const e = b.close?.final ? b.close : closingOf(b.key) || b.close;
+    return betEdge(b, e);
+  });
+  return kellyGate(edges);
+}
+/** Ποσά Kelly για μια λίστα αποδόσεων (ίδιο Σαββατοκύριακο). */
+const kellyFor = (oddsList, gate = kellyModel()) => kellyStakes(oddsList, gate, Number(state.kelly.bankroll), { fraction: state.kelly.fraction });
+const pctS = (x) => (x == null ? '—' : fmtClv(x));
+const FRACTIONS = [[0.125, '⅛'], [0.25, '¼'], [0.5, '½']];
+function kellyBox() {
+  const g = kellyModel(), k = state.kelly, bank = Number(k.bankroll);
+  const ck = (ok) => `<b class="${ok ? 'lv-pass' : 'lv-fail'}">${ok ? '✓' : '✗'}</b>`;
+  const ex = g.unlocked && bank > 0 ? kellyFor([3.2], g)[0] : 0;
+  const status = g.unlocked
+    ? (bank > 0 ? `<p class="stake-alert ok small">✓ Αποδείχθηκε πλεονέκτημα. Με ταμείο ${eur(bank)}: σε Χ @ 3,20 πόνταρε <b>${eur(ex)}</b>. Το ποσό για κάθε ματς το βλέπεις στην «Κατανομή» και στη φόρμα νέου στοιχήματος.</p>`
+      : `<p class="stake-alert ok small">✓ Αποδείχθηκε πλεονέκτημα. Γράψε το ταμείο σου για να βγουν ποσά.</p>`)
+    : `<p class="stake-alert warn small">🔒 <b>Kelly: 0€.</b> Δεν έχει αποδειχθεί πλεονέκτημα, οπότε το Kelly λέει να μην ανεβάσεις ποσά. Παίζεις το σταθερό σου ποσό.</p>`;
+  const seg = FRACTIONS.map(([v, l]) => `<button type="button" role="radio" data-kelly-frac="${v}" aria-checked="${k.fraction === v}" class="${k.fraction === v ? 'on' : ''}">${l} Kelly</button>`).join('');
+  return `<details class="jgroup kelly" ${g.unlocked ? 'open' : ''}><summary><h3>Kelly: πόσο να ποντάρω ${g.unlocked ? '<span class="lv-pass">✓ ενεργό</span>' : '<span class="muted">🔒 0€</span>'}</h3></summary>
+    ${status}
+    <ul class="kelly-checks small">
+      <li>${ck(g.checks.sample)} Στοιχήματα με απόδοση έναρξης: <b>${g.n}/${g.minN}</b><span class="kbar"><i style="width:${Math.min(100, (g.n / g.minN) * 100).toFixed(0)}%"></i></span></li>
+      <li>${ck(g.checks.edge)} Μέσο πλεονέκτημα: <b class="${g.mean == null ? '' : clvCls(g.mean)}">${pctS(g.mean)}</b> <span class="muted">(χρειάζεται ${pctS(g.minEdge)} ή πάνω)</span></li>
+      <li>${ck(g.checks.sure)} Και στη χειρότερη λογική περίπτωση: <b class="${g.lower == null ? '' : clvCls(g.lower)}">${pctS(g.lower)}</b> <span class="muted">(χρειάζεται πάνω από 0)</span></li>
+    </ul>
+    <div class="kelly-controls">
+      <label class="stake-budget">Ταμείο <input type="text" inputmode="decimal" id="kelly-bank" value="${bank > 0 ? esc(String(bank).replace('.', ',')) : ''}" placeholder="π.χ. 500"> €</label>
+      <div class="seg" role="radiogroup" aria-label="Μέρος του Kelly">${seg}</div>
+    </div>
+    <p class="muted small">«Πλεονέκτημα» = πόσο καλύτερη απόδοση πήρες από τη <b>δίκαιη</b> απόδοση έναρξης (χωρίς τη γκανιότα). Είναι πιο αυστηρό από το CLV πιο πάνω. Ο υπολογισμός χρησιμοποιεί το «χειρότερης περίπτωσης» νούμερο, όχι το μέσο, ¼ Kelly από προεπιλογή, έως 5% του ταμείου ανά στοίχημα και έως 15% ανά Σαββατοκύριακο. Ταμείο = τα χρήματα που έχεις ξεχωρίσει μόνο για στοίχημα.</p>
+  </details>`;
+}
+
 function kpi(label, val, cls = '') { return `<div class="kpi"><b class="${cls}">${val}</b><span>${label}</span></div>`; }
 function statsKpis(s) {
   const pend = '—';
@@ -810,6 +852,7 @@ function renderJournal() {
       ${statsKpis(all)}
       ${calib}
       ${clvSummary(rows)}
+      ${kellyBox()}
       ${all.voided ? `<p class="muted small">${all.voided} άκυρα δεν μετράνε στο ROI.</p>` : ''}
       ${groupTable('Ανά Σαββατοκύριακο', weeks, (k) => (k && k !== '—' ? weekLabel(k) : 'Χωρίς ημερομηνία'))}
       ${groupTable('Ανά πρωτάθλημα', leagues, (k) => `${esc(flagOf[k] || '')} ${esc(k)}`)}
@@ -835,6 +878,10 @@ function fillSeg(id, items, val) {
 const segVal = (id) => $(id).querySelector('.on')?.dataset.v ?? '';
 function updateBetPreview() {
   const odds = parseNum($('#bet-odds').value), stake = parseNum($('#bet-stake').value);
+  const kg = kellyModel(), kAmt = odds > 1 ? kellyFor([odds], kg)[0] : 0, bank = Number(state.kelly.bankroll) > 0;
+  $('#bet-kelly').innerHTML = !kg.unlocked ? 'Kelly: 🔒 0€ (δεν έχει αποδειχθεί πλεονέκτημα · παίξε το σταθερό σου ποσό)'
+    : !bank ? 'Kelly: γράψε το ταμείο σου στο Ημερολόγιο για να βγει ποσό.'
+    : odds > 1 ? `Kelly προτείνει <b>${eur(kAmt)}</b>${kAmt > 0 && Math.abs(kAmt - stake) > 0.004 ? ` <button type="button" class="btn mini" id="bet-kelly-use">Βάλε το</button>` : ''}` : 'Kelly: γράψε απόδοση.';
   $('#bet-return').textContent = odds > 1 && stake > 0 ? `Αν έρθει: επιστροφή ${money(stake * odds)} (κέρδος ${signedMoney(stake * (odds - 1))})` : '';
   const m = currentLink();
   const auto = segVal('#bet-status') === '';
@@ -1568,6 +1615,8 @@ function renderStake() {
       <p class="stake-alert warn small">Η σειρά ανεβάζει λίγο το πόσο συχνά έρχεται Χ, δεν εγγυάται κέρδος. Οι αποδόσεις ήδη «ξέρουν» τα περισσότερα από αυτά, γι' αυτό το αναμενόμενο μένει λίγο αρνητικό.</p>
     </div>`;
   const inJ = (k) => state.bets.some((b) => b.key === k && b.pick === 'X');
+  const kg = kellyModel(), kel = kellyFor(sel.map(stakeOdds), kg);
+  const kellyLine = (amt) => `<div class="small kelly-line">${kg.unlocked ? (Number(state.kelly.bankroll) > 0 ? `Kelly προτείνει <b>${eur(amt)}</b>` : '<span class="muted">Kelly: γράψε το ταμείο σου στο Ημερολόγιο</span>') : '<span class="muted">Kelly: 🔒 0€ (δεν έχει αποδειχθεί πλεονέκτημα)</span>'}</div>`;
   const rows = sel.map((x, i) => {
     const locked = state.stake.locks[x.key] != null;
     return `<li class="stake-row" data-key="${esc(x.key)}">
@@ -1580,7 +1629,7 @@ function renderStake() {
         <label>Απόδοση Χ<input type="text" inputmode="decimal" data-stake-odds="${esc(x.key)}" value="${esc(state.myOdds[x.key] ?? '')}" placeholder="${esc(fmtNum(x.odds))}"></label>
         <label>Ποσό €${locked ? ` <button type="button" class="unlock" data-stake-unlock="${esc(x.key)}" aria-label="Ξεκλείδωμα">🔒 αυτόματο</button>` : ''}<input type="text" inputmode="decimal" class="${locked ? 'locked' : ''}" data-stake-amt="${esc(x.key)}" value="${stakes[i].toFixed(2)}"></label>
         <div class="stake-ret"><span class="muted small">Αν έρθει</span><b data-stake-ret="${esc(x.key)}">${eur(stakes[i] * stakeOdds(x))}</b></div>
-      </div></li>`;
+      </div>${kellyLine(kel[i])}</li>`;
   }).join('');
   const rk = (c) => rankOf.get(c.key)?.rank ?? 999;
   const others = cands.filter((c) => !sel.includes(c)).sort((a, b) => rk(a) - rk(b) || SIGNAL_ORDER[a.signal] - SIGNAL_ORDER[b.signal] || (b.pMkt ?? 0) - (a.pMkt ?? 0));
@@ -1748,3 +1797,19 @@ document.addEventListener('visibilitychange', () => {
 applyTheme();
 if ('serviceWorker' in navigator && location.protocol !== 'file:') navigator.serviceWorker.register('sw.js').catch(() => {});
 loadData();
+
+// ----- Kelly: ταμείο, μέρος του Kelly, «Βάλε το» στη φόρμα -----
+document.addEventListener('click', (e) => {
+  const fr = e.target.closest('[data-kelly-frac]');
+  if (fr) { state.kelly.fraction = +fr.dataset.kellyFrac; saveKelly(); render(); return; }
+  if (e.target.id === 'bet-kelly-use') {
+    const amt = kellyFor([parseNum($('#bet-odds').value)])[0];
+    if (amt > 0) { $('#bet-stake').value = amt.toFixed(2); updateBetPreview(); }
+  }
+});
+document.addEventListener('change', (e) => {
+  if (e.target.id !== 'kelly-bank') return;
+  const raw = String(e.target.value).trim(), v = parseNum(raw);
+  state.kelly.bankroll = raw === '' ? null : v > 0 ? Math.round(v * 100) / 100 : state.kelly.bankroll;
+  saveKelly(); render();
+});
