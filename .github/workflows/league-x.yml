@@ -1,0 +1,21 @@
+name: Έρευνα Χ ανά λίγκα
+on:
+  workflow_dispatch: {}
+  push:
+    branches: [claude/project-thread-qkekgx]
+    paths: ['research/league-x.mjs', '.github/workflows/league-x.yml']
+permissions:
+  contents: read
+jobs:
+  run:
+    runs-on: ubuntu-latest
+    steps:
+      - uses: actions/checkout@v4
+      - uses: actions/setup-node@v4
+        with:
+          node-version: 22
+      - run: node research/league-x.mjs
+      - uses: actions/upload-artifact@v4
+        with:
+          name: league-x
+          path: league-x.json
