@@ -1,5 +1,5 @@
 {
- "updatedAt": "2026-12-09T01:06:25.225Z",
+ "updatedAt": "2026-12-09T19:53:55.738Z",
  "rules": "προεπιλεγμένα όρια",
  "entries": [
   {
@@ -23,7 +23,7 @@
    },
    "pX": 0.2993512511584801,
    "ev": null,
-   "recordedAt": "2026-12-09T01:06:25.225Z",
+   "recordedAt": "2026-12-09T19:53:55.738Z",
    "result": null
   },
   {
@@ -40,14 +40,14 @@
     "h": 2.2,
     "d": 3.3,
     "a": 3.05,
-    "over": 1.95,
-    "under": 1.71,
+    "over": 2,
+    "under": 1.69,
     "dMax": null,
     "src": "DraftKings μέσω ESPN"
    },
    "pX": 0.2791762013729977,
    "ev": null,
-   "recordedAt": "2026-12-09T01:06:25.225Z",
+   "recordedAt": "2026-12-09T19:53:55.738Z",
    "result": null
   },
   {
@@ -71,31 +71,7 @@
    },
    "pX": 0.2763466042154567,
    "ev": null,
-   "recordedAt": "2026-12-09T01:06:25.225Z",
-   "result": null
-  },
-  {
-   "key": "E0|Crystal Palace|Man United|2026-12-13",
-   "league": "E0",
-   "leagueName": "Premier League",
-   "flag": "🏴",
-   "home": "Crystal Palace",
-   "away": "Man United",
-   "kickoff": "2026-12-13T19:00:00.000Z",
-   "kind": "NEAR",
-   "near": "under",
-   "odds": {
-    "h": 3.2,
-    "d": 3.7,
-    "a": 2.1,
-    "over": 1.57,
-    "under": 2.35,
-    "dMax": null,
-    "src": "DraftKings μέσω ESPN"
-   },
-   "pX": 0.2552221800227877,
-   "ev": null,
-   "recordedAt": "2026-12-09T01:06:25.225Z",
+   "recordedAt": "2026-12-09T19:53:55.738Z",
    "result": null
   },
   {
@@ -109,17 +85,17 @@
    "kind": "NEAR",
    "near": "under",
    "odds": {
-    "h": 3.55,
-    "d": 3.75,
-    "a": 1.95,
-    "over": 1.63,
+    "h": 3.65,
+    "d": 3.55,
+    "a": 2,
+    "over": 1.61,
     "under": 2.25,
     "dMax": null,
     "src": "DraftKings μέσω ESPN"
    },
-   "pX": 0.2512932208004356,
+   "pX": 0.26683724755551497,
    "ev": null,
-   "recordedAt": "2026-12-09T01:06:25.225Z",
+   "recordedAt": "2026-12-09T19:53:55.738Z",
    "result": null
   },
   {
@@ -136,14 +112,14 @@
     "h": 2.45,
     "d": 3.6,
     "a": 2.7,
-    "over": 1.61,
+    "over": 1.59,
     "under": 2.25,
     "dMax": null,
     "src": "DraftKings μέσω ESPN"
    },
    "pX": 0.26296958855098396,
    "ev": null,
-   "recordedAt": "2026-12-09T01:06:25.225Z",
+   "recordedAt": "2026-12-09T19:53:55.738Z",
    "result": null
   },
   {
@@ -167,7 +143,7 @@
    },
    "pX": 0.27851458885941643,
    "ev": null,
-   "recordedAt": "2026-12-09T01:06:25.225Z",
+   "recordedAt": "2026-12-09T19:53:55.738Z",
    "result": null
   },
   {
@@ -191,7 +167,7 @@
    },
    "pX": 0.3052695336159903,
    "ev": null,
-   "recordedAt": "2026-12-09T01:06:25.225Z",
+   "recordedAt": "2026-12-09T19:53:55.738Z",
    "result": null
   },
   {
@@ -205,17 +181,65 @@
    "kind": "STRONG",
    "near": null,
    "odds": {
-    "h": 3.05,
+    "h": 3,
     "d": 3.15,
-    "a": 2.45,
+    "a": 2.5,
     "over": 2.3,
     "under": 1.57,
     "dMax": null,
     "src": "DraftKings μέσω ESPN"
    },
-   "pX": 0.3013408609738885,
+   "pX": 0.3021148036253777,
    "ev": null,
-   "recordedAt": "2026-12-09T01:06:25.225Z",
+   "recordedAt": "2026-12-09T19:53:55.738Z",
+   "result": null
+  },
+  {
+   "key": "I2|Cremonese|Carrarese|2026-12-13",
+   "league": "I2",
+   "leagueName": "Serie B",
+   "flag": "🇮🇹",
+   "home": "Cremonese",
+   "away": "Carrarese",
+   "kickoff": "2026-12-13T14:00:00.000Z",
+   "kind": "NEAR",
+   "near": "propensity",
+   "odds": {
+    "h": 2.05,
+    "d": 3.35,
+    "a": 3.35,
+    "over": 1.87,
+    "under": 1.8,
+    "dMax": null,
+    "src": "DraftKings μέσω ESPN"
+   },
+   "pX": 0.2751677852348993,
+   "ev": null,
+   "recordedAt": "2026-12-09T19:53:55.738Z",
+   "result": null
+  },
+  {
+   "key": "I2|Sudtirol|Verona|2026-12-13",
+   "league": "I2",
+   "leagueName": "Serie B",
+   "flag": "🇮🇹",
+   "home": "Sudtirol",
+   "away": "Verona",
+   "kickoff": "2026-12-13T14:00:00.000Z",
+   "kind": "STRONG",
+   "near": null,
+   "odds": {
+    "h": 3.55,
+    "d": 3.35,
+    "a": 2,
+    "over": 1.91,
+    "under": 1.77,
+    "dMax": null,
+    "src": "DraftKings μέσω ESPN"
+   },
+   "pX": 0.27634523693684926,
+   "ev": null,
+   "recordedAt": "2026-12-09T19:53:55.738Z",
    "result": null
   },
   {
@@ -239,7 +263,7 @@
    },
    "pX": 0.2652200120554551,
    "ev": null,
-   "recordedAt": "2026-12-09T01:06:25.225Z",
+   "recordedAt": "2026-12-09T19:53:55.738Z",
    "result": null
   },
   {
@@ -254,16 +278,16 @@
    "near": "under",
    "odds": {
     "h": 2.75,
-    "d": 3.4,
+    "d": 3.45,
     "a": 2.5,
-    "over": 1.74,
+    "over": 1.77,
     "under": 2,
     "dMax": null,
     "src": "DraftKings μέσω ESPN"
    },
-   "pX": 0.27805864509605666,
+   "pX": 0.2751375687843922,
    "ev": null,
-   "recordedAt": "2026-12-09T01:06:25.225Z",
+   "recordedAt": "2026-12-09T19:53:55.738Z",
    "result": null
   },
   {
@@ -277,17 +301,41 @@
    "kind": "NEAR",
    "near": "under",
    "odds": {
-    "h": 2.55,
-    "d": 3.4,
-    "a": 2.55,
+    "h": 2.5,
+    "d": 3.6,
+    "a": 2.6,
     "over": 1.65,
     "under": 2.1,
     "dMax": null,
     "src": "DraftKings μέσω ESPN"
    },
-   "pX": 0.2727272727272727,
+   "pX": 0.2614641995172969,
    "ev": null,
-   "recordedAt": "2026-12-09T01:06:25.225Z",
+   "recordedAt": "2026-12-09T19:53:55.738Z",
+   "result": null
+  },
+  {
+   "key": "I2|Sampdoria|Vicenza|2026-12-12",
+   "league": "I2",
+   "leagueName": "Serie B",
+   "flag": "🇮🇹",
+   "home": "Sampdoria",
+   "away": "Vicenza",
+   "kickoff": "2026-12-12T18:30:00.000Z",
+   "kind": "NEAR",
+   "near": "closeness",
+   "odds": {
+    "h": 1.83,
+    "d": 3.45,
+    "a": 4.3,
+    "over": 2,
+    "under": 1.71,
+    "dMax": null,
+    "src": "DraftKings μέσω ESPN"
+   },
+   "pX": 0.27118118376841566,
+   "ev": null,
+   "recordedAt": "2026-12-09T19:53:55.738Z",
    "result": null
   },
   {
@@ -301,17 +349,41 @@
    "kind": "STRONG",
    "near": null,
    "odds": {
-    "h": 2.15,
-    "d": 2.95,
-    "a": 3.55,
+    "h": 2.2,
+    "d": 3,
+    "a": 3.45,
     "over": null,
     "under": null,
     "dMax": null,
     "src": "DraftKings μέσω ESPN"
    },
-   "pX": 0.3121996114122098,
+   "pX": 0.3092909535452323,
    "ev": null,
-   "recordedAt": "2026-12-09T01:06:25.225Z",
+   "recordedAt": "2026-12-09T19:53:55.738Z",
+   "result": null
+  },
+  {
+   "key": "I2|Cesena|Palermo|2026-12-12",
+   "league": "I2",
+   "leagueName": "Serie B",
+   "flag": "🇮🇹",
+   "home": "Cesena",
+   "away": "Palermo",
+   "kickoff": "2026-12-12T16:15:00.000Z",
+   "kind": "NEAR",
+   "near": "under",
+   "odds": {
+    "h": 3.35,
+    "d": 3.65,
+    "a": 2,
+    "over": 1.67,
+    "under": 2.1,
+    "dMax": null,
+    "src": "DraftKings μέσω ESPN"
+   },
+   "pX": 0.2554570584310361,
+   "ev": null,
+   "recordedAt": "2026-12-09T19:53:55.738Z",
    "result": null
   },
   {
@@ -325,17 +397,17 @@
    "kind": "STRONG",
    "near": null,
    "odds": {
-    "h": 3.3,
-    "d": 3.35,
-    "a": 2.1,
-    "over": 2,
-    "under": 1.69,
+    "h": 3.35,
+    "d": 3.3,
+    "a": 2.15,
+    "over": 2.1,
+    "under": 1.63,
     "dMax": null,
     "src": "DraftKings μέσω ESPN"
    },
-   "pX": 0.2769784172661871,
+   "pX": 0.2840942707819742,
    "ev": null,
-   "recordedAt": "2026-12-09T01:06:25.225Z",
+   "recordedAt": "2026-12-09T19:53:55.738Z",
    "result": null
   },
   {
@@ -350,16 +422,16 @@
    "near": null,
    "odds": {
     "h": 2.8,
-    "d": 3,
-    "a": 2.55,
-    "over": 2.25,
+    "d": 3.05,
+    "a": 2.6,
+    "over": 2.3,
     "under": 1.56,
     "dMax": null,
     "src": "DraftKings μέσω ESPN"
    },
-   "pX": 0.30789133247089256,
+   "pX": 0.3065263157894737,
    "ev": null,
-   "recordedAt": "2026-12-09T01:06:25.225Z",
+   "recordedAt": "2026-12-09T19:53:55.738Z",
    "result": null
   },
   {
@@ -373,17 +445,17 @@
    "kind": "NEAR",
    "near": "under",
    "odds": {
-    "h": 2.95,
-    "d": 3.5,
+    "h": 3,
+    "d": 3.55,
     "a": 2.3,
-    "over": 1.71,
-    "under": 2.05,
+    "over": 1.74,
+    "under": 2.1,
     "dMax": null,
     "src": "DraftKings μέσω ESPN"
    },
-   "pX": 0.2696740858505564,
+   "pX": 0.2683258798366712,
    "ev": null,
-   "recordedAt": "2026-12-09T01:06:25.225Z",
+   "recordedAt": "2026-12-09T19:53:55.738Z",
    "result": null
   },
   {
@@ -397,17 +469,17 @@
    "kind": "NEAR",
    "near": "under",
    "odds": {
-    "h": 3.45,
-    "d": 3.55,
+    "h": 3.5,
+    "d": 3.6,
     "a": 2.05,
-    "over": 1.63,
+    "over": 1.65,
     "under": 2.25,
     "dMax": null,
     "src": "DraftKings μέσω ESPN"
    },
-   "pX": 0.26590845004229724,
+   "pX": 0.2642238998342847,
    "ev": null,
-   "recordedAt": "2026-12-09T01:06:25.225Z",
+   "recordedAt": "2026-12-09T19:53:55.738Z",
    "result": null
   },
   {
@@ -421,17 +493,17 @@
    "kind": "NEAR",
    "near": "propensity",
    "odds": {
-    "h": 2.45,
-    "d": 3.1,
-    "a": 2.75,
+    "h": 2.55,
+    "d": 3.2,
+    "a": 2.65,
     "over": 2,
-    "under": 1.77,
+    "under": 1.8,
     "dMax": null,
     "src": "DraftKings μέσω ESPN"
    },
-   "pX": 0.29476101935907256,
+   "pX": 0.28881290736189763,
    "ev": null,
-   "recordedAt": "2026-12-09T01:06:25.225Z",
+   "recordedAt": "2026-12-09T19:53:55.738Z",
    "result": null
   },
   {
@@ -446,16 +518,16 @@
    "near": "under",
    "odds": {
     "h": 2.15,
-    "d": 3.3,
-    "a": 3.2,
-    "over": 1.74,
-    "under": 1.91,
+    "d": 3.35,
+    "a": 3.25,
+    "over": 1.77,
+    "under": 1.95,
     "dMax": null,
     "src": "DraftKings μέσω ESPN"
    },
-   "pX": 0.2804157326268596,
+   "pX": 0.27863622769414814,
    "ev": null,
-   "recordedAt": "2026-12-09T01:06:25.225Z",
+   "recordedAt": "2026-12-09T19:53:55.738Z",
    "result": null
   },
   {
@@ -470,16 +542,16 @@
    "near": null,
    "odds": {
     "h": 2.65,
-    "d": 3.35,
+    "d": 3.4,
     "a": 2.65,
-    "over": 1.87,
-    "under": 1.87,
+    "over": 1.91,
+    "under": 1.91,
     "dMax": null,
     "src": "DraftKings μέσω ESPN"
    },
-   "pX": 0.2834224598930481,
+   "pX": 0.2804232804232804,
    "ev": null,
-   "recordedAt": "2026-12-09T01:06:25.225Z",
+   "recordedAt": "2026-12-09T19:53:55.738Z",
    "result": null
   },
   {
@@ -503,7 +575,7 @@
    },
    "pX": 0.266680227827502,
    "ev": null,
-   "recordedAt": "2026-12-09T01:06:25.225Z",
+   "recordedAt": "2026-12-09T19:53:55.738Z",
    "result": null
   },
   {
@@ -527,7 +599,7 @@
    },
    "pX": 0.28208307501549906,
    "ev": -0.040917544947303264,
-   "recordedAt": "2026-12-09T01:06:25.225Z",
+   "recordedAt": "2026-12-09T19:53:55.738Z",
    "result": null
   },
   {
@@ -551,7 +623,7 @@
    },
    "pX": 0.2849874528944577,
    "ev": -0.059541405448289675,
-   "recordedAt": "2026-12-09T01:06:25.225Z",
+   "recordedAt": "2026-12-09T19:53:55.738Z",
    "result": null
   },
   {
