@@ -1,5 +1,5 @@
 {
- "updatedAt": "2026-12-10T21:54:09.111Z",
+ "updatedAt": "2026-12-11T07:25:30.487Z",
  "rules": "προεπιλεγμένα όρια",
  "entries": [
   {
@@ -23,7 +23,7 @@
    },
    "pX": 0.29971181556195964,
    "ev": null,
-   "recordedAt": "2026-12-10T21:54:09.111Z",
+   "recordedAt": "2026-12-11T07:25:30.487Z",
    "result": null
   },
   {
@@ -47,7 +47,7 @@
    },
    "pX": 0.2893401015228426,
    "ev": null,
-   "recordedAt": "2026-12-10T21:54:09.111Z",
+   "recordedAt": "2026-12-11T07:25:30.487Z",
    "result": null
   },
   {
@@ -71,7 +71,7 @@
    },
    "pX": 0.2791762013729977,
    "ev": null,
-   "recordedAt": "2026-12-10T21:54:09.111Z",
+   "recordedAt": "2026-12-11T07:25:30.487Z",
    "result": null
   },
   {
@@ -95,7 +95,7 @@
    },
    "pX": 0.27126859730748143,
    "ev": null,
-   "recordedAt": "2026-12-10T21:54:09.111Z",
+   "recordedAt": "2026-12-11T07:25:30.487Z",
    "result": null
   },
   {
@@ -109,17 +109,17 @@
    "kind": "NEAR",
    "near": "under",
    "odds": {
-    "h": 2.25,
-    "d": 3.35,
-    "a": 2.95,
+    "h": 2.2,
+    "d": 3.3,
+    "a": 3.05,
     "over": 1.8,
     "under": 2,
     "dMax": null,
     "src": "DraftKings μέσω ESPN"
    },
-   "pX": 0.27590148602306974,
+   "pX": 0.2791762013729977,
    "ev": null,
-   "recordedAt": "2026-12-10T21:54:09.111Z",
+   "recordedAt": "2026-12-11T07:25:30.487Z",
    "result": null
   },
   {
@@ -143,7 +143,7 @@
    },
    "pX": 0.25947046843177196,
    "ev": null,
-   "recordedAt": "2026-12-10T21:54:09.111Z",
+   "recordedAt": "2026-12-11T07:25:30.487Z",
    "result": null
   },
   {
@@ -167,7 +167,7 @@
    },
    "pX": 0.26032156059323924,
    "ev": null,
-   "recordedAt": "2026-12-10T21:54:09.111Z",
+   "recordedAt": "2026-12-11T07:25:30.487Z",
    "result": null
   },
   {
@@ -181,17 +181,17 @@
    "kind": "NEAR",
    "near": "under",
    "odds": {
-    "h": 3.75,
-    "d": 3.5,
+    "h": 3.8,
+    "d": 3.4,
     "a": 2.05,
     "over": 1.65,
     "under": 2.25,
     "dMax": null,
     "src": "DraftKings μέσω ESPN"
    },
-   "pX": 0.27467619472979005,
+   "pX": 0.2814306358381503,
    "ev": null,
-   "recordedAt": "2026-12-10T21:54:09.111Z",
+   "recordedAt": "2026-12-11T07:25:30.487Z",
    "result": null
   },
   {
@@ -215,7 +215,7 @@
    },
    "pX": 0.25885978428351303,
    "ev": null,
-   "recordedAt": "2026-12-10T21:54:09.111Z",
+   "recordedAt": "2026-12-11T07:25:30.487Z",
    "result": null
   },
   {
@@ -239,7 +239,7 @@
    },
    "pX": 0.2767295597484277,
    "ev": null,
-   "recordedAt": "2026-12-10T21:54:09.111Z",
+   "recordedAt": "2026-12-11T07:25:30.487Z",
    "result": null
   },
   {
@@ -263,7 +263,7 @@
    },
    "pX": 0.2889576883384932,
    "ev": null,
-   "recordedAt": "2026-12-10T21:54:09.111Z",
+   "recordedAt": "2026-12-11T07:25:30.487Z",
    "result": null
   },
   {
@@ -277,17 +277,17 @@
    "kind": "STRONG",
    "near": null,
    "odds": {
-    "h": 3.65,
+    "h": 3.75,
     "d": 3.15,
-    "a": 2.2,
+    "a": 2.15,
     "over": 2.35,
     "under": 1.59,
     "dMax": null,
     "src": "DraftKings μέσω ESPN"
    },
-   "pX": 0.303505622224322,
+   "pX": 0.3025612158739094,
    "ev": null,
-   "recordedAt": "2026-12-10T21:54:09.111Z",
+   "recordedAt": "2026-12-11T07:25:30.487Z",
    "result": null
   },
   {
@@ -311,7 +311,7 @@
    },
    "pX": 0.3021148036253777,
    "ev": null,
-   "recordedAt": "2026-12-10T21:54:09.111Z",
+   "recordedAt": "2026-12-11T07:25:30.487Z",
    "result": null
   },
   {
@@ -335,7 +335,7 @@
    },
    "pX": 0.2865618510827648,
    "ev": null,
-   "recordedAt": "2026-12-10T21:54:09.111Z",
+   "recordedAt": "2026-12-11T07:25:30.487Z",
    "result": null
   },
   {
@@ -359,7 +359,7 @@
    },
    "pX": 0.27781422813759493,
    "ev": null,
-   "recordedAt": "2026-12-10T21:54:09.111Z",
+   "recordedAt": "2026-12-11T07:25:30.487Z",
    "result": null
   },
   {
@@ -383,7 +383,7 @@
    },
    "pX": 0.27009604965932676,
    "ev": null,
-   "recordedAt": "2026-12-10T21:54:09.111Z",
+   "recordedAt": "2026-12-11T07:25:30.487Z",
    "result": null
   },
   {
@@ -407,7 +407,7 @@
    },
    "pX": 0.26459143968871596,
    "ev": null,
-   "recordedAt": "2026-12-10T21:54:09.111Z",
+   "recordedAt": "2026-12-11T07:25:30.487Z",
    "result": null
   },
   {
@@ -431,7 +431,7 @@
    },
    "pX": 0.2614641995172969,
    "ev": null,
-   "recordedAt": "2026-12-10T21:54:09.111Z",
+   "recordedAt": "2026-12-11T07:25:30.487Z",
    "result": null
   },
   {
@@ -455,7 +455,7 @@
    },
    "pX": 0.27118118376841566,
    "ev": null,
-   "recordedAt": "2026-12-10T21:54:09.111Z",
+   "recordedAt": "2026-12-11T07:25:30.487Z",
    "result": null
   },
   {
@@ -479,7 +479,7 @@
    },
    "pX": 0.3092909535452323,
    "ev": null,
-   "recordedAt": "2026-12-10T21:54:09.111Z",
+   "recordedAt": "2026-12-11T07:25:30.487Z",
    "result": null
   },
   {
@@ -503,7 +503,7 @@
    },
    "pX": 0.2618405852907201,
    "ev": null,
-   "recordedAt": "2026-12-10T21:54:09.111Z",
+   "recordedAt": "2026-12-11T07:25:30.487Z",
    "result": null
   },
   {
@@ -527,7 +527,7 @@
    },
    "pX": 0.2823250296559905,
    "ev": null,
-   "recordedAt": "2026-12-10T21:54:09.111Z",
+   "recordedAt": "2026-12-11T07:25:30.487Z",
    "result": null
   },
   {
@@ -551,7 +551,7 @@
    },
    "pX": 0.30139005897219884,
    "ev": null,
-   "recordedAt": "2026-12-10T21:54:09.111Z",
+   "recordedAt": "2026-12-11T07:25:30.487Z",
    "result": null
   },
   {
@@ -575,7 +575,7 @@
    },
    "pX": 0.2683258798366712,
    "ev": null,
-   "recordedAt": "2026-12-10T21:54:09.111Z",
+   "recordedAt": "2026-12-11T07:25:30.487Z",
    "result": null
   },
   {
@@ -589,17 +589,17 @@
    "kind": "NEAR",
    "near": "under",
    "odds": {
-    "h": 3.5,
-    "d": 3.7,
+    "h": 3.55,
+    "d": 3.6,
     "a": 2.05,
-    "over": 1.67,
+    "over": 1.69,
     "under": 2.2,
     "dMax": null,
     "src": "DraftKings μέσω ESPN"
    },
-   "pX": 0.2589317935763262,
+   "pX": 0.26523917995444196,
    "ev": null,
-   "recordedAt": "2026-12-10T21:54:09.111Z",
+   "recordedAt": "2026-12-11T07:25:30.487Z",
    "result": null
   },
   {
@@ -613,17 +613,17 @@
    "kind": "NEAR",
    "near": "propensity",
    "odds": {
-    "h": 2.55,
-    "d": 3.2,
-    "a": 2.65,
+    "h": 2.6,
+    "d": 3.1,
+    "a": 2.7,
     "over": 2,
     "under": 1.8,
     "dMax": null,
     "src": "DraftKings μέσω ESPN"
    },
-   "pX": 0.28881290736189763,
+   "pX": 0.29936034115138593,
    "ev": null,
-   "recordedAt": "2026-12-10T21:54:09.111Z",
+   "recordedAt": "2026-12-11T07:25:30.487Z",
    "result": null
   },
   {
@@ -647,7 +647,7 @@
    },
    "pX": 0.2740213523131673,
    "ev": null,
-   "recordedAt": "2026-12-10T21:54:09.111Z",
+   "recordedAt": "2026-12-11T07:25:30.487Z",
    "result": null
   },
   {
@@ -665,37 +665,13 @@
     "d": 3.4,
     "a": 2.65,
     "over": 1.91,
-    "under": 1.91,
+    "under": 1.87,
     "dMax": null,
     "src": "DraftKings μέσω ESPN"
    },
    "pX": 0.2804232804232804,
    "ev": null,
-   "recordedAt": "2026-12-10T21:54:09.111Z",
-   "result": null
-  },
-  {
-   "key": "F2|Laval|Dunkerque|2026-12-11",
-   "league": "F2",
-   "leagueName": "Ligue 2",
-   "flag": "🇫🇷",
-   "home": "Laval",
-   "away": "Dunkerque",
-   "kickoff": "2026-12-11T19:00:00.000Z",
-   "kind": "NEAR",
-   "near": "under",
-   "odds": {
-    "h": 2.3,
-    "d": 3.55,
-    "a": 2.95,
-    "over": 1.69,
-    "under": 2.1,
-    "dMax": null,
-    "src": "DraftKings μέσω ESPN"
-   },
-   "pX": 0.26688956632903926,
-   "ev": null,
-   "recordedAt": "2026-12-10T21:54:09.111Z",
+   "recordedAt": "2026-12-11T07:25:30.487Z",
    "result": null
   },
   {
