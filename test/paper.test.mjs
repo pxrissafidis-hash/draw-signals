@@ -184,3 +184,34 @@ test('ιστορικό ανά εβδομάδα: κάθε εβδομάδα χωρ
   assert.match(t.message, /1€ σε όλα: \+1,20€/);
   assert.match(t.message, /Ανά εβδομάδα: 67% · 50%\. Σύνολο 3\/5 \(60%\)/);
 });
+
+// ---------- Παρά λίγο ----------
+test('παρά λίγο: κλειδώνουν χωριστά τα ματς που κόβονται σε ένα κριτήριο, όχι τα σήματα ούτε τα πολύ μακρινά', () => {
+  // Ισορροπημένο αλλά ανοιχτό ματς (Over) → κόβεται μόνο στο Under
+  const over = { h: 2.8, d: 3.4, a: 2.8, over: 1.55, under: 2.5, src1x2: 'Μέσος όρος αγοράς' };
+  const fx = [...FIX, { kickoff: '2026-12-05T19:00:00.000Z', home: 'K', away: 'L', odds: over }];
+  const { frozen } = updatePaper(null, data(fx), null, null, new Date('2026-12-04T15:05:00Z'));
+  assert.deepEqual(frozen.picks.map((m) => m.home), ['A', 'C', 'I']);
+  assert.deepEqual(frozen.near.map((m) => [m.home, m.near, m.rank]), [['K', 'under', 1]]);
+  assert.ok(!frozen.near.some((m) => m.home === 'E')); // έντονο φαβορί: κόβεται σε πολλά
+  // Σκορ γράφονται και στα παρά λίγο, και μετράνε χωριστά
+  const res = [{ kickoff: '2026-12-05T19:00:00.000Z', home: 'K', away: 'L', hg: 2, ag: 2 }];
+  const p = updatePaper({ weeks: [frozen] }, data(fx, res), null, null, new Date('2026-12-06T08:00:00Z')).paper;
+  assert.deepEqual(p.weeks[0].near[0].result, { hg: 2, ag: 2, source: 'auto' });
+  const n = hitStats(p.weeks, { list: 'near' });
+  assert.equal(n.hits, 1); assert.equal(n.settled, 1);
+  assert.deepEqual(n.crits.map((c) => [c.crit, c.hits, c.settled]), [['under', 1, 1]]);
+  assert.equal(hitStats(p.weeks).hits, 0); // δεν μπαίνουν στα σήματα
+});
+
+test('παρά λίγο: εβδομάδα χωρίς σήματα κλείνει και στέλνει σύνοψη με τα παρά λίγο', () => {
+  const w = { week: '2026-12-07', from: '2026-12-11', to: '2026-12-14', picks: [], near: [
+    { key: 'G1|X|Y|2026-12-12', league: 'G1', home: 'X', away: 'Y', kickoff: '2026-12-12T16:30:00Z', rank: 1, odds: 2.97, pMkt: 0.31, near: 'ev', result: { hg: 1, ag: 1, source: 'auto' } },
+    { key: 'G1|Z|W|2026-12-13', league: 'G1', home: 'Z', away: 'W', kickoff: '2026-12-13T16:30:00Z', rank: 2, odds: 3.2, pMkt: 0.29, near: 'ev', result: { hg: 2, ag: 0, source: 'auto' } },
+  ] };
+  assert.equal(weekClosed(w, new Date('2026-12-14T08:00:00Z')), true);
+  const t = weekSummaryText(w);
+  assert.match(t.title, /παρ' ολίγον 1\/2/);
+  assert.match(t.message, /Κανένα σήμα/);
+  assert.match(t.message, /X – Y 1-1 \(EV\)/);
+});

@@ -59,6 +59,6 @@ if (process.argv[1] && fileURLToPath(import.meta.url) === path.resolve(process.a
   const criteria = await readJson('criteria.json');
   const { paper, frozen } = updatePaper(await readJson('paper.json'), data, criteria?.leagues?.ALL?.crit, closing, now);
   await writeFile(path.join(dir, 'paper.json'), JSON.stringify(paper, null, 1));
-  if (frozen) console.log(`Χάρτινο ημερολόγιο: κλείδωσε το Σ/Κ ${frozen.from}–${frozen.to} με ${frozen.picks.length} σήματα: ${frozen.picks.slice(0, 5).map((p) => `${p.home}-${p.away} @${p.odds}`).join(', ')}`);
+  if (frozen) console.log(`Χάρτινο ημερολόγιο: κλείδωσε το Σ/Κ ${frozen.from}–${frozen.to} με ${frozen.picks.length} σήματα: ${frozen.picks.slice(0, 5).map((p) => `${p.home}-${p.away} @${p.odds}`).join(', ')} · παρ' ολίγον: ${frozen.near.length}`);
   console.log(`Χάρτινο ημερολόγιο: ${paper.weeks.length} Σαββατοκύριακα`);
 }
