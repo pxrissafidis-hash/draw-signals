@@ -1186,9 +1186,10 @@ function shortPending(kickoff) {
   return now - t < 2.2 * 3600e3 ? '⚽ παίζεται' : '⌛ αναμονή';
 }
 /** Ιστορικό ανά εβδομάδα: κάθε Παρ–Δευ με το δικό της ποσοστό, για να φαίνεται αν το ~40% επαναλαμβάνεται. */
-function renderWeekly(st) {
+function renderWeekly(st, nst = null) {
   const h = weeklyHistory(st);
-  if (!h.rows.some((r) => r.settled || r.pending)) return '';
+  const nearOf = new Map((nst?.weeks || []).map((w) => [w.week, w]));
+  if (!h.rows.some((r) => r.settled || r.pending) && !nst?.settled) return '';
   const dm = (d) => (d ? `${d.slice(8, 10)}/${d.slice(5, 7)}` : '');
   const rows = h.rows.map((r) => {
     const w = r.rate == null ? 0 : Math.min(100, r.rate * 100 / 0.6);
@@ -1197,7 +1198,8 @@ function renderWeekly(st) {
     return `<tr><td>${esc(dm(r.from))}–${esc(dm(r.to))}${live}</td>
       <td><b>${r.settled ? `${r.hits}/${r.settled}` : '—'}</b> ${r.settled ? `<b class="${r.net > 0 ? 'lv-pass' : 'lv-fail'}">${fmtPct(r.rate)}</b>` : ''}
         <div class="wk-bar" aria-hidden="true"><span style="width:${w.toFixed(0)}%"></span>${be == null ? '' : `<i style="left:${be.toFixed(0)}%"></i>`}</div>
-        ${r.settled ? `<span class="muted small">αγορά ${fmtPct(r.expRate)}</span>` : ''}</td>
+        ${r.settled ? `<span class="muted small">αγορά ${fmtPct(r.expRate)}</span>` : ''}
+        ${nearOf.get(r.week)?.settled ? `<div class="small near-wk">παρά λίγο <b>${nearOf.get(r.week).hits}/${nearOf.get(r.week).settled}</b> ${fmtPct(nearOf.get(r.week).rate)}</div>` : ''}</td>
       <td class="num">${r.settled ? `<b class="${r.net > 0 ? 'lv-pass' : r.net < 0 ? 'lv-fail' : ''}">${eurS(r.net)}</b>` : '—'}</td>
       <td class="num">${r.cumSettled ? `${fmtPct(r.cumRate)}<br><span class="muted small">${eurS(r.cumNet)}</span>` : '—'}</td></tr>`;
   }).join('');
@@ -1215,25 +1217,39 @@ function renderHits() {
   if (!pp?.weeks?.length) return '';
   const played = new Set(state.bets.filter((b) => b.key).map((b) => b.key));
   const st = hitStats(pp.weeks, { manual: state.manual, played });
+  const nst = hitStats(pp.weeks, { manual: state.manual, played, list: 'near' });
+  const nearOf = new Map(nst.weeks.map((w) => [w.week, w]));
   const vs = (t) => (t.settled ? `<span class="muted">αγορά ${fmtPct(t.expRate)}</span>` : '');
   const bandRows = st.bands.map((b) => `<tr><td>${esc(b.label)}</td><td><b>${esc(rateTxt(b))}</b></td><td>${vs(b)}</td></tr>`).join('');
   const lgRows = st.leagues.map((l) => `<tr><td>${esc(l.flag || '')} ${esc(l.leagueName || l.league)}</td><td><b>${esc(rateTxt(l))}</b></td><td>${vs(l)}</td></tr>`).join('');
-  const weekRow = (w, i) => {
-    const head = w.settled ? `<b>${w.hits}/${w.settled} Χ</b>${w.pending ? ` · ${w.pending} εκκρεμούν` : ''}` : `${w.pending} ματς, εκκρεμούν`;
-    const drawsLine = w.draws.length ? `<p class="small hits-line">✓ Ήρθαν Χ: ${w.draws.map((p) => `<b>#${p.rank}</b> ${esc(p.home)} – ${esc(p.away)}`).join(' · ')}</p>` : w.settled ? '<p class="small muted hits-line">Κανένα Χ ακόμη.</p>' : '';
-    const picks = w.picks.map((p) => {
-      const score = typeof p.result?.hg === 'number' ? `${p.result.hg}–${p.result.ag}` : p.status === 'void' ? 'αναβολή' : p.local ? (p.status === 'won' ? 'Χ' : 'όχι Χ') : shortPending(p.kickoff);
-      const canDeclare = Date.parse(p.kickoff) < Date.now() - 2.2 * 3600e3 && (p.status === 'pending' || p.local);
-      return `<li class="paper-pick${p.status === 'won' ? ' hit' : ''}"><span class="pk-ico ${p.status}">${PICK_ICON[p.status]}</span>
-        <div><div class="teams"><span class="rank-no">#${p.rank}</span> ${esc(p.flag || '')} ${esc(p.home)} – ${esc(p.away)}${p.played ? ' <span class="played-tag" title="Το έπαιξες (Ημερολόγιο)">🎟 έπαιξες</span>' : ''}</div>
+  const pickLi = (p) => {
+    const score = typeof p.result?.hg === 'number' ? `${p.result.hg}–${p.result.ag}` : p.status === 'void' ? 'αναβολή' : p.local ? (p.status === 'won' ? 'Χ' : 'όχι Χ') : shortPending(p.kickoff);
+    const canDeclare = Date.parse(p.kickoff) < Date.now() - 2.2 * 3600e3 && (p.status === 'pending' || p.local);
+    const tag = p.near ? `<span class="badge NEAR">κόπηκε: ${esc(CRIT_LABEL[p.near] || p.near)}</span> ` : `<span class="rank-no">#${p.rank}</span> `;
+    return `<li class="paper-pick${p.status === 'won' ? ' hit' : ''}"><span class="pk-ico ${p.status}">${PICK_ICON[p.status]}</span>
+        <div><div class="teams">${tag}${esc(p.flag || '')} ${esc(p.home)} – ${esc(p.away)}${p.played ? ' <span class="played-tag" title="Το έπαιξες (Ημερολόγιο)">🎟 έπαιξες</span>' : ''}</div>
         <div class="muted small">${esc(fmtKick(p.kickoff))} · Χ @ ${esc(fmtNum(p.odds))}${p.result && srcName(p.result) ? ` · σκορ: ${esc(srcName(p.result))}` : ''}</div>
         ${canDeclare ? scoreBtn(p) : ''}</div>
         <span class="small pk-res">${esc(score)}</span></li>`;
-    }).join('');
-    return `<details class="jgroup paper-week" ${i === 0 ? 'open' : ''}><summary><h3>${esc(weekLabel(w.week))}</h3><span class="small pw-sum">${head}</span></summary>
-      ${drawsLine}<ul class="paper-picks">${picks || '<li class="muted small">Δεν υπήρχε κανένα σήμα τη στιγμή του κλειδώματος.</li>'}</ul></details>`;
   };
-  const local = st.weeks.some((w) => w.picks.some((p) => p.local));
+  const weekRow = (w, i) => {
+    const nw = nearOf.get(w.week);
+    const head = (w.picks.length ? (w.settled ? `<b>${w.hits}/${w.settled} Χ</b>${w.pending ? ` · ${w.pending} εκκρεμούν` : ''}` : `${w.pending} ματς, εκκρεμούν`) : 'κανένα σήμα')
+      + (nw?.picks.length ? ` · <span class="near-wk">παρά λίγο ${nw.settled ? `${nw.hits}/${nw.settled}` : `${nw.pending} εκκρεμούν`}</span>` : '');
+    const drawsLine = w.draws.length ? `<p class="small hits-line">✓ Ήρθαν Χ: ${w.draws.map((p) => `<b>#${p.rank}</b> ${esc(p.home)} – ${esc(p.away)}`).join(' · ')}</p>` : w.settled ? '<p class="small muted hits-line">Κανένα Χ ακόμη.</p>' : '';
+    const nearBlock = nw?.picks.length ? `<h4 class="near-h">Παρά λίγο <span class="muted small">(δεν ήταν σήματα: κόπηκαν σε ένα μόνο κριτήριο)</span></h4><ul class="paper-picks">${nw.picks.map(pickLi).join('')}</ul>` : '';
+    return `<details class="jgroup paper-week" ${i === 0 ? 'open' : ''}><summary><h3>${esc(weekLabel(w.week))}</h3><span class="small pw-sum">${head}</span></summary>
+      ${drawsLine}<ul class="paper-picks">${w.picks.map(pickLi).join('') || '<li class="muted small">Δεν υπήρχε κανένα σήμα τη στιγμή του κλειδώματος.</li>'}</ul>${nearBlock}</details>`;
+  };
+  // Σήματα vs Παρά λίγο: ίδιος τρόπος μέτρησης, για να φαίνεται αν τα κριτήρια κόβουν Χ που έρχονται
+  const cmpRow = (label, t) => `<tr><td>${label}</td><td><b>${esc(rateTxt(t))}</b></td><td>${vs(t)}</td><td class="num">${t.settled ? `<b class="${t.net > 0 ? 'lv-pass' : t.net < 0 ? 'lv-fail' : ''}">${eurS(t.net)}</b>` : '—'}</td></tr>`;
+  const critRows = nst.crits.map((c) => cmpRow(`κόπηκε: ${esc(CRIT_LABEL[c.crit] || c.crit)}`, c)).join('');
+  const nearCmp = nst.weeks.some((w) => w.picks.length) ? `<h3 class="wk-title">Σήματα vs Παρά λίγο</h3>
+      <p class="muted small">«Παρά λίγο» = ματς που δεν ήταν σήμα επειδή κόπηκαν σε <b>ένα μόνο</b> κριτήριο. Κλειδώνουν την Παρασκευή μαζί με τα σήματα και μετράνε χωριστά, ώστε να φαίνεται αν κάποιο κριτήριο κόβει Χ που τελικά έρχονται.</p>
+      <table class="hits-tbl"><thead><tr><th></th><th>Χ ήρθαν</th><th></th><th class="num">1€ σε όλα</th></tr></thead><tbody>
+      ${cmpRow('Σήματα', st)}${cmpRow('Παρά λίγο', nst)}${critRows}</tbody></table>
+      ${nst.settled && nst.settled < 100 ? `<p class="muted small">Με ${nst.settled} «παρά λίγο» ματς η σύγκριση είναι ακόμη κυρίως τύχη.</p>` : ''}` : '';
+  const local = [...st.weeks, ...nst.weeks].some((w) => w.picks.some((p) => p.local));
   return `<section class="summary hits"><h2>Πόσα Χ ήρθαν</h2>
       <p class="muted small">Όλα τα σήματα που κλείδωσαν την Παρασκευή, με τη σειρά κατάταξης, είτε τα έπαιξες είτε όχι (🎟 = το έπαιξες). Τα σκορ έρχονται μόνα τους από το ESPN λίγο μετά τη λήξη και επιβεβαιώνονται από το football-data.co.uk. Όταν κλείσει το Σ/Κ έρχεται και σύνοψη στο κινητό.</p>
       <div class="kpis">
@@ -1242,7 +1258,8 @@ function renderHits() {
         ${kpi('Η αγορά περίμενε', st.settled ? fmtPct(st.expRate) : '—')}
         ${kpi('Εκκρεμούν', `${st.pending}`)}
       </div>
-      ${renderWeekly(st)}
+      ${renderWeekly(st, nst)}
+      ${nearCmp}
       ${st.settled ? `<div class="hits-tables"><table class="hits-tbl"><caption class="small muted">Ανά θέση κατάταξης</caption>${bandRows}</table>
         <table class="hits-tbl"><caption class="small muted">Ανά πρωτάθλημα</caption>${lgRows}</table></div>
         ${st.settled < 100 ? `<p class="muted small">Με ${st.settled} ματς η διαφορά από την αγορά είναι κυρίως τύχη. Θέλει 150+ για συμπέρασμα.</p>` : ''}` : ''}

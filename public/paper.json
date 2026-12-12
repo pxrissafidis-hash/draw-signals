@@ -425,6 +425,386 @@
       "source": "auto"
      }
     }
+   ],
+   "near": [
+    {
+     "key": "SC1|Queens Park|Arbroath|2026-12-05",
+     "league": "SC1",
+     "leagueName": "Σκωτία Championship",
+     "flag": "🏴",
+     "home": "Queens Park",
+     "away": "Arbroath",
+     "kickoff": "2026-12-05T15:00:00.000Z",
+     "signal": "NONE",
+     "near": "propensity",
+     "odds": 2.95,
+     "dMax": null,
+     "src": "DraftKings μέσω ESPN",
+     "pMkt": 0.3144654088050315,
+     "rank": 1,
+     "score": 0.31097285588525053,
+     "result": {
+      "hg": 1,
+      "ag": 3,
+      "source": "auto"
+     },
+     "close": {
+      "d": 2.98,
+      "src": "Κλείσιμο · μέσος όρος αγοράς",
+      "final": true
+     }
+    },
+    {
+     "key": "I1|Genoa|Torino|2026-12-06",
+     "league": "I1",
+     "leagueName": "Serie A",
+     "flag": "🇮🇹",
+     "home": "Genoa",
+     "away": "Torino",
+     "kickoff": "2026-12-06T11:30:00.000Z",
+     "signal": "NONE",
+     "near": "propensity",
+     "odds": 3.05,
+     "dMax": null,
+     "src": "DraftKings μέσω ESPN",
+     "pMkt": 0.30205949656750575,
+     "rank": 2,
+     "score": 0.30799417393438083,
+     "result": {
+      "hg": 2,
+      "ag": 2,
+      "source": "auto"
+     },
+     "close": {
+      "d": 2.99,
+      "src": "Κλείσιμο · μέσος όρος αγοράς",
+      "final": true
+     }
+    },
+    {
+     "key": "SC1|Stenhousemuir|Ayr|2026-12-05",
+     "league": "SC1",
+     "leagueName": "Σκωτία Championship",
+     "flag": "🏴",
+     "home": "Stenhousemuir",
+     "away": "Ayr",
+     "kickoff": "2026-12-05T15:00:00.000Z",
+     "signal": "NONE",
+     "near": "propensity",
+     "odds": 3.15,
+     "dMax": null,
+     "src": "DraftKings μέσω ESPN",
+     "pMkt": 0.2960893854748603,
+     "rank": 3,
+     "score": 0.3045854657927428,
+     "result": {
+      "hg": 1,
+      "ag": 0,
+      "source": "auto"
+     },
+     "close": {
+      "d": 3.11,
+      "src": "Κλείσιμο · μέσος όρος αγοράς",
+      "final": true
+     }
+    },
+    {
+     "key": "SP2|Sp Gijon|Granada|2026-12-06",
+     "league": "SP2",
+     "leagueName": "La Liga 2",
+     "flag": "🇪🇸",
+     "home": "Sp Gijon",
+     "away": "Granada",
+     "kickoff": "2026-12-06T17:30:00.000Z",
+     "signal": "NONE",
+     "near": "propensity",
+     "odds": 3.2,
+     "dMax": null,
+     "src": "DraftKings μέσω ESPN",
+     "pMkt": 0.2931792616831987,
+     "rank": 4,
+     "score": 0.3027697232328594,
+     "result": {
+      "hg": 0,
+      "ag": 0,
+      "source": "auto"
+     },
+     "close": {
+      "d": 3.24,
+      "src": "Κλείσιμο · μέσος όρος αγοράς",
+      "final": true
+     }
+    },
+    {
+     "key": "SP1|Alaves|Espanol|2026-12-04",
+     "league": "SP1",
+     "leagueName": "La Liga",
+     "flag": "🇪🇸",
+     "home": "Alaves",
+     "away": "Espanol",
+     "kickoff": "2026-12-04T20:00:00.000Z",
+     "signal": "NONE",
+     "near": "closeness",
+     "odds": 3.4,
+     "dMax": null,
+     "src": "DraftKings μέσω ESPN",
+     "pMkt": 0.28144329896907216,
+     "rank": 5,
+     "score": 0.29176693038988605,
+     "result": {
+      "hg": 2,
+      "ag": 2,
+      "source": "auto"
+     },
+     "close": {
+      "d": 3.53,
+      "src": "Κλείσιμο · μέσος όρος αγοράς",
+      "final": true
+     }
+    },
+    {
+     "key": "F2|Grenoble|Guingamp|2026-12-04",
+     "league": "F2",
+     "leagueName": "Ligue 2",
+     "flag": "🇫🇷",
+     "home": "Grenoble",
+     "away": "Guingamp",
+     "kickoff": "2026-12-04T19:00:00.000Z",
+     "signal": "NONE",
+     "near": "propensity",
+     "odds": 3.35,
+     "dMax": null,
+     "src": "DraftKings μέσω ESPN",
+     "pMkt": 0.2805283664354271,
+     "rank": 6,
+     "score": 0.2869181204572354,
+     "result": {
+      "hg": 1,
+      "ag": 2,
+      "source": "auto"
+     },
+     "close": {
+      "d": 3.32,
+      "src": "Κλείσιμο · μέσος όρος αγοράς",
+      "final": true
+     }
+    },
+    {
+     "key": "F2|Annecy|Laval|2026-12-04",
+     "league": "F2",
+     "leagueName": "Ligue 2",
+     "flag": "🇫🇷",
+     "home": "Annecy",
+     "away": "Laval",
+     "kickoff": "2026-12-04T19:00:00.000Z",
+     "signal": "NONE",
+     "near": "propensity",
+     "odds": 3.4,
+     "dMax": null,
+     "src": "DraftKings μέσω ESPN",
+     "pMkt": 0.2793185419968304,
+     "rank": 7,
+     "score": 0.2850635952274457,
+     "result": {
+      "hg": 3,
+      "ag": 3,
+      "source": "auto"
+     },
+     "close": {
+      "d": 3.26,
+      "src": "Κλείσιμο · μέσος όρος αγοράς",
+      "final": true
+     }
+    },
+    {
+     "key": "SP2|Andorra|Oviedo|2026-12-05",
+     "league": "SP2",
+     "leagueName": "La Liga 2",
+     "flag": "🇪🇸",
+     "home": "Andorra",
+     "away": "Oviedo",
+     "kickoff": "2026-12-05T17:30:00.000Z",
+     "signal": "NONE",
+     "near": "propensity",
+     "odds": 3.4,
+     "dMax": null,
+     "src": "DraftKings μέσω ESPN",
+     "pMkt": 0.2744315915436777,
+     "rank": 8,
+     "score": 0.28287785902577506,
+     "result": {
+      "hg": 1,
+      "ag": 0,
+      "source": "auto"
+     },
+     "close": {
+      "d": 3.33,
+      "src": "Κλείσιμο · μέσος όρος αγοράς",
+      "final": true
+     }
+    },
+    {
+     "key": "SP2|Sociedad B|Leganes|2026-12-05",
+     "league": "SP2",
+     "leagueName": "La Liga 2",
+     "flag": "🇪🇸",
+     "home": "Sociedad B",
+     "away": "Leganes",
+     "kickoff": "2026-12-05T13:00:00.000Z",
+     "signal": "NONE",
+     "near": "under",
+     "odds": 3.45,
+     "dMax": null,
+     "src": "DraftKings μέσω ESPN",
+     "pMkt": 0.27539503386004516,
+     "rank": 9,
+     "score": 0.28086281631444376,
+     "result": {
+      "hg": 2,
+      "ag": 0,
+      "source": "auto"
+     },
+     "close": {
+      "d": 3.35,
+      "src": "Κλείσιμο · μέσος όρος αγοράς",
+      "final": true
+     }
+    },
+    {
+     "key": "I2|Verona|Palermo|2026-12-06",
+     "league": "I2",
+     "leagueName": "Serie B",
+     "flag": "🇮🇹",
+     "home": "Verona",
+     "away": "Palermo",
+     "kickoff": "2026-12-06T16:15:00.000Z",
+     "signal": "NONE",
+     "near": "under",
+     "odds": 3.4,
+     "dMax": null,
+     "src": "DraftKings μέσω ESPN",
+     "pMkt": 0.2732084690553746,
+     "rank": 10,
+     "score": 0.279903917211093,
+     "result": {
+      "hg": 2,
+      "ag": 2,
+      "source": "auto"
+     },
+     "close": {
+      "d": 3.25,
+      "src": "Κλείσιμο · μέσος όρος αγοράς",
+      "final": true
+     }
+    },
+    {
+     "key": "F2|Rodez|Reims|2026-12-07",
+     "league": "F2",
+     "leagueName": "Ligue 2",
+     "flag": "🇫🇷",
+     "home": "Rodez",
+     "away": "Reims",
+     "kickoff": "2026-12-07T19:45:00.000Z",
+     "signal": "NONE",
+     "near": "under",
+     "odds": 3.4,
+     "dMax": null,
+     "src": "DraftKings μέσω ESPN",
+     "pMkt": 0.27041666666666664,
+     "rank": 11,
+     "score": 0.27447172135414716,
+     "result": {
+      "hg": 0,
+      "ag": 1,
+      "source": "auto"
+     },
+     "close": {
+      "d": 3.38,
+      "src": "Κλείσιμο · μέσος όρος αγοράς",
+      "final": true
+     }
+    },
+    {
+     "key": "SP1|Santander|La Coruna|2026-12-05",
+     "league": "SP1",
+     "leagueName": "La Liga",
+     "flag": "🇪🇸",
+     "home": "Santander",
+     "away": "La Coruna",
+     "kickoff": "2026-12-05T13:00:00.000Z",
+     "signal": "NONE",
+     "near": "under",
+     "odds": 3.7,
+     "dMax": null,
+     "src": "DraftKings μέσω ESPN",
+     "pMkt": 0.25668031987517065,
+     "rank": 12,
+     "score": 0.26843191847736997,
+     "result": {
+      "hg": 1,
+      "ag": 2,
+      "source": "auto"
+     },
+     "close": {
+      "d": 3.66,
+      "src": "Κλείσιμο · μέσος όρος αγοράς",
+      "final": true
+     }
+    },
+    {
+     "key": "F1|Troyes|Lyon|2026-12-06",
+     "league": "F1",
+     "leagueName": "Ligue 1",
+     "flag": "🇫🇷",
+     "home": "Troyes",
+     "away": "Lyon",
+     "kickoff": "2026-12-06T14:00:00.000Z",
+     "signal": "NONE",
+     "near": "propensity",
+     "odds": 3.65,
+     "dMax": null,
+     "src": "DraftKings μέσω ESPN",
+     "pMkt": 0.26006935182715385,
+     "rank": 13,
+     "score": 0.26411486555016334,
+     "result": {
+      "hg": 1,
+      "ag": 2,
+      "source": "auto"
+     },
+     "close": {
+      "d": 3.46,
+      "src": "Κλείσιμο · μέσος όρος αγοράς",
+      "final": true
+     }
+    },
+    {
+     "key": "I2|Mantova|Ascoli|2026-12-05",
+     "league": "I2",
+     "leagueName": "Serie B",
+     "flag": "🇮🇹",
+     "home": "Mantova",
+     "away": "Ascoli",
+     "kickoff": "2026-12-05T14:00:00.000Z",
+     "signal": "NONE",
+     "near": "under",
+     "odds": 3.75,
+     "dMax": null,
+     "src": "DraftKings μέσω ESPN",
+     "pMkt": 0.25324974647367937,
+     "rank": 14,
+     "score": 0.26360362147696903,
+     "result": {
+      "hg": 2,
+      "ag": 2,
+      "source": "auto"
+     },
+     "close": {
+      "d": 3.52,
+      "src": "Κλείσιμο · μέσος όρος αγοράς",
+      "final": true
+     }
+    }
    ]
   },
   {
@@ -434,7 +814,227 @@
    "frozenAt": "2026-12-11T22:47:32.272Z",
    "budget": 50,
    "method": "return",
-   "picks": []
+   "picks": [],
+   "near": [
+    {
+     "key": "SP2|Cadiz|Sabadell|2026-12-12",
+     "league": "SP2",
+     "leagueName": "La Liga 2",
+     "flag": "🇪🇸",
+     "home": "Cadiz",
+     "away": "Sabadell",
+     "kickoff": "2026-12-12T15:15:00.000Z",
+     "signal": "NONE",
+     "near": "ev",
+     "odds": 3,
+     "dMax": 3.1,
+     "src": "Μέσος όρος αγοράς",
+     "pMkt": 0.3046007403490217,
+     "rank": 1,
+     "score": 0.31438641929710087,
+     "result": {
+      "hg": 2,
+      "ag": 2,
+      "source": "espn"
+     },
+     "close": {
+      "d": 3,
+      "src": "Τελευταία πριν τη σέντρα · Μέσος όρος αγοράς",
+      "final": false
+     }
+    },
+    {
+     "key": "F1|Lorient|Lille|2026-12-13",
+     "league": "F1",
+     "leagueName": "Ligue 1",
+     "flag": "🇫🇷",
+     "home": "Lorient",
+     "away": "Lille",
+     "kickoff": "2026-12-13T14:00:00.000Z",
+     "signal": "NONE",
+     "near": "ev",
+     "odds": 3.11,
+     "dMax": 3.2,
+     "src": "Μέσος όρος αγοράς",
+     "pMkt": 0.30087629831609186,
+     "rank": 2,
+     "score": 0.31351048451986463,
+     "close": {
+      "d": 3.11,
+      "src": "Τελευταία πριν τη σέντρα · Μέσος όρος αγοράς",
+      "final": false
+     }
+    },
+    {
+     "key": "G1|Levadeiakos|Asteras Tripolis|2026-12-12",
+     "league": "G1",
+     "leagueName": "Super League 1",
+     "flag": "🇬🇷",
+     "home": "Levadeiakos",
+     "away": "Asteras Tripolis",
+     "kickoff": "2026-12-12T16:30:00.000Z",
+     "signal": "NONE",
+     "near": "ev",
+     "odds": 2.97,
+     "dMax": 3.1,
+     "src": "Μέσος όρος αγοράς",
+     "pMkt": 0.30719788369626305,
+     "rank": 3,
+     "score": 0.3122791467494962,
+     "result": {
+      "hg": 1,
+      "ag": 1,
+      "source": "espn"
+     },
+     "close": {
+      "d": 2.97,
+      "src": "Τελευταία πριν τη σέντρα · Μέσος όρος αγοράς",
+      "final": false
+     }
+    },
+    {
+     "key": "SP1|Espanol|Celta|2026-12-14",
+     "league": "SP1",
+     "leagueName": "La Liga",
+     "flag": "🇪🇸",
+     "home": "Espanol",
+     "away": "Celta",
+     "kickoff": "2026-12-14T20:00:00.000Z",
+     "signal": "NONE",
+     "near": "ev",
+     "odds": 3.15,
+     "dMax": 3.25,
+     "src": "Μέσος όρος αγοράς",
+     "pMkt": 0.2975929978118162,
+     "rank": 4,
+     "score": 0.3089815453674449,
+     "close": {
+      "d": 3.15,
+      "src": "Τελευταία πριν τη σέντρα · Μέσος όρος αγοράς",
+      "final": false
+     }
+    },
+    {
+     "key": "E0|Sunderland|Nott'm Forest|2026-12-13",
+     "league": "E0",
+     "leagueName": "Premier League",
+     "flag": "🏴",
+     "home": "Sunderland",
+     "away": "Nott'm Forest",
+     "kickoff": "2026-12-13T14:00:00.000Z",
+     "signal": "NONE",
+     "near": "ev",
+     "odds": 3.11,
+     "dMax": 3.25,
+     "src": "Μέσος όρος αγοράς",
+     "pMkt": 0.3019241783928544,
+     "rank": 5,
+     "score": 0.30633438525257844,
+     "close": {
+      "d": 3.11,
+      "src": "Τελευταία πριν τη σέντρα · Μέσος όρος αγοράς",
+      "final": false
+     }
+    },
+    {
+     "key": "G1|Iraklis|Aris|2026-12-12",
+     "league": "G1",
+     "leagueName": "Super League 1",
+     "flag": "🇬🇷",
+     "home": "Iraklis",
+     "away": "Aris",
+     "kickoff": "2026-12-12T15:30:00.000Z",
+     "signal": "NONE",
+     "near": "ev",
+     "odds": 3.2,
+     "dMax": 3.3,
+     "src": "Μέσος όρος αγοράς",
+     "pMkt": 0.2846844526066055,
+     "rank": 6,
+     "score": 0.3005955407786128,
+     "result": {
+      "hg": 1,
+      "ag": 2,
+      "source": "espn"
+     },
+     "close": {
+      "d": 3.2,
+      "src": "Τελευταία πριν τη σέντρα · Μέσος όρος αγοράς",
+      "final": false
+     }
+    },
+    {
+     "key": "SP1|Levante|Alaves|2026-12-12",
+     "league": "SP1",
+     "leagueName": "La Liga",
+     "flag": "🇪🇸",
+     "home": "Levante",
+     "away": "Alaves",
+     "kickoff": "2026-12-12T13:00:00.000Z",
+     "signal": "NONE",
+     "near": "ev",
+     "odds": 3.32,
+     "dMax": 3.4,
+     "src": "Μέσος όρος αγοράς",
+     "pMkt": 0.2829373650107992,
+     "rank": 7,
+     "score": 0.2945117871582898,
+     "result": {
+      "hg": 3,
+      "ag": 3,
+      "source": "espn"
+     },
+     "close": {
+      "d": 3.32,
+      "src": "Τελευταία πριν τη σέντρα · Μέσος όρος αγοράς",
+      "final": false
+     }
+    },
+    {
+     "key": "SP1|La Coruna|Ath Bilbao|2026-12-13",
+     "league": "SP1",
+     "leagueName": "La Liga",
+     "flag": "🇪🇸",
+     "home": "La Coruna",
+     "away": "Ath Bilbao",
+     "kickoff": "2026-12-13T15:15:00.000Z",
+     "signal": "NONE",
+     "near": "ev",
+     "odds": 3.36,
+     "dMax": 3.45,
+     "src": "Μέσος όρος αγοράς",
+     "pMkt": 0.27828289646081644,
+     "rank": 8,
+     "score": 0.28886566255809615,
+     "close": {
+      "d": 3.36,
+      "src": "Τελευταία πριν τη σέντρα · Μέσος όρος αγοράς",
+      "final": false
+     }
+    },
+    {
+     "key": "I2|Sudtirol|Verona|2026-12-13",
+     "league": "I2",
+     "leagueName": "Serie B",
+     "flag": "🇮🇹",
+     "home": "Sudtirol",
+     "away": "Verona",
+     "kickoff": "2026-12-13T14:00:00.000Z",
+     "signal": "NONE",
+     "near": "ev",
+     "odds": 3.3,
+     "dMax": 3.45,
+     "src": "Μέσος όρος αγοράς",
+     "pMkt": 0.27794994782987864,
+     "rank": 9,
+     "score": 0.2827912911893123,
+     "close": {
+      "d": 3.3,
+      "src": "Τελευταία πριν τη σέντρα · Μέσος όρος αγοράς",
+      "final": false
+     }
+    }
+   ]
   }
  ],
  "updatedAt": "2026-12-12T21:29:42.558Z"

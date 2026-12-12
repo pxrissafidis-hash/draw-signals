@@ -2,7 +2,7 @@
 // (προεπιλεγμένα όρια, όλα τα πρωταθλήματα) με τις αποδόσεις εκείνης της στιγμής, και μετά συμπληρώνει
 // σκορ και απόδοση κλεισίματος. Έτσι μετράμε αν η μέθοδος δουλεύει, ανεξάρτητα από το τι έπαιξε ο χρήστης.
 // Καθαρές συναρτήσεις (χωρίς DOM, χωρίς δίκτυο): κοινές για το script, το app και τα tests.
-import { DEFAULT_SETTINGS, evaluateMatch, matchKey, leagueSettings } from './logic.js';
+import { DEFAULT_SETTINGS, evaluateMatch, matchKey, leagueSettings, CRIT_LABEL } from './logic.js';
 import { critSnapshot } from './criteria.js';
 import { stakesCount } from './indicators.js';
 import { rankMatches, allocate } from './stake.js';
@@ -39,7 +39,7 @@ export const freezeTime = (fri) => Date.parse(`${fri}T${String(FREEZE_HOUR_UTC).
  * Υποψήφιοι όπως στην «Κατανομή»: FULL/STRONG με προεπιλεγμένα όρια, απόδοση Χ, μέσα στο παράθυρο,
  * που δεν έχουν ξεκινήσει. Ταξινομημένοι με την ίδια σειρά προτεραιότητας (rankMatches).
  */
-export function paperCandidates(data, critTable, now, win = weekendWindow(now)) {
+export function paperCandidates(data, critTable, now, win = weekendWindow(now), { near = false } = {}) {
   const nowMs = +new Date(now);
   const list = [];
   for (const L of data?.leagues || []) {
@@ -52,10 +52,11 @@ export function paperCandidates(data, critTable, now, win = weekendWindow(now)) 
       if (!(odds.d > 1)) continue;
       const prior = (L.results || []).filter((r) => !r.kickoff || r.kickoff < f.kickoff);
       const ev = evaluateMatch(f, prior, leagueSettings(DEFAULT_SETTINGS, L.drawBase), L.prior);
-      if (ev.signal !== 'FULL' && ev.signal !== 'STRONG') continue;
+      // near: «Παρ' ολίγον» = όχι σήμα, κόβεται σε ΕΝΑ μόνο κριτήριο (ίδιος ορισμός με το «ΠΑΡΑ ΛΙΓΟ» του app)
+      if (near ? !(ev.signal === 'NONE' && ev.near) : ev.signal !== 'FULL' && ev.signal !== 'STRONG') continue;
       list.push({
         key: matchKey(L.code, f.home, f.away, f.kickoff), league: L.code, leagueName: L.name, flag: L.flag,
-        home: f.home, away: f.away, kickoff: f.kickoff, signal: ev.signal,
+        home: f.home, away: f.away, kickoff: f.kickoff, signal: ev.signal, ...(near ? { near: ev.near } : {}),
         odds: odds.d, dMax: odds.dMax ?? null, src: odds.src1x2 ?? null, pMkt: ev.noVig?.px ?? null,
         crit: critSnapshot(odds, { ...ev, ind: { stakes: stakesCount(L.code, prior, f.home, f.away) } }),
       });
@@ -63,6 +64,9 @@ export function paperCandidates(data, critTable, now, win = weekendWindow(now)) 
   }
   return rankMatches(list, critTable).map(({ prio, crit, ...m }) => ({ ...m, score: prio?.score ?? null }));
 }
+
+/** Όλα τα ματς μιας εβδομάδας που παρακολουθούμε: σήματα + «Παρ' ολίγον». */
+export const weekItems = (w) => [...(w?.picks || []), ...(w?.near || [])];
 
 const sameDay = (a, b) => String(a || '').slice(0, 10) === String(b || '').slice(0, 10);
 
@@ -74,17 +78,18 @@ const sameDay = (a, b) => String(a || '').slice(0, 10) === String(b || '').slice
 export function updatePaper(prev, data, critTable, closing, now) {
   const nowMs = +new Date(now);
   const out = { rules: 'Προεπιλεγμένα όρια, όλα τα πρωταθλήματα, σειρά της «Κατανομής»', weeks: [], ...(prev || {}) };
-  out.weeks = (out.weeks || []).map((w) => ({ ...w, picks: w.picks.map((p) => ({ ...p })) }));
+  out.weeks = (out.weeks || []).map((w) => ({ ...w, picks: w.picks.map((p) => ({ ...p })), ...(w.near ? { near: w.near.map((p) => ({ ...p })) } : {}) }));
   const win = weekendWindow(now);
   let frozen = null;
   if (nowMs >= freezeTime(win.from) && !out.weeks.some((w) => w.week === win.week)) {
     const picks = paperCandidates(data, critTable, now, win);
-    frozen = { week: win.week, from: win.from, to: win.to, frozenAt: new Date(nowMs).toISOString(), budget: PAPER_BUDGET, method: PAPER_METHOD, picks };
+    const near = paperCandidates(data, critTable, now, win, { near: true });
+    frozen = { week: win.week, from: win.from, to: win.to, frozenAt: new Date(nowMs).toISOString(), budget: PAPER_BUDGET, method: PAPER_METHOD, picks, near };
     out.weeks.push(frozen);
   }
   const resultsOf = new Map((data?.leagues || []).map((L) => [L.code, L.results || []]));
   for (const w of out.weeks) {
-    for (const p of w.picks) {
+    for (const p of weekItems(w)) {
       // Σκορ: football-data (auto) είναι το τελικό· το ESPN είναι προσωρινό
       if (p.result?.source !== 'auto' && !p.result?.void) {
         const r = (resultsOf.get(p.league) || []).find((x) => x.home === p.home && x.away === p.away && sameDay(x.kickoff, p.kickoff));
@@ -166,17 +171,17 @@ export const RANK_BANDS = [{ from: 1, to: 3, label: '#1–3' }, { from: 4, to: 5
  * manual: { key: {hg, ag} | {draw} } δηλώσεις του χρήστη, μετράνε μόνο όσο δεν υπάρχει επίσημο σκορ.
  * played: Set με τα key που έπαιξε ο χρήστης (μόνο για σήμανση, δεν αλλάζει τα νούμερα).
  */
-export function hitStats(weeks, { manual = {}, played = new Set() } = {}) {
+export function hitStats(weeks, { manual = {}, played = new Set(), list = 'picks' } = {}) {
   // ret/odds: 1€ σε κάθε Χ με την απόδοση του κλειδώματος (για το «1€ σε όλα»)
   const tally = () => ({ hits: 0, settled: 0, exp: 0, ret: 0, odds: 0 });
   const add = (t, won, p, o) => { t.settled++; t.exp += p ?? 0; t.odds += o > 1 ? o : 0; if (won) { t.hits++; t.ret += o > 1 ? o : 0; } };
   const fin = ({ ret, odds, ...t }) => ({ ...t, rate: t.settled ? t.hits / t.settled : null, expRate: t.settled ? t.exp / t.settled : null,
     net: round2(ret - t.settled), avgOdds: t.settled ? odds / t.settled : null, breakEven: odds > 0 ? t.settled / odds : null });
-  const total = tally(), bands = RANK_BANDS.map(tally), leagues = new Map();
+  const total = tally(), bands = RANK_BANDS.map(tally), leagues = new Map(), crits = new Map();
   let pending = 0, voids = 0;
   const out = [...(weeks || [])].sort((a, b) => b.week.localeCompare(a.week)).map((w) => {
     const wt = tally(); let wp = 0;
-    const picks = [...w.picks].sort((a, b) => a.rank - b.rank).map((p) => {
+    const picks = [...(w[list] || [])].sort((a, b) => a.rank - b.rank).map((p) => {
       let status = pickStatus(p), local = false, result = p.result;
       if (status === 'pending' && manual[p.key]) {
         const m = manual[p.key];
@@ -190,6 +195,7 @@ export function hitStats(weeks, { manual = {}, played = new Set() } = {}) {
         if (bi >= 0) add(bands[bi], won, p.pMkt, p.odds);
         if (!leagues.has(p.league)) leagues.set(p.league, { league: p.league, leagueName: p.leagueName, flag: p.flag, ...tally() });
         add(leagues.get(p.league), won, p.pMkt, p.odds);
+        if (p.near) { if (!crits.has(p.near)) crits.set(p.near, { crit: p.near, ...tally() }); add(crits.get(p.near), won, p.pMkt, p.odds); }
       } else if (status === 'pending') { wp++; pending++; } else voids++;
       return { ...p, status, result, local, played: played.has(p.key) };
     });
@@ -199,6 +205,7 @@ export function hitStats(weeks, { manual = {}, played = new Set() } = {}) {
     weeks: out, ...fin(total), pending, voids,
     bands: RANK_BANDS.map((b, i) => ({ label: b.label, ...fin(bands[i]) })),
     leagues: [...leagues.values()].map(fin).sort((a, b) => b.settled - a.settled || (b.rate ?? 0) - (a.rate ?? 0)),
+    crits: [...crits.values()].map(fin).sort((a, b) => b.settled - a.settled),
   };
 }
 
@@ -240,8 +247,9 @@ export function weeklyHistory(st) {
 
 /** Σαββατοκύριακο «κλειστό» για σύνοψη: όλα έχουν σκορ/αναβολή, ή πέρασαν 2 μέρες μετά τη Δευτέρα του. */
 export function weekClosed(w, now) {
-  const pend = w.picks.filter((p) => pickStatus(p) === 'pending').length;
-  if (!w.picks.length) return false;
+  const all = weekItems(w);
+  const pend = all.filter((p) => pickStatus(p) === 'pending').length;
+  if (!all.length) return false;
   return pend === 0 || +new Date(now) > Date.parse(`${w.to}T23:59:59Z`) + 2 * 864e5;
 }
 
@@ -252,13 +260,18 @@ export function weekSummaryText(w, allWeeks = null) {
   const exp = st.expRate == null ? '' : `, η αγορά περίμενε ${Math.round(st.expRate * 100)}%`;
   const top3 = st.picks.filter((p) => p.rank <= 3 && (p.status === 'won' || p.status === 'lost'));
   const sc = (p) => (typeof p.result?.hg === 'number' ? ` ${p.result.hg}-${p.result.ag}` : '');
-  const lines = [`Ήρθαν ${st.hits}/${st.settled} Χ${pct}${exp}.`];
+  const lines = [st.picks.length ? `Ήρθαν ${st.hits}/${st.settled} Χ${pct}${exp}.` : 'Κανένα σήμα αυτή την εβδομάδα.'];
   if (st.settled) lines.push(`1€ σε όλα: ${eur(st.net)} (μέση απόδοση ${st.avgOdds.toFixed(2).replace('.', ',')}, νεκρό σημείο ${Math.round(st.breakEven * 100)}%).`);
   if (top3.length) lines.push(`Οι 3 πρώτοι: ${top3.filter((p) => p.status === 'won').length}/${top3.length}.`);
-  lines.push(st.draws.length ? `✓ Χ: ${st.draws.map((p) => `#${p.rank} ${p.home} – ${p.away}${sc(p)}`).join(' · ')}` : '✓ Χ: κανένα');
+  if (st.picks.length) lines.push(st.draws.length ? `✓ Χ: ${st.draws.map((p) => `#${p.rank} ${p.home} – ${p.away}${sc(p)}`).join(' · ')}` : '✓ Χ: κανένα');
   const miss = st.picks.filter((p) => p.status === 'lost');
   if (miss.length) lines.push(`✗ Όχι: ${miss.map((p) => `#${p.rank} ${p.home} – ${p.away}${sc(p)}`).join(' · ')}`);
   if (st.pending) lines.push(`⏳ Χωρίς σκορ ακόμη: ${st.picks.filter((p) => p.status === 'pending').map((p) => `${p.home} – ${p.away}`).join(' · ')}`);
+  const [nr] = w.near?.length ? hitStats([w], { list: 'near' }).weeks : [];
+  if (nr?.settled) {
+    const cut = (p) => ` (${CRIT_LABEL[p.near] || p.near})`;
+    lines.push(`Παρ' ολίγον (όχι σήματα, κόπηκαν σε 1 κριτήριο): ${nr.hits}/${nr.settled} Χ (${Math.round(nr.rate * 100)}%).${nr.draws.length ? ` ✓ ${nr.draws.map((p) => `${p.home} – ${p.away}${sc(p)}${cut(p)}`).join(' · ')}` : ''}`);
+  }
   if (allWeeks?.length > 1) {
     const upto = allWeeks.filter((x) => x.week <= w.week);
     const hist = weeklyHistory(hitStats(upto));
@@ -266,5 +279,6 @@ export function weekSummaryText(w, allWeeks = null) {
     const seq = [...hist.rows].reverse().filter((r) => r.settled).map((r) => `${Math.round(r.rate * 100)}%`).join(' · ');
     if (last?.cumSettled) lines.push(`Ανά εβδομάδα: ${seq}. Σύνολο ${last.cumHits}/${last.cumSettled} (${Math.round(last.cumRate * 100)}%), 1€ σε όλα: ${eur(last.cumNet)}.`);
   }
-  return { title: `Draw Signals: ήρθαν ${st.hits}/${st.settled} Χ το Σ/Κ`, message: lines.join('\n') };
+  const title = st.picks.length ? `Draw Signals: ήρθαν ${st.hits}/${st.settled} Χ το Σ/Κ` : `Draw Signals: παρ' ολίγον ${nr?.hits ?? 0}/${nr?.settled ?? 0} Χ το Σ/Κ`;
+  return { title, message: lines.join('\n') };
 }

@@ -86,7 +86,7 @@ export function liveTargets(paper, history, now = Date.now()) {
     if (x.result && (typeof x.result.hg === 'number' || x.result.void || typeof x.result.draw === 'boolean')) return;
     if (!byKey.has(x.key)) byKey.set(x.key, { key: x.key, league: code, home: x.home, away: x.away, kickoff: x.kickoff });
   };
-  for (const w of paper?.weeks || []) for (const p of w.picks || []) add(p, p.league);
+  for (const w of paper?.weeks || []) for (const p of [...(w.picks || []), ...(w.near || [])]) add(p, p.league);
   for (const e of history?.entries || []) add(e, e.league);
   const groups = new Map();
   for (const x of byKey.values()) {
@@ -101,7 +101,7 @@ export function liveTargets(paper, history, now = Date.now()) {
 export function applyLive(paper, history, scores) {
   let n = 0;
   const put = (x) => { const s = scores[x.key]; if (s && !(x.result && typeof x.result.hg === 'number')) { x.result = { hg: s.hg, ag: s.ag, source: 'espn-live' }; n++; } };
-  for (const w of paper?.weeks || []) for (const p of w.picks || []) put(p);
+  for (const w of paper?.weeks || []) for (const p of [...(w.picks || []), ...(w.near || [])]) put(p);
   for (const e of history?.entries || []) put(e);
   return n;
 }
