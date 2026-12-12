@@ -1,7 +1,103 @@
 {
- "updatedAt": "2026-12-11T22:47:25.390Z",
+ "updatedAt": "2026-12-12T07:21:40.812Z",
  "rules": "προεπιλεγμένα όρια",
  "entries": [
+  {
+   "key": "I1|Roma|Juventus|2026-12-19",
+   "league": "I1",
+   "leagueName": "Serie A",
+   "flag": "🇮🇹",
+   "home": "Roma",
+   "away": "Juventus",
+   "kickoff": "2026-12-19T19:45:00.000Z",
+   "kind": "NEAR",
+   "near": "under",
+   "odds": {
+    "h": 1.95,
+    "d": 3.3,
+    "a": 3.65,
+    "over": 1.69,
+    "under": 2.1,
+    "dMax": null,
+    "src": "DraftKings μέσω ESPN"
+   },
+   "pX": 0.2780544975095224,
+   "ev": null,
+   "recordedAt": "2026-12-12T07:21:40.812Z",
+   "result": null
+  },
+  {
+   "key": "SP1|Osasuna|Villarreal|2026-12-19",
+   "league": "SP1",
+   "leagueName": "La Liga",
+   "flag": "🇪🇸",
+   "home": "Osasuna",
+   "away": "Villarreal",
+   "kickoff": "2026-12-19T17:30:00.000Z",
+   "kind": "NEAR",
+   "near": "under",
+   "odds": {
+    "h": 2.75,
+    "d": 3.65,
+    "a": 2.4,
+    "over": 1.69,
+    "under": 2.1,
+    "dMax": null,
+    "src": "DraftKings μέσω ESPN"
+   },
+   "pX": 0.2598680972536667,
+   "ev": null,
+   "recordedAt": "2026-12-12T07:21:40.812Z",
+   "result": null
+  },
+  {
+   "key": "SP1|Valencia|Espanol|2026-12-19",
+   "league": "SP1",
+   "leagueName": "La Liga",
+   "flag": "🇪🇸",
+   "home": "Valencia",
+   "away": "Espanol",
+   "kickoff": "2026-12-19T15:15:00.000Z",
+   "kind": "STRONG",
+   "near": null,
+   "odds": {
+    "h": 2.15,
+    "d": 3.3,
+    "a": 3.4,
+    "over": 2.05,
+    "under": 1.74,
+    "dMax": null,
+    "src": "DraftKings μέσω ESPN"
+   },
+   "pX": 0.28526829268292686,
+   "ev": null,
+   "recordedAt": "2026-12-12T07:21:40.812Z",
+   "result": null
+  },
+  {
+   "key": "E0|Leeds|Fulham|2026-12-19",
+   "league": "E0",
+   "leagueName": "Premier League",
+   "flag": "🏴",
+   "home": "Leeds",
+   "away": "Fulham",
+   "kickoff": "2026-12-19T15:00:00.000Z",
+   "kind": "NEAR",
+   "near": "closeness",
+   "odds": {
+    "h": 1.87,
+    "d": 3.65,
+    "a": 4,
+    "over": 1.95,
+    "under": 1.83,
+    "dMax": null,
+    "src": "DraftKings μέσω ESPN"
+   },
+   "pX": 0.25877428171109307,
+   "ev": null,
+   "recordedAt": "2026-12-12T07:21:40.812Z",
+   "result": null
+  },
   {
    "key": "I1|Frosinone|Lazio|2026-12-18",
    "league": "I1",
@@ -23,7 +119,7 @@
    },
    "pX": 0.25057615755290175,
    "ev": null,
-   "recordedAt": "2026-12-11T22:47:25.390Z",
+   "recordedAt": "2026-12-12T07:21:40.812Z",
    "result": null
   },
   {
@@ -47,7 +143,7 @@
    },
    "pX": 0.2975929978118162,
    "ev": -0.03282275711159732,
-   "recordedAt": "2026-12-11T22:47:25.390Z",
+   "recordedAt": "2026-12-12T07:21:40.812Z",
    "result": null
   },
   {
@@ -71,7 +167,7 @@
    },
    "pX": 0.27828289646081644,
    "ev": -0.03992400721018319,
-   "recordedAt": "2026-12-11T22:47:25.390Z",
+   "recordedAt": "2026-12-12T07:21:40.812Z",
    "result": null
   },
   {
@@ -95,7 +191,7 @@
    },
    "pX": 0.3019241783928544,
    "ev": -0.018746420223223148,
-   "recordedAt": "2026-12-11T22:47:25.390Z",
+   "recordedAt": "2026-12-12T07:21:40.812Z",
    "result": null
   },
   {
@@ -119,7 +215,7 @@
    },
    "pX": 0.30087629831609186,
    "ev": -0.037195845388505955,
-   "recordedAt": "2026-12-11T22:47:25.390Z",
+   "recordedAt": "2026-12-12T07:21:40.812Z",
    "result": null
   },
   {
@@ -143,7 +239,7 @@
    },
    "pX": 0.27794994782987864,
    "ev": -0.04107267998691866,
-   "recordedAt": "2026-12-11T22:47:25.390Z",
+   "recordedAt": "2026-12-12T07:21:40.812Z",
    "result": null
   },
   {
@@ -167,7 +263,7 @@
    },
    "pX": 0.30719788369626305,
    "ev": -0.04768656054158449,
-   "recordedAt": "2026-12-11T22:47:25.390Z",
+   "recordedAt": "2026-12-12T07:21:40.812Z",
    "result": null
   },
   {
@@ -191,7 +287,7 @@
    },
    "pX": 0.2846844526066055,
    "ev": -0.06054130639820188,
-   "recordedAt": "2026-12-11T22:47:25.390Z",
+   "recordedAt": "2026-12-12T07:21:40.812Z",
    "result": null
   },
   {
@@ -215,7 +311,7 @@
    },
    "pX": 0.3046007403490217,
    "ev": -0.05573770491803276,
-   "recordedAt": "2026-12-11T22:47:25.390Z",
+   "recordedAt": "2026-12-12T07:21:40.812Z",
    "result": null
   },
   {
@@ -239,7 +335,7 @@
    },
    "pX": 0.2829373650107992,
    "ev": -0.03801295896328283,
-   "recordedAt": "2026-12-11T22:47:25.390Z",
+   "recordedAt": "2026-12-12T07:21:40.812Z",
    "result": null
   },
   {
