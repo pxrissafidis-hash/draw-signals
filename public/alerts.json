@@ -1,11 +1,11 @@
 {
- "updatedAt": "2026-12-12T07:23:26.993Z",
- "push": "sent",
+ "updatedAt": "2026-12-12T11:56:14.174Z",
+ "push": "none",
  "topicSet": true,
  "state": {
   "SP1|Levante|Alaves|2026-12-12": {
    "signal": "NONE",
-   "best": 3.5,
+   "best": 3.45,
    "book": "DraftKings",
    "kickoff": "2026-12-12T13:00:00.000Z",
    "score": null,
@@ -590,7 +590,7 @@
   },
   "I2|Sampdoria|Vicenza|2026-12-12": {
    "signal": "NONE",
-   "best": 3.6,
+   "best": 3.65,
    "book": "DraftKings",
    "kickoff": "2026-12-12T18:30:00.000Z",
    "score": null,
@@ -717,7 +717,7 @@
   "SP2|Leganes|Ceuta|2026-12-12": {
    "signal": "NONE",
    "best": 3.75,
-   "book": "καλύτερη αγοράς",
+   "book": "DraftKings",
    "kickoff": "2026-12-12T13:00:00.000Z",
    "score": null,
    "sentSignal": null,
@@ -942,7 +942,7 @@
   "F2|Pau FC|St Etienne|2026-12-12": {
    "signal": "NONE",
    "best": 3.8,
-   "book": "DraftKings",
+   "book": "καλύτερη αγοράς",
    "kickoff": "2026-12-12T13:00:00.000Z",
    "score": null,
    "sentSignal": null,
