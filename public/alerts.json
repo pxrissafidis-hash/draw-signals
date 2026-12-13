@@ -1,6 +1,6 @@
 {
- "updatedAt": "2026-12-13T04:40:05.349Z",
- "push": "quiet",
+ "updatedAt": "2026-12-13T09:44:57.348Z",
+ "push": "sent",
  "topicSet": true,
  "state": {
   "SP1|Ath Madrid|Valencia|2026-12-13": {
@@ -14,7 +14,7 @@
   },
   "SP1|La Coruna|Ath Bilbao|2026-12-13": {
    "signal": "NONE",
-   "best": 3.5,
+   "best": 3.45,
    "book": "DraftKings",
    "kickoff": "2026-12-13T15:15:00.000Z",
    "score": null,
@@ -24,7 +24,7 @@
   "SP1|Sociedad|Getafe|2026-12-13": {
    "signal": "NONE",
    "best": 4.3,
-   "book": "DraftKings",
+   "book": "καλύτερη αγοράς",
    "kickoff": "2026-12-13T17:30:00.000Z",
    "score": null,
    "sentSignal": null,
@@ -32,7 +32,7 @@
   },
   "SP1|Real Madrid|Osasuna|2026-12-13": {
    "signal": "NONE",
-   "best": 10.5,
+   "best": 10,
    "book": "DraftKings",
    "kickoff": "2026-12-13T20:00:00.000Z",
    "score": null,
@@ -117,8 +117,8 @@
    "book": "DraftKings",
    "kickoff": "2026-12-20T17:30:00.000Z",
    "score": 0.3023428623573013,
-   "sentSignal": null,
-   "sentBest": null
+   "sentSignal": "STRONG",
+   "sentBest": 3.35
   },
   "SP1|La Coruna|Real Madrid|2026-12-20": {
    "signal": "NONE",
@@ -365,7 +365,7 @@
   },
   "E0|Liverpool|Tottenham|2026-12-19": {
    "signal": "NONE",
-   "best": 4,
+   "best": 3.85,
    "book": "DraftKings",
    "kickoff": "2026-12-19T17:30:00.000Z",
    "score": null,
@@ -387,8 +387,8 @@
    "book": "DraftKings",
    "kickoff": "2026-12-20T14:00:00.000Z",
    "score": 0.28713352804248965,
-   "sentSignal": null,
-   "sentBest": null
+   "sentSignal": "STRONG",
+   "sentBest": 3.4
   },
   "E0|Sunderland|Crystal Palace|2026-12-20": {
    "signal": "NONE",
@@ -464,8 +464,8 @@
   },
   "G1|Kifisia|OFI Crete|2026-12-14": {
    "signal": "NONE",
-   "best": 3.3,
-   "book": "bwin",
+   "best": 3.35,
+   "book": "DraftKings",
    "kickoff": "2026-12-14T17:00:00.000Z",
    "score": null,
    "sentSignal": null,
@@ -563,8 +563,8 @@
   },
   "I2|Virtus Entella|Arezzo|2026-12-13": {
    "signal": "NONE",
-   "best": 3.3,
-   "book": "DraftKings",
+   "best": 3.25,
+   "book": "Bet365",
    "kickoff": "2026-12-13T14:00:00.000Z",
    "score": null,
    "sentSignal": null,
@@ -699,7 +699,7 @@
   "SP2|Cordoba|Castellon|2026-12-13": {
    "signal": "NONE",
    "best": 3.75,
-   "book": "DraftKings",
+   "book": "καλύτερη αγοράς",
    "kickoff": "2026-12-13T17:30:00.000Z",
    "score": null,
    "sentSignal": null,
@@ -707,7 +707,7 @@
   },
   "SP2|Mallorca|Burgos|2026-12-13": {
    "signal": "NONE",
-   "best": 3.6,
+   "best": 3.8,
    "book": "DraftKings",
    "kickoff": "2026-12-13T17:30:00.000Z",
    "score": null,
@@ -833,8 +833,8 @@
   },
   "SC1|Queens Park|Raith Rvs|2026-12-18": {
    "signal": "NONE",
-   "best": null,
-   "book": null,
+   "best": 3.5,
+   "book": "DraftKings",
    "kickoff": "2026-12-18T19:30:00.000Z",
    "score": null,
    "sentSignal": null,
@@ -860,8 +860,8 @@
   },
   "SC1|Partick|Ayr|2026-12-19": {
    "signal": "NONE",
-   "best": null,
-   "book": null,
+   "best": 4.4,
+   "book": "DraftKings",
    "kickoff": "2026-12-19T15:00:00.000Z",
    "score": null,
    "sentSignal": null,
@@ -887,6 +887,40 @@
   }
  },
  "log": [
+  {
+   "key": "SP1|Getafe|Levante|2026-12-20",
+   "league": "SP1",
+   "leagueName": "La Liga",
+   "flag": "🇪🇸",
+   "home": "Getafe",
+   "away": "Levante",
+   "kickoff": "2026-12-20T17:30:00.000Z",
+   "signal": "STRONG",
+   "odds": 3.35,
+   "book": "DraftKings",
+   "score": 0.3023428623573013,
+   "type": "new",
+   "rank": 1,
+   "at": "2026-12-13T09:44:57.348Z",
+   "push": "sent"
+  },
+  {
+   "key": "E0|Nott'm Forest|Everton|2026-12-20",
+   "league": "E0",
+   "leagueName": "Premier League",
+   "flag": "🏴",
+   "home": "Nott'm Forest",
+   "away": "Everton",
+   "kickoff": "2026-12-20T14:00:00.000Z",
+   "signal": "STRONG",
+   "odds": 3.4,
+   "book": "DraftKings",
+   "score": 0.28713352804248965,
+   "type": "new",
+   "rank": 3,
+   "at": "2026-12-13T09:44:57.348Z",
+   "push": "sent"
+  },
   {
    "key": "SP1|Levante|Alaves|2026-12-12",
    "league": "SP1",
@@ -1846,36 +1880,6 @@
    "kickoff": "2026-12-06T18:30:00.000Z",
    "signal": "STRONG",
    "odds": 3.3,
-   "book": "DraftKings",
-   "type": "new",
-   "at": "2026-12-01T14:19:11.281Z",
-   "push": "off"
-  },
-  {
-   "key": "SP2|Sabadell|Eibar|2026-12-05",
-   "league": "SP2",
-   "leagueName": "La Liga 2",
-   "flag": "🇪🇸",
-   "home": "Sabadell",
-   "away": "Eibar",
-   "kickoff": "2026-12-05T15:15:00.000Z",
-   "signal": "STRONG",
-   "odds": 3.2,
-   "book": "DraftKings",
-   "type": "new",
-   "at": "2026-12-01T14:19:11.281Z",
-   "push": "off"
-  },
-  {
-   "key": "SP2|Tenerife|Eldense|2026-12-05",
-   "league": "SP2",
-   "leagueName": "La Liga 2",
-   "flag": "🇪🇸",
-   "home": "Tenerife",
-   "away": "Eldense",
-   "kickoff": "2026-12-05T20:00:00.000Z",
-   "signal": "STRONG",
-   "odds": 3.05,
    "book": "DraftKings",
    "type": "new",
    "at": "2026-12-01T14:19:11.281Z",
