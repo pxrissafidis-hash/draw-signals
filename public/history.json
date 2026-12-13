@@ -1,5 +1,5 @@
 {
- "updatedAt": "2026-12-13T09:44:34.431Z",
+ "updatedAt": "2026-12-13T20:50:39.153Z",
  "rules": "προεπιλεγμένα όρια",
  "entries": [
   {
@@ -23,7 +23,7 @@
    },
    "pX": 0.25936131241538585,
    "ev": null,
-   "recordedAt": "2026-12-13T09:44:34.431Z",
+   "recordedAt": "2026-12-13T20:50:39.153Z",
    "result": null
   },
   {
@@ -40,14 +40,14 @@
     "h": 2.3,
     "d": 3.35,
     "a": 3.05,
-    "over": 2.1,
-    "under": 1.69,
+    "over": 2.15,
+    "under": 1.67,
     "dMax": null,
     "src": "DraftKings μέσω ESPN"
    },
    "pX": 0.2813032581453634,
    "ev": null,
-   "recordedAt": "2026-12-13T09:44:34.431Z",
+   "recordedAt": "2026-12-13T20:50:39.153Z",
    "result": null
   },
   {
@@ -61,17 +61,17 @@
    "kind": "NEAR",
    "near": "propensity",
    "odds": {
-    "h": 2.1,
-    "d": 3.2,
+    "h": 2.15,
+    "d": 3.15,
     "a": 3.25,
     "over": 2.2,
     "under": 1.63,
     "dMax": null,
     "src": "DraftKings μέσω ESPN"
    },
-   "pX": 0.2850281896011694,
+   "pX": 0.2911761641837691,
    "ev": null,
-   "recordedAt": "2026-12-13T09:44:34.431Z",
+   "recordedAt": "2026-12-13T20:50:39.153Z",
    "result": null
   },
   {
@@ -85,17 +85,17 @@
    "kind": "NEAR",
    "near": "propensity",
    "odds": {
-    "h": 2.05,
+    "h": 2,
     "d": 3,
-    "a": 3.65,
-    "over": 2.05,
-    "under": 1.71,
+    "a": 3.8,
+    "over": 2.1,
+    "under": 1.69,
     "dMax": null,
     "src": "DraftKings μέσω ESPN"
    },
-   "pX": 0.3043831994304892,
+   "pX": 0.30400000000000005,
    "ev": null,
-   "recordedAt": "2026-12-13T09:44:34.431Z",
+   "recordedAt": "2026-12-13T20:50:39.153Z",
    "result": null
   },
   {
@@ -119,55 +119,55 @@
    },
    "pX": 0.2785481619357841,
    "ev": null,
-   "recordedAt": "2026-12-13T09:44:34.431Z",
+   "recordedAt": "2026-12-13T20:50:39.153Z",
    "result": null
   },
   {
-   "key": "E0|Sunderland|Crystal Palace|2026-12-20",
-   "league": "E0",
-   "leagueName": "Premier League",
-   "flag": "🏴",
-   "home": "Sunderland",
-   "away": "Crystal Palace",
+   "key": "I1|Venezia|Monza|2026-12-20",
+   "league": "I1",
+   "leagueName": "Serie A",
+   "flag": "🇮🇹",
+   "home": "Venezia",
+   "away": "Monza",
    "kickoff": "2026-12-20T14:00:00.000Z",
    "kind": "NEAR",
    "near": "propensity",
    "odds": {
-    "h": 2.15,
+    "h": 2.2,
     "d": 3.35,
-    "a": 3.4,
-    "over": 1.95,
-    "under": 1.8,
+    "a": 2.9,
+    "over": 1.8,
+    "under": 1.95,
     "dMax": null,
     "src": "DraftKings μέσω ESPN"
    },
-   "pX": 0.2822121416851655,
+   "pX": 0.2718943106754741,
    "ev": null,
-   "recordedAt": "2026-12-13T09:44:34.431Z",
+   "recordedAt": "2026-12-13T20:50:39.153Z",
    "result": null
   },
   {
-   "key": "I1|Roma|Juventus|2026-12-19",
+   "key": "I1|Fiorentina|Bologna|2026-12-20",
    "league": "I1",
    "leagueName": "Serie A",
    "flag": "🇮🇹",
-   "home": "Roma",
-   "away": "Juventus",
-   "kickoff": "2026-12-19T19:45:00.000Z",
+   "home": "Fiorentina",
+   "away": "Bologna",
+   "kickoff": "2026-12-20T11:30:00.000Z",
    "kind": "NEAR",
-   "near": "under",
+   "near": "propensity",
    "odds": {
-    "h": 1.95,
-    "d": 3.3,
-    "a": 3.65,
-    "over": 1.69,
-    "under": 2.1,
+    "h": 2.2,
+    "d": 3.2,
+    "a": 3.05,
+    "over": 1.87,
+    "under": 1.87,
     "dMax": null,
     "src": "DraftKings μέσω ESPN"
    },
-   "pX": 0.2780544975095224,
+   "pX": 0.28541046363249684,
    "ev": null,
-   "recordedAt": "2026-12-13T09:44:34.431Z",
+   "recordedAt": "2026-12-13T20:50:39.153Z",
    "result": null
   },
   {
@@ -191,7 +191,7 @@
    },
    "pX": 0.28526829268292686,
    "ev": null,
-   "recordedAt": "2026-12-13T09:44:34.431Z",
+   "recordedAt": "2026-12-13T20:50:39.153Z",
    "result": null
   },
   {
@@ -215,7 +215,31 @@
    },
    "pX": 0.2540322580645161,
    "ev": null,
-   "recordedAt": "2026-12-13T09:44:34.431Z",
+   "recordedAt": "2026-12-13T20:50:39.153Z",
+   "result": null
+  },
+  {
+   "key": "SC1|Stenhousemuir|Inverness C|2026-12-19",
+   "league": "SC1",
+   "leagueName": "Σκωτία Championship",
+   "flag": "🏴",
+   "home": "Stenhousemuir",
+   "away": "Inverness C",
+   "kickoff": "2026-12-19T15:00:00.000Z",
+   "kind": "NEAR",
+   "near": "closeness",
+   "odds": {
+    "h": 4.5,
+    "d": 3.55,
+    "a": 1.71,
+    "over": 1.95,
+    "under": 1.71,
+    "dMax": null,
+    "src": "DraftKings μέσω ESPN"
+   },
+   "pX": 0.2587380844303223,
+   "ev": null,
+   "recordedAt": "2026-12-13T20:50:39.153Z",
    "result": null
   },
   {
@@ -239,7 +263,7 @@
    },
    "pX": 0.2384079358703435,
    "ev": null,
-   "recordedAt": "2026-12-13T09:44:34.431Z",
+   "recordedAt": "2026-12-13T20:50:39.153Z",
    "result": null
   },
   {
@@ -253,17 +277,17 @@
    "kind": "NEAR",
    "near": "propensity",
    "odds": {
-    "h": 2.6,
+    "h": 2.65,
     "d": 3.65,
-    "a": 2.3,
+    "a": 2.25,
     "over": null,
     "under": null,
     "dMax": null,
     "src": "DraftKings μέσω ESPN"
    },
-   "pX": 0.25057615755290175,
+   "pX": 0.2500262081979243,
    "ev": null,
-   "recordedAt": "2026-12-13T09:44:34.431Z",
+   "recordedAt": "2026-12-13T20:50:39.153Z",
    "result": null
   },
   {
@@ -287,7 +311,7 @@
    },
    "pX": 0.2975929978118162,
    "ev": -0.03282275711159732,
-   "recordedAt": "2026-12-13T09:44:34.431Z",
+   "recordedAt": "2026-12-13T20:50:39.153Z",
    "result": null
   },
   {
@@ -312,7 +336,11 @@
    "pX": 0.27828289646081644,
    "ev": -0.03992400721018319,
    "recordedAt": "2026-12-13T09:44:34.431Z",
-   "result": null
+   "result": {
+    "hg": 1,
+    "ag": 1,
+    "source": "espn"
+   }
   },
   {
    "key": "E0|Sunderland|Nott'm Forest|2026-12-13",
@@ -336,7 +364,11 @@
    "pX": 0.3019241783928544,
    "ev": -0.018746420223223148,
    "recordedAt": "2026-12-13T09:44:34.431Z",
-   "result": null
+   "result": {
+    "hg": 2,
+    "ag": 2,
+    "source": "espn"
+   }
   },
   {
    "key": "F1|Lorient|Lille|2026-12-13",
@@ -360,7 +392,11 @@
    "pX": 0.30087629831609186,
    "ev": -0.037195845388505955,
    "recordedAt": "2026-12-13T09:44:34.431Z",
-   "result": null
+   "result": {
+    "hg": 2,
+    "ag": 0,
+    "source": "espn"
+   }
   },
   {
    "key": "I2|Sudtirol|Verona|2026-12-13",
@@ -384,7 +420,11 @@
    "pX": 0.27794994782987864,
    "ev": -0.04107267998691866,
    "recordedAt": "2026-12-13T09:44:34.431Z",
-   "result": null
+   "result": {
+    "hg": 1,
+    "ag": 0,
+    "source": "espn"
+   }
   },
   {
    "key": "G1|Levadeiakos|Asteras Tripolis|2026-12-12",
