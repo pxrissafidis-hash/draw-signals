@@ -1,5 +1,5 @@
 {
- "updatedAt": "2026-12-14T03:51:27.498Z",
+ "updatedAt": "2026-12-14T10:08:19.819Z",
  "rules": "προεπιλεγμένα όρια",
  "entries": [
   {
@@ -23,7 +23,7 @@
    },
    "pX": 0.26212861978187285,
    "ev": null,
-   "recordedAt": "2026-12-14T03:51:27.498Z",
+   "recordedAt": "2026-12-14T10:08:19.819Z",
    "result": null
   },
   {
@@ -47,7 +47,7 @@
    },
    "pX": 0.25936131241538585,
    "ev": null,
-   "recordedAt": "2026-12-14T03:51:27.498Z",
+   "recordedAt": "2026-12-14T10:08:19.819Z",
    "result": null
   },
   {
@@ -71,7 +71,31 @@
    },
    "pX": 0.2813032581453634,
    "ev": null,
-   "recordedAt": "2026-12-14T03:51:27.498Z",
+   "recordedAt": "2026-12-14T10:08:19.819Z",
+   "result": null
+  },
+  {
+   "key": "SP2|Sp Gijon|Leganes|2026-12-20",
+   "league": "SP2",
+   "leagueName": "La Liga 2",
+   "flag": "🇪🇸",
+   "home": "Sp Gijon",
+   "away": "Leganes",
+   "kickoff": "2026-12-20T17:30:00.000Z",
+   "kind": "NEAR",
+   "near": "propensity",
+   "odds": {
+    "h": 1.95,
+    "d": 3.3,
+    "a": 3.8,
+    "over": 2,
+    "under": 1.69,
+    "dMax": null,
+    "src": "DraftKings μέσω ESPN"
+   },
+   "pX": 0.2808413871517908,
+   "ev": null,
+   "recordedAt": "2026-12-14T10:08:19.819Z",
    "result": null
   },
   {
@@ -95,7 +119,31 @@
    },
    "pX": 0.2911761641837691,
    "ev": null,
-   "recordedAt": "2026-12-14T03:51:27.498Z",
+   "recordedAt": "2026-12-14T10:08:19.819Z",
+   "result": null
+  },
+  {
+   "key": "SP2|Tenerife|Oviedo|2026-12-20",
+   "league": "SP2",
+   "leagueName": "La Liga 2",
+   "flag": "🇪🇸",
+   "home": "Tenerife",
+   "away": "Oviedo",
+   "kickoff": "2026-12-20T15:15:00.000Z",
+   "kind": "STRONG",
+   "near": null,
+   "odds": {
+    "h": 2.05,
+    "d": 3.1,
+    "a": 3.7,
+    "over": 2.2,
+    "under": 1.57,
+    "dMax": null,
+    "src": "DraftKings μέσω ESPN"
+   },
+   "pX": 0.298504525777253,
+   "ev": null,
+   "recordedAt": "2026-12-14T10:08:19.819Z",
    "result": null
   },
   {
@@ -119,7 +167,7 @@
    },
    "pX": 0.30400000000000005,
    "ev": null,
-   "recordedAt": "2026-12-14T03:51:27.498Z",
+   "recordedAt": "2026-12-14T10:08:19.819Z",
    "result": null
   },
   {
@@ -133,17 +181,17 @@
    "kind": "STRONG",
    "near": null,
    "odds": {
-    "h": 2.1,
-    "d": 3.35,
-    "a": 3.55,
-    "over": 2,
-    "under": 1.8,
+    "h": 2.15,
+    "d": 3.3,
+    "a": 3.45,
+    "over": 2.05,
+    "under": 1.74,
     "dMax": null,
     "src": "DraftKings μέσω ESPN"
    },
-   "pX": 0.28257367573201936,
+   "pX": 0.2864176078772082,
    "ev": null,
-   "recordedAt": "2026-12-14T03:51:27.498Z",
+   "recordedAt": "2026-12-14T10:08:19.819Z",
    "result": null
   },
   {
@@ -157,17 +205,41 @@
    "kind": "NEAR",
    "near": "propensity",
    "odds": {
-    "h": 2.2,
+    "h": 2.15,
     "d": 3.35,
-    "a": 2.9,
+    "a": 3.05,
     "over": 1.8,
     "under": 1.95,
     "dMax": null,
     "src": "DraftKings μέσω ESPN"
    },
-   "pX": 0.2718943106754741,
+   "pX": 0.2734855593785841,
    "ev": null,
-   "recordedAt": "2026-12-14T03:51:27.498Z",
+   "recordedAt": "2026-12-14T10:08:19.819Z",
+   "result": null
+  },
+  {
+   "key": "SP2|Albacete|Mallorca|2026-12-20",
+   "league": "SP2",
+   "leagueName": "La Liga 2",
+   "flag": "🇪🇸",
+   "home": "Albacete",
+   "away": "Mallorca",
+   "kickoff": "2026-12-20T13:00:00.000Z",
+   "kind": "STRONG",
+   "near": null,
+   "odds": {
+    "h": 2.45,
+    "d": 3.15,
+    "a": 2.8,
+    "over": 1.95,
+    "under": 1.71,
+    "dMax": null,
+    "src": "DraftKings μέσω ESPN"
+   },
+   "pX": 0.2931937172774869,
+   "ev": null,
+   "recordedAt": "2026-12-14T10:08:19.819Z",
    "result": null
   },
   {
@@ -191,7 +263,31 @@
    },
    "pX": 0.28541046363249684,
    "ev": null,
-   "recordedAt": "2026-12-14T03:51:27.498Z",
+   "recordedAt": "2026-12-14T10:08:19.819Z",
+   "result": null
+  },
+  {
+   "key": "SP2|Burgos|Girona|2026-12-19",
+   "league": "SP2",
+   "leagueName": "La Liga 2",
+   "flag": "🇪🇸",
+   "home": "Burgos",
+   "away": "Girona",
+   "kickoff": "2026-12-19T17:30:00.000Z",
+   "kind": "NEAR",
+   "near": "propensity",
+   "odds": {
+    "h": 2.95,
+    "d": 3.2,
+    "a": 2.35,
+    "over": 1.95,
+    "under": 1.71,
+    "dMax": null,
+    "src": "DraftKings μέσω ESPN"
+   },
+   "pX": 0.29015381395835516,
+   "ev": null,
+   "recordedAt": "2026-12-14T10:08:19.819Z",
    "result": null
   },
   {
@@ -215,7 +311,7 @@
    },
    "pX": 0.28526829268292686,
    "ev": null,
-   "recordedAt": "2026-12-14T03:51:27.498Z",
+   "recordedAt": "2026-12-14T10:08:19.819Z",
    "result": null
   },
   {
@@ -239,7 +335,7 @@
    },
    "pX": 0.2540322580645161,
    "ev": null,
-   "recordedAt": "2026-12-14T03:51:27.498Z",
+   "recordedAt": "2026-12-14T10:08:19.819Z",
    "result": null
   },
   {
@@ -263,7 +359,55 @@
    },
    "pX": 0.2587380844303223,
    "ev": null,
-   "recordedAt": "2026-12-14T03:51:27.498Z",
+   "recordedAt": "2026-12-14T10:08:19.819Z",
+   "result": null
+  },
+  {
+   "key": "G1|Volos NFC|Levadeiakos|2026-12-19",
+   "league": "G1",
+   "leagueName": "Super League 1",
+   "flag": "🇬🇷",
+   "home": "Volos NFC",
+   "away": "Levadeiakos",
+   "kickoff": "2026-12-19T15:00:00.000Z",
+   "kind": "STRONG",
+   "near": null,
+   "odds": {
+    "h": 2.8,
+    "d": 3.15,
+    "a": 2.45,
+    "over": 2.15,
+    "under": 1.59,
+    "dMax": null,
+    "src": "DraftKings μέσω ESPN"
+   },
+   "pX": 0.2931937172774869,
+   "ev": null,
+   "recordedAt": "2026-12-14T10:08:19.819Z",
+   "result": null
+  },
+  {
+   "key": "SP2|Sabadell|Las Palmas|2026-12-19",
+   "league": "SP2",
+   "leagueName": "La Liga 2",
+   "flag": "🇪🇸",
+   "home": "Sabadell",
+   "away": "Las Palmas",
+   "kickoff": "2026-12-19T13:00:00.000Z",
+   "kind": "NEAR",
+   "near": "closeness",
+   "odds": {
+    "h": 1.87,
+    "d": 3.35,
+    "a": 3.95,
+    "over": 2,
+    "under": 1.69,
+    "dMax": null,
+    "src": "DraftKings μέσω ESPN"
+   },
+   "pX": 0.2747596109137575,
+   "ev": null,
+   "recordedAt": "2026-12-14T10:08:19.819Z",
    "result": null
   },
   {
@@ -287,7 +431,7 @@
    },
    "pX": 0.24241142252776307,
    "ev": null,
-   "recordedAt": "2026-12-14T03:51:27.498Z",
+   "recordedAt": "2026-12-14T10:08:19.819Z",
    "result": null
   },
   {
@@ -311,7 +455,7 @@
    },
    "pX": 0.2975929978118162,
    "ev": -0.03282275711159732,
-   "recordedAt": "2026-12-14T03:51:27.498Z",
+   "recordedAt": "2026-12-14T10:08:19.819Z",
    "result": null
   },
   {
