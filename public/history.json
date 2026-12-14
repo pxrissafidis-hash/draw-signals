@@ -1,7 +1,31 @@
 {
- "updatedAt": "2026-12-13T20:50:39.153Z",
+ "updatedAt": "2026-12-14T03:51:27.498Z",
  "rules": "προεπιλεγμένα όρια",
  "entries": [
+  {
+   "key": "SP1|Ath Bilbao|Betis|2026-12-21",
+   "league": "SP1",
+   "leagueName": "La Liga",
+   "flag": "🇪🇸",
+   "home": "Ath Bilbao",
+   "away": "Betis",
+   "kickoff": "2026-12-21T20:00:00.000Z",
+   "kind": "NEAR",
+   "near": "under",
+   "odds": {
+    "h": 2.05,
+    "d": 3.6,
+    "a": 3.4,
+    "over": 1.69,
+    "under": 2.1,
+    "dMax": null,
+    "src": "DraftKings μέσω ESPN"
+   },
+   "pX": 0.26212861978187285,
+   "ev": null,
+   "recordedAt": "2026-12-14T03:51:27.498Z",
+   "result": null
+  },
   {
    "key": "SP1|Alaves|Elche|2026-12-20",
    "league": "SP1",
@@ -23,7 +47,7 @@
    },
    "pX": 0.25936131241538585,
    "ev": null,
-   "recordedAt": "2026-12-13T20:50:39.153Z",
+   "recordedAt": "2026-12-14T03:51:27.498Z",
    "result": null
   },
   {
@@ -47,7 +71,7 @@
    },
    "pX": 0.2813032581453634,
    "ev": null,
-   "recordedAt": "2026-12-13T20:50:39.153Z",
+   "recordedAt": "2026-12-14T03:51:27.498Z",
    "result": null
   },
   {
@@ -71,7 +95,7 @@
    },
    "pX": 0.2911761641837691,
    "ev": null,
-   "recordedAt": "2026-12-13T20:50:39.153Z",
+   "recordedAt": "2026-12-14T03:51:27.498Z",
    "result": null
   },
   {
@@ -95,7 +119,7 @@
    },
    "pX": 0.30400000000000005,
    "ev": null,
-   "recordedAt": "2026-12-13T20:50:39.153Z",
+   "recordedAt": "2026-12-14T03:51:27.498Z",
    "result": null
   },
   {
@@ -109,17 +133,17 @@
    "kind": "STRONG",
    "near": null,
    "odds": {
-    "h": 2.05,
-    "d": 3.4,
-    "a": 3.65,
+    "h": 2.1,
+    "d": 3.35,
+    "a": 3.55,
     "over": 2,
-    "under": 1.77,
+    "under": 1.8,
     "dMax": null,
     "src": "DraftKings μέσω ESPN"
    },
-   "pX": 0.2785481619357841,
+   "pX": 0.28257367573201936,
    "ev": null,
-   "recordedAt": "2026-12-13T20:50:39.153Z",
+   "recordedAt": "2026-12-14T03:51:27.498Z",
    "result": null
   },
   {
@@ -143,7 +167,7 @@
    },
    "pX": 0.2718943106754741,
    "ev": null,
-   "recordedAt": "2026-12-13T20:50:39.153Z",
+   "recordedAt": "2026-12-14T03:51:27.498Z",
    "result": null
   },
   {
@@ -160,14 +184,14 @@
     "h": 2.2,
     "d": 3.2,
     "a": 3.05,
-    "over": 1.87,
-    "under": 1.87,
+    "over": 1.91,
+    "under": 1.83,
     "dMax": null,
     "src": "DraftKings μέσω ESPN"
    },
    "pX": 0.28541046363249684,
    "ev": null,
-   "recordedAt": "2026-12-13T20:50:39.153Z",
+   "recordedAt": "2026-12-14T03:51:27.498Z",
    "result": null
   },
   {
@@ -191,7 +215,7 @@
    },
    "pX": 0.28526829268292686,
    "ev": null,
-   "recordedAt": "2026-12-13T20:50:39.153Z",
+   "recordedAt": "2026-12-14T03:51:27.498Z",
    "result": null
   },
   {
@@ -215,7 +239,7 @@
    },
    "pX": 0.2540322580645161,
    "ev": null,
-   "recordedAt": "2026-12-13T20:50:39.153Z",
+   "recordedAt": "2026-12-14T03:51:27.498Z",
    "result": null
   },
   {
@@ -239,7 +263,7 @@
    },
    "pX": 0.2587380844303223,
    "ev": null,
-   "recordedAt": "2026-12-13T20:50:39.153Z",
+   "recordedAt": "2026-12-14T03:51:27.498Z",
    "result": null
   },
   {
@@ -253,41 +277,17 @@
    "kind": "NEAR",
    "near": "px",
    "odds": {
-    "h": 1.87,
-    "d": 3.95,
-    "a": 3.65,
+    "h": 1.91,
+    "d": 3.9,
+    "a": 3.6,
     "over": null,
     "under": null,
     "dMax": null,
     "src": "DraftKings μέσω ESPN"
    },
-   "pX": 0.2384079358703435,
+   "pX": 0.24241142252776307,
    "ev": null,
-   "recordedAt": "2026-12-13T20:50:39.153Z",
-   "result": null
-  },
-  {
-   "key": "I1|Frosinone|Lazio|2026-12-18",
-   "league": "I1",
-   "leagueName": "Serie A",
-   "flag": "🇮🇹",
-   "home": "Frosinone",
-   "away": "Lazio",
-   "kickoff": "2026-12-18T17:30:00.000Z",
-   "kind": "NEAR",
-   "near": "propensity",
-   "odds": {
-    "h": 2.65,
-    "d": 3.65,
-    "a": 2.25,
-    "over": null,
-    "under": null,
-    "dMax": null,
-    "src": "DraftKings μέσω ESPN"
-   },
-   "pX": 0.2500262081979243,
-   "ev": null,
-   "recordedAt": "2026-12-13T20:50:39.153Z",
+   "recordedAt": "2026-12-14T03:51:27.498Z",
    "result": null
   },
   {
@@ -311,7 +311,7 @@
    },
    "pX": 0.2975929978118162,
    "ev": -0.03282275711159732,
-   "recordedAt": "2026-12-13T20:50:39.153Z",
+   "recordedAt": "2026-12-14T03:51:27.498Z",
    "result": null
   },
   {
