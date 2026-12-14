@@ -3,7 +3,7 @@ on:
   workflow_dispatch: {}
   push:
     branches: [claude/project-thread-mu0xm1]
-    paths: ['research/x-patterns.mjs', '.github/workflows/x-patterns.yml']
+    paths: ['research/x-cs.mjs', 'research/x-patterns.mjs', '.github/workflows/x-patterns.yml']
 permissions:
   contents: read
 jobs:
@@ -14,4 +14,4 @@ jobs:
       - uses: actions/setup-node@v4
         with:
           node-version: 22
-      - run: node research/x-patterns.mjs
+      - run: node research/x-cs.mjs
