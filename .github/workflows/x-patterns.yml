@@ -1,0 +1,17 @@
+name: Έρευνα μοτίβων στα Χ
+on:
+  workflow_dispatch: {}
+  push:
+    branches: [claude/project-thread-mu0xm1]
+    paths: ['research/x-patterns.mjs', '.github/workflows/x-patterns.yml']
+permissions:
+  contents: read
+jobs:
+  run:
+    runs-on: ubuntu-latest
+    steps:
+      - uses: actions/checkout@v4
+      - uses: actions/setup-node@v4
+        with:
+          node-version: 22
+      - run: node research/x-patterns.mjs
