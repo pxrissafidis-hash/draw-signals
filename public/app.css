@@ -410,3 +410,14 @@ code { font-size: 12px; background: var(--surface-2); padding: 1px 4px; border-r
 .top-main .teams { font-weight: 600; overflow-wrap: anywhere; }
 .top-main .badge { font-size: 10px; padding: 1px 6px; vertical-align: middle; }
 .top-pct { flex: 0 0 auto; font-weight: 700; font-variant-numeric: tabular-nums; color: var(--accent); }
+
+/* Σύνοψη: Σήματα / Παρά λίγο σε ενότητες που ανοίγουν με πάτημα */
+.fold { border: 1px solid var(--border); border-radius: 10px; background: var(--surface-2); margin-top: 10px; }
+.fold:first-child { margin-top: 0; }
+.fold > summary { padding: 10px 12px; cursor: pointer; min-height: 44px; display: flex; align-items: center; gap: 8px; flex-wrap: wrap; list-style: none; }
+.fold > summary::-webkit-details-marker { display: none; }
+.fold > summary::before { content: '▸'; color: var(--text-muted); transition: transform .15s; }
+.fold[open] > summary::before { transform: rotate(90deg); }
+.fold-title { font-weight: 700; font-size: 15px; }
+.fold-body { padding: 0 12px 12px; }
+.fold-body > p:first-child { margin-top: 0; }
