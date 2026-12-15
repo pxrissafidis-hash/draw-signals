@@ -1,5 +1,5 @@
 {
- "updatedAt": "2026-12-15T07:39:03.540Z",
+ "updatedAt": "2026-12-15T11:46:59.365Z",
  "rules": "προεπιλεγμένα όρια",
  "entries": [
   {
@@ -17,13 +17,13 @@
     "d": 3.75,
     "a": 3.45,
     "over": 1.69,
-    "under": 2.1,
+    "under": 2.15,
     "dMax": null,
     "src": "DraftKings μέσω ESPN"
    },
    "pX": 0.25240054869684503,
    "ev": null,
-   "recordedAt": "2026-12-15T07:39:03.540Z",
+   "recordedAt": "2026-12-15T11:46:59.365Z",
    "result": null
   },
   {
@@ -47,7 +47,7 @@
    },
    "pX": 0.2581805805416444,
    "ev": null,
-   "recordedAt": "2026-12-15T07:39:03.540Z",
+   "recordedAt": "2026-12-15T11:46:59.365Z",
    "result": null
   },
   {
@@ -71,7 +71,7 @@
    },
    "pX": 0.29411764705882354,
    "ev": null,
-   "recordedAt": "2026-12-15T07:39:03.540Z",
+   "recordedAt": "2026-12-15T11:46:59.365Z",
    "result": null
   },
   {
@@ -95,7 +95,7 @@
    },
    "pX": 0.27993109388458226,
    "ev": null,
-   "recordedAt": "2026-12-15T07:39:03.540Z",
+   "recordedAt": "2026-12-15T11:46:59.365Z",
    "result": null
   },
   {
@@ -119,7 +119,7 @@
    },
    "pX": 0.2944895163839427,
    "ev": null,
-   "recordedAt": "2026-12-15T07:39:03.540Z",
+   "recordedAt": "2026-12-15T11:46:59.365Z",
    "result": null
   },
   {
@@ -143,7 +143,7 @@
    },
    "pX": 0.29855826992390866,
    "ev": null,
-   "recordedAt": "2026-12-15T07:39:03.540Z",
+   "recordedAt": "2026-12-15T11:46:59.365Z",
    "result": null
   },
   {
@@ -167,7 +167,7 @@
    },
    "pX": 0.2954545454545454,
    "ev": null,
-   "recordedAt": "2026-12-15T07:39:03.540Z",
+   "recordedAt": "2026-12-15T11:46:59.365Z",
    "result": null
   },
   {
@@ -191,7 +191,7 @@
    },
    "pX": 0.28335402540349536,
    "ev": null,
-   "recordedAt": "2026-12-15T07:39:03.540Z",
+   "recordedAt": "2026-12-15T11:46:59.365Z",
    "result": null
   },
   {
@@ -215,31 +215,7 @@
    },
    "pX": 0.28085106382978725,
    "ev": null,
-   "recordedAt": "2026-12-15T07:39:03.540Z",
-   "result": null
-  },
-  {
-   "key": "E0|Sunderland|Crystal Palace|2026-12-20",
-   "league": "E0",
-   "leagueName": "Premier League",
-   "flag": "🏴",
-   "home": "Sunderland",
-   "away": "Crystal Palace",
-   "kickoff": "2026-12-20T14:00:00.000Z",
-   "kind": "STRONG",
-   "near": null,
-   "odds": {
-    "h": 2.3,
-    "d": 3.35,
-    "a": 3.1,
-    "over": 2,
-    "under": 1.77,
-    "dMax": null,
-    "src": "DraftKings μέσω ESPN"
-   },
-   "pX": 0.2827121332275971,
-   "ev": null,
-   "recordedAt": "2026-12-15T07:39:03.540Z",
+   "recordedAt": "2026-12-15T11:46:59.365Z",
    "result": null
   },
   {
@@ -263,7 +239,7 @@
    },
    "pX": 0.2931937172774869,
    "ev": null,
-   "recordedAt": "2026-12-15T07:39:03.540Z",
+   "recordedAt": "2026-12-15T11:46:59.365Z",
    "result": null
   },
   {
@@ -277,17 +253,17 @@
    "kind": "NEAR",
    "near": "propensity",
    "odds": {
-    "h": 2.25,
+    "h": 2.2,
     "d": 3.2,
-    "a": 3,
+    "a": 3.1,
     "over": 1.91,
     "under": 1.8,
     "dMax": null,
     "src": "DraftKings μέσω ESPN"
    },
-   "pX": 0.2866242038216561,
+   "pX": 0.28679562657695545,
    "ev": null,
-   "recordedAt": "2026-12-15T07:39:03.540Z",
+   "recordedAt": "2026-12-15T11:46:59.365Z",
    "result": null
   },
   {
@@ -311,7 +287,7 @@
    },
    "pX": 0.2848988064348729,
    "ev": null,
-   "recordedAt": "2026-12-15T07:39:03.540Z",
+   "recordedAt": "2026-12-15T11:46:59.365Z",
    "result": null
   },
   {
@@ -335,7 +311,7 @@
    },
    "pX": 0.2876712328767123,
    "ev": null,
-   "recordedAt": "2026-12-15T07:39:03.540Z",
+   "recordedAt": "2026-12-15T11:46:59.365Z",
    "result": null
   },
   {
@@ -359,7 +335,7 @@
    },
    "pX": 0.250632911392405,
    "ev": null,
-   "recordedAt": "2026-12-15T07:39:03.540Z",
+   "recordedAt": "2026-12-15T11:46:59.365Z",
    "result": null
   },
   {
@@ -383,7 +359,7 @@
    },
    "pX": 0.2969796928151737,
    "ev": null,
-   "recordedAt": "2026-12-15T07:39:03.540Z",
+   "recordedAt": "2026-12-15T11:46:59.365Z",
    "result": null
   },
   {
@@ -407,7 +383,7 @@
    },
    "pX": 0.28257367573201936,
    "ev": null,
-   "recordedAt": "2026-12-15T07:39:03.540Z",
+   "recordedAt": "2026-12-15T11:46:59.365Z",
    "result": null
   },
   {
@@ -431,7 +407,7 @@
    },
    "pX": 0.255361266908611,
    "ev": null,
-   "recordedAt": "2026-12-15T07:39:03.540Z",
+   "recordedAt": "2026-12-15T11:46:59.365Z",
    "result": null
   },
   {
@@ -455,7 +431,7 @@
    },
    "pX": 0.25110333282605385,
    "ev": null,
-   "recordedAt": "2026-12-15T07:39:03.540Z",
+   "recordedAt": "2026-12-15T11:46:59.365Z",
    "result": null
   },
   {
@@ -479,7 +455,7 @@
    },
    "pX": 0.2931937172774869,
    "ev": null,
-   "recordedAt": "2026-12-15T07:39:03.540Z",
+   "recordedAt": "2026-12-15T11:46:59.365Z",
    "result": null
   },
   {
@@ -503,7 +479,7 @@
    },
    "pX": 0.29411764705882354,
    "ev": null,
-   "recordedAt": "2026-12-15T07:39:03.540Z",
+   "recordedAt": "2026-12-15T11:46:59.365Z",
    "result": null
   },
   {
@@ -527,7 +503,7 @@
    },
    "pX": 0.2714790929893905,
    "ev": null,
-   "recordedAt": "2026-12-15T07:39:03.540Z",
+   "recordedAt": "2026-12-15T11:46:59.365Z",
    "result": null
   },
   {
@@ -545,13 +521,13 @@
     "d": 3.15,
     "a": 2.8,
     "over": 2,
-    "under": 1.69,
+    "under": 1.67,
     "dMax": null,
     "src": "DraftKings μέσω ESPN"
    },
    "pX": 0.2931937172774869,
    "ev": null,
-   "recordedAt": "2026-12-15T07:39:03.540Z",
+   "recordedAt": "2026-12-15T11:46:59.365Z",
    "result": null
   },
   {
@@ -575,7 +551,7 @@
    },
    "pX": 0.2776213869110044,
    "ev": null,
-   "recordedAt": "2026-12-15T07:39:03.540Z",
+   "recordedAt": "2026-12-15T11:46:59.365Z",
    "result": null
   },
   {

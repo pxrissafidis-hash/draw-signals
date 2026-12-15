@@ -1,6 +1,6 @@
 {
- "updatedAt": "2026-12-15T07:39:17.228Z",
- "push": "none",
+ "updatedAt": "2026-12-15T11:47:10.564Z",
+ "push": "sent",
  "topicSet": true,
  "state": {
   "SP1|Sevilla|Santander|2026-12-19": {
@@ -247,17 +247,17 @@
    "sentBest": 3.4
   },
   "E0|Sunderland|Crystal Palace|2026-12-20": {
-   "signal": "STRONG",
+   "signal": "NONE",
    "best": 3.35,
    "book": "DraftKings",
    "kickoff": "2026-12-20T14:00:00.000Z",
-   "score": 0.2951269173108579,
-   "sentSignal": "STRONG",
-   "sentBest": 3.35
+   "score": null,
+   "sentSignal": null,
+   "sentBest": null
   },
   "E0|Arsenal|Man United|2026-12-20": {
    "signal": "NONE",
-   "best": 5.5,
+   "best": 5.25,
    "book": "DraftKings",
    "kickoff": "2026-12-20T16:30:00.000Z",
    "score": null,
@@ -275,8 +275,8 @@
   },
   "G1|Atromitos|AEK|2026-12-16": {
    "signal": "NONE",
-   "best": 4.4,
-   "book": "DraftKings",
+   "best": 4.5,
+   "book": "καλύτερη αγοράς",
    "kickoff": "2026-12-16T17:00:00.000Z",
    "score": null,
    "sentSignal": null,
@@ -395,7 +395,7 @@
    "best": 3.15,
    "book": "DraftKings",
    "kickoff": "2026-12-19T14:00:00.000Z",
-   "score": 0.3078254769320249,
+   "score": 0.30854828028459275,
    "sentSignal": "STRONG",
    "sentBest": 3.15
   },
@@ -545,7 +545,7 @@
   },
   "SC1|Queens Park|Raith Rvs|2026-12-18": {
    "signal": "NONE",
-   "best": 3.5,
+   "best": 3.6,
    "book": "DraftKings",
    "kickoff": "2026-12-18T19:30:00.000Z",
    "score": null,
@@ -590,6 +590,23 @@
   }
  },
  "log": [
+  {
+   "key": "E0|Sunderland|Crystal Palace|2026-12-20",
+   "league": "E0",
+   "leagueName": "Premier League",
+   "flag": "🏴",
+   "home": "Sunderland",
+   "away": "Crystal Palace",
+   "kickoff": "2026-12-20T14:00:00.000Z",
+   "signal": "NONE",
+   "odds": 3.35,
+   "book": "DraftKings",
+   "score": null,
+   "type": "lost",
+   "prevSignal": "STRONG",
+   "at": "2026-12-15T11:47:10.564Z",
+   "push": "sent"
+  },
   {
    "key": "E0|Sunderland|Crystal Palace|2026-12-20",
    "league": "E0",
@@ -1578,21 +1595,6 @@
    "kickoff": "2026-12-05T19:45:00.000Z",
    "signal": "STRONG",
    "odds": 3.4,
-   "book": "DraftKings",
-   "type": "new",
-   "at": "2026-12-01T14:19:11.281Z",
-   "push": "off"
-  },
-  {
-   "key": "G1|Kalamata|Levadeiakos|2026-12-06",
-   "league": "G1",
-   "leagueName": "Super League 1",
-   "flag": "🇬🇷",
-   "home": "Kalamata",
-   "away": "Levadeiakos",
-   "kickoff": "2026-12-06T13:00:00.000Z",
-   "signal": "STRONG",
-   "odds": 3.15,
    "book": "DraftKings",
    "type": "new",
    "at": "2026-12-01T14:19:11.281Z",
