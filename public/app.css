@@ -414,3 +414,7 @@ code { font-size: 12px; background: var(--surface-2); padding: 1px 4px; border-r
 .top-move.notable.down { color: var(--move-down); }
 .top-move.notable.up { color: var(--move-up); }
 .top-pct { flex: 0 0 auto; font-weight: 700; font-variant-numeric: tabular-nums; color: var(--accent); }
+/* Πτυσσόμενες ενότητες στο «Πόσα Χ ήρθαν» */
+.fold-sec { margin-top: 10px; border-top: 1px solid var(--border); padding-top: 6px; }
+.fold-sec > summary { cursor: pointer; color: var(--accent); font-weight: 600; font-size: 14px; padding: 6px 0; list-style: revert; }
+.top-wk { color: var(--accent); }

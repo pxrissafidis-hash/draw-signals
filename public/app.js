@@ -1225,30 +1225,33 @@ function shortPending(kickoff) {
   return now - t < 2.2 * 3600e3 ? '⚽ παίζεται' : '⌛ αναμονή';
 }
 /** Ιστορικό ανά εβδομάδα: κάθε Παρ–Δευ με το δικό της ποσοστό, για να φαίνεται αν το ~40% επαναλαμβάνεται. */
-function renderWeekly(st, nst = null) {
+function renderWeekly(st, nst = null, tst = null) {
   const h = weeklyHistory(st);
   const nearOf = new Map((nst?.weeks || []).map((w) => [w.week, w]));
+  const topOf = new Map((tst?.weeks || []).map((w) => [w.week, w]));
   if (!h.rows.some((r) => r.settled || r.pending) && !nst?.settled) return '';
   const dm = (d) => (d ? `${d.slice(8, 10)}/${d.slice(5, 7)}` : '');
   const rows = h.rows.map((r) => {
     const w = r.rate == null ? 0 : Math.min(100, r.rate * 100 / 0.6);
     const be = r.breakEven == null ? null : Math.min(100, r.breakEven * 100 / 0.6);
-    const live = r.done ? '' : ' <span class="muted">· σε εξέλιξη</span>';
+    const live = r.pending ? ' <span class="muted">· σε εξέλιξη</span>' : '';
     return `<tr><td>${esc(dm(r.from))}–${esc(dm(r.to))}${live}</td>
-      <td><b>${r.settled ? `${r.hits}/${r.settled}` : '—'}</b> ${r.settled ? `<b class="${r.net > 0 ? 'lv-pass' : 'lv-fail'}">${fmtPct(r.rate)}</b>` : ''}
+      <td><b>${r.settled ? `${r.hits}/${r.settled}` : r.pending ? '—' : 'κανένα σήμα'}</b> ${r.settled ? `<b class="${r.net > 0 ? 'lv-pass' : 'lv-fail'}">${fmtPct(r.rate)}</b>` : ''}
         <div class="wk-bar" aria-hidden="true"><span style="width:${w.toFixed(0)}%"></span>${be == null ? '' : `<i style="left:${be.toFixed(0)}%"></i>`}</div>
         ${r.settled ? `<span class="muted small">αγορά ${fmtPct(r.expRate)}</span>` : ''}
-        ${nearOf.get(r.week)?.settled ? `<div class="small near-wk">παρά λίγο <b>${nearOf.get(r.week).hits}/${nearOf.get(r.week).settled}</b> ${fmtPct(nearOf.get(r.week).rate)}</div>` : ''}</td>
+        ${nearOf.get(r.week)?.settled ? `<div class="small near-wk">παρά λίγο <b>${nearOf.get(r.week).hits}/${nearOf.get(r.week).settled}</b> ${fmtPct(nearOf.get(r.week).rate)}</div>` : ''}
+        ${topOf.get(r.week)?.settled ? `<div class="small top-wk">🏆 Top 10 <b>${topOf.get(r.week).hits}/${topOf.get(r.week).settled}</b> ${fmtPct(topOf.get(r.week).rate)}</div>` : ''}</td>
       <td class="num">${r.settled ? `<b class="${r.net > 0 ? 'lv-pass' : r.net < 0 ? 'lv-fail' : ''}">${eurS(r.net)}</b>` : '—'}</td>
       <td class="num">${r.cumSettled ? `${fmtPct(r.cumRate)}<br><span class="muted small">${eurS(r.cumNet)}</span>` : '—'}</td></tr>`;
   }).join('');
   const ci = h.ci && st.settled ? `<p class="muted small">Με ${st.settled} ματς, το πραγματικό ποσοστό του μοντέλου είναι πιθανότατα (95%) κάπου ανάμεσα σε ${fmtPct(h.ci.lo)} και ${fmtPct(h.ci.hi)}. Το διάστημα στενεύει όσο μαζεύονται εβδομάδες.</p>` : '';
   const tally = h.closedWeeks ? `<p class="small">Κλειστές εβδομάδες: <b>${h.closedWeeks}</b> · με κέρδος: <b>${h.aboveBreakEven}/${h.closedWeeks}</b>${h.closedWeeks > 1 ? ` · ποσοστό από ${fmtPct(h.minRate)} έως ${fmtPct(h.maxRate)}` : ''}</p>` : '';
   return `<h3 class="wk-title">Ιστορικό ανά εβδομάδα</h3>
-    <p class="muted small">Κάθε εβδομάδα (Παρασκευή–Δευτέρα) μένει ξεχωριστή με το δικό της ποσοστό. «1€ σε όλα» = 1€ στο Χ σε κάθε σήμα με την απόδοση του κλειδώματος. Η κάθετη γραμμή στη μπάρα είναι το νεκρό σημείο (1 / μέση απόδοση): πάνω από αυτήν η εβδομάδα βγαίνει κερδισμένη.</p>
-    <table class="hits-tbl wk-tbl"><thead><tr><th>Εβδομάδα</th><th>Χ ήρθαν</th><th class="num">1€ σε όλα</th><th class="num">Σύνολο ως τότε</th></tr></thead><tbody>${rows}</tbody></table>
+    <table class="hits-tbl wk-tbl"><thead><tr><th>Εβδομάδα</th><th>Χ ήρθαν <span class="muted small">(σήματα)</span></th><th class="num">1€ σε όλα</th><th class="num">Σύνολο ως τότε</th></tr></thead><tbody>${rows}</tbody></table>
+    <details class="fold-sec"><summary>Τι σημαίνει ο πίνακας</summary>
+    <p class="muted small">Κάθε εβδομάδα (Παρασκευή–Δευτέρα) μένει ξεχωριστή. Η πρώτη γραμμή είναι τα σήματα, από κάτω τα «παρά λίγο» και το 🏆 Top 10 της Παρασκευής. «1€ σε όλα» = 1€ στο Χ σε κάθε σήμα με την απόδοση του κλειδώματος. Η κάθετη γραμμή στη μπάρα είναι το νεκρό σημείο: πάνω από αυτήν η εβδομάδα βγαίνει κερδισμένη.</p>
     ${tally}${ci}
-    <p class="muted small">Με ~15 ματς την εβδομάδα, το ποσοστό μιας εβδομάδας ανεβοκατεβαίνει φυσιολογικά πολύ (από ~15% έως ~50%) ακόμη κι αν το μοντέλο μένει ίδιο. Η απόφαση κρίνεται από τη στήλη «Σύνολο» μετά από αρκετές εβδομάδες, όχι από μία.</p>`;
+    <p class="muted small">Με ~15 ματς την εβδομάδα, το ποσοστό μιας εβδομάδας ανεβοκατεβαίνει φυσιολογικά πολύ (από ~15% έως ~50%). Κρίνεται από τη στήλη «Σύνολο» μετά από αρκετές εβδομάδες.</p></details>`;
 }
 
 function renderHits() {
@@ -1282,17 +1285,17 @@ function renderHits() {
     const tw = topOf.get(w.week);
     const topBlock = tw?.picks.length ? `<h4 class="near-h">🏆 Top 10 της Παρασκευής <span class="muted small">${tw.settled ? `${tw.hits}/${tw.settled} Χ` : `${tw.pending} εκκρεμούν`} · σήματα και μη</span></h4><ul class="paper-picks">${tw.picks.map(pickLi).join('')}</ul>` : '';
     const nearBlock = nw?.picks.length ? `<h4 class="near-h">Παρά λίγο <span class="muted small">(δεν ήταν σήματα: κόπηκαν σε ένα μόνο κριτήριο)</span></h4><ul class="paper-picks">${nw.picks.map(pickLi).join('')}</ul>` : '';
-    return `<details class="jgroup paper-week" ${i === 0 ? 'open' : ''}><summary><h3>${esc(weekLabel(w.week))}</h3><span class="small pw-sum">${head}</span></summary>
+    return `<details class="jgroup paper-week"><summary><h3>${esc(weekLabel(w.week))}</h3><span class="small pw-sum">${head}</span></summary>
       ${drawsLine}<ul class="paper-picks">${w.picks.map(pickLi).join('') || '<li class="muted small">Δεν υπήρχε κανένα σήμα τη στιγμή του κλειδώματος.</li>'}</ul>${nearBlock}${topBlock}</details>`;
   };
   // Σήματα vs Παρά λίγο: ίδιος τρόπος μέτρησης, για να φαίνεται αν τα κριτήρια κόβουν Χ που έρχονται
   const cmpRow = (label, t) => `<tr><td>${label}</td><td><b>${esc(rateTxt(t))}</b></td><td>${vs(t)}</td><td class="num">${t.settled ? `<b class="${t.net > 0 ? 'lv-pass' : t.net < 0 ? 'lv-fail' : ''}">${eurS(t.net)}</b>` : '—'}</td></tr>`;
   const critRows = nst.crits.map((c) => cmpRow(`κόπηκε: ${esc(CRIT_LABEL[c.crit] || c.crit)}`, c)).join('');
-  const nearCmp = nst.weeks.some((w) => w.picks.length) ? `<h3 class="wk-title">Σήματα vs Παρά λίγο</h3>
+  const nearCmp = nst.weeks.some((w) => w.picks.length) ? `<details class="fold-sec"><summary class="wk-title">Σήματα vs Παρά λίγο</summary>
       <p class="muted small">«Παρά λίγο» = ματς που δεν ήταν σήμα επειδή κόπηκαν σε <b>ένα μόνο</b> κριτήριο. Κλειδώνουν την Παρασκευή μαζί με τα σήματα και μετράνε χωριστά, ώστε να φαίνεται αν κάποιο κριτήριο κόβει Χ που τελικά έρχονται.</p>
       <table class="hits-tbl"><thead><tr><th></th><th>Χ ήρθαν</th><th></th><th class="num">1€ σε όλα</th></tr></thead><tbody>
       ${cmpRow('Σήματα', st)}${cmpRow('Παρά λίγο', nst)}${critRows}</tbody></table>
-      ${nst.settled && nst.settled < 100 ? `<p class="muted small">Με ${nst.settled} «παρά λίγο» ματς η σύγκριση είναι ακόμη κυρίως τύχη.</p>` : ''}` : '';
+      ${nst.settled && nst.settled < 100 ? `<p class="muted small">Με ${nst.settled} «παρά λίγο» ματς η σύγκριση είναι ακόμη κυρίως τύχη.</p>` : ''}</details>` : '';
   const local = [...st.weeks, ...nst.weeks, ...tst.weeks].some((w) => w.picks.some((p) => p.local));
   // Με μια ματιά: 3 γραμμές (όσα έπαιξες, Top 10 Παρασκευής, όλα όσα προτάθηκαν)
   const mine = journalRows().filter((r) => r.bet.pick === 'X' && (r.status === 'won' || r.status === 'lost'));
@@ -1305,7 +1308,7 @@ function renderHits() {
       ${glRow('🏆 Top 10', 'τα 10 πιθανότερα Χ της Παρασκευής', tst)}
       ${glRow('Σήματα + Παρά λίγο', 'όλα όσα προτάθηκαν', sum(st, nst))}</tbody></table>`;
   return `<section class="summary hits"><h2>Πόσα Χ ήρθαν</h2>
-      <p class="muted small">Όλα τα σήματα που κλείδωσαν την Παρασκευή, με τη σειρά κατάταξης, είτε τα έπαιξες είτε όχι (🎟 = το έπαιξες). Τα σκορ έρχονται μόνα τους από το ESPN λίγο μετά τη λήξη και επιβεβαιώνονται από το football-data.co.uk. Όταν κλείσει το Σ/Κ έρχεται και σύνοψη στο κινητό.</p>
+      <p class="muted small">Ό,τι κλείδωσε την Παρασκευή, είτε το έπαιξες είτε όχι (🎟 = το έπαιξες). Τα σκορ μπαίνουν μόνα τους.</p>
       ${glance}
       <h3 class="wk-title">Σήματα</h3>
       <div class="kpis">
@@ -1314,11 +1317,11 @@ function renderHits() {
         ${kpi('Η αγορά περίμενε', st.settled ? fmtPct(st.expRate) : '—')}
         ${kpi('Εκκρεμούν', `${st.pending}`)}
       </div>
-      ${renderWeekly(st, nst)}
+      ${renderWeekly(st, nst, tst)}
       ${nearCmp}
-      ${st.settled ? `<div class="hits-tables"><table class="hits-tbl"><caption class="small muted">Ανά θέση κατάταξης</caption>${bandRows}</table>
+      ${st.settled ? `<details class="fold-sec"><summary class="wk-title">Ανά θέση και πρωτάθλημα</summary><div class="hits-tables"><table class="hits-tbl"><caption class="small muted">Ανά θέση κατάταξης</caption>${bandRows}</table>
         <table class="hits-tbl"><caption class="small muted">Ανά πρωτάθλημα</caption>${lgRows}</table></div>
-        ${st.settled < 100 ? `<p class="muted small">Με ${st.settled} ματς η διαφορά από την αγορά είναι κυρίως τύχη. Θέλει 150+ για συμπέρασμα.</p>` : ''}` : ''}
+        ${st.settled < 100 ? `<p class="muted small">Με ${st.settled} ματς η διαφορά από την αγορά είναι κυρίως τύχη. Θέλει 150+ για συμπέρασμα.</p>` : ''}</details>` : ''}
       ${st.weeks.map(weekRow).join('')}
       ${local ? '<p class="muted small">Περιλαμβάνει δικές σου δηλώσεις σκορ (μόνο σε αυτό το κινητό). Το επίσημο σκορ τις αντικαθιστά όταν έρθει.</p>' : ''}
       <p class="muted small">Λάθος ή αργεί κάποιο σκορ; Πάτα «✎ Δήλωσε σκορ», ή πέρασέ το για όλους στο <a href="${esc(PAPER_EDIT_URL)}" target="_blank" rel="noopener">paper.json</a> ως <code>"result": {"hg": 1, "ag": 1, "source": "χρήστης"}</code>.</p>
