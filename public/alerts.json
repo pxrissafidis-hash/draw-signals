@@ -1,6 +1,6 @@
 {
- "updatedAt": "2026-12-15T11:47:10.564Z",
- "push": "sent",
+ "updatedAt": "2026-12-15T16:10:08.991Z",
+ "push": "none",
  "topicSet": true,
  "state": {
   "SP1|Sevilla|Santander|2026-12-19": {
@@ -68,10 +68,10 @@
   },
   "SP1|Getafe|Levante|2026-12-20": {
    "signal": "STRONG",
-   "best": 3.2,
+   "best": 3.15,
    "book": "DraftKings",
    "kickoff": "2026-12-20T17:30:00.000Z",
-   "score": 0.3124860619381077,
+   "score": 0.31252734785131986,
    "sentSignal": "STRONG",
    "sentBest": 3.35
   },
@@ -356,7 +356,7 @@
   },
   "I2|Benevento|Pisa|2026-12-19": {
    "signal": "NONE",
-   "best": 3.35,
+   "best": 3.3,
    "book": "DraftKings",
    "kickoff": "2026-12-19T14:00:00.000Z",
    "score": null,
@@ -536,7 +536,7 @@
   },
   "SC1|Dunfermline|Morton|2026-12-15": {
    "signal": "NONE",
-   "best": 5.75,
+   "best": 6,
    "book": "DraftKings",
    "kickoff": "2026-12-15T19:45:00.000Z",
    "score": null,
