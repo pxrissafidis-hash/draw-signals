@@ -2,7 +2,7 @@ import { migrateBet, outcomeOf, betProfit, journalStats, groupStats, weekOf, wee
 import { paperStats, weekendWindow, freezeTime, hitStats, weeklyHistory } from './paper.js';
 import { kellyGate, kellyStakes, betEdge, KELLY_DEFAULTS } from './kelly.js';
 import { weekendDist, lossProb, longestStreak, simulate } from './variance.js';
-import { allocate, summary as stakeSummary, rankMatches, compareN, rateAt } from './stake.js';
+import { allocate, summary as stakeSummary, rankMatches, compareN, rateAt, topX } from './stake.js';
 import { CRIT_BY_KEY, critFromOdds, critSnapshot, analyzeAll, rangeLabel, ratingCrit } from './criteria.js';
 import { XG_LINKS } from './xg-leagues.js';
 import { liveTargets, applyLive, espnScoreboardUrl, parseScoreboard, matchEspn } from './espn.js';
@@ -191,7 +191,7 @@ function render() {
   renderStatus(d);
   if (!d || !d.leagues?.length) {
     $('#summary').innerHTML = '<div class="empty">Δεν υπάρχουν ακόμα δεδομένα. Πάτησε «Ανανέωση» όταν έχεις σύνδεση.</div>';
-    $('#leagues').innerHTML = ''; $('#finished').innerHTML = '';
+    $('#leagues').innerHTML = ''; $('#finished').innerHTML = ''; $('#top10').innerHTML = '';
     state.pickable = []; renderStake();
     return;
   }
@@ -229,6 +229,7 @@ function render() {
   }
   const ranks = signalRanking();
   for (const x of all) { const r = ranks.get(x.key); if (r) { x.rank = r.rank; x.prio = r.prio; } }
+  renderTop10();
   renderSummary(all);
   renderUpcomingNote(d, all, now);
   renderLeagues(all);
@@ -308,6 +309,34 @@ function renderChips() {
   const items = [{ code: 'ALL', name: 'Όλα' }, ...leagues];
   $('#league-chips').innerHTML = items.map((l) => `<button class="chip ${state.league === l.code ? 'on' : ''}" data-league="${esc(l.code)}">${l.flag ? esc(l.flag) + ' ' : ''}${esc(l.name)}</button>`).join('');
 }
+
+// ---------- Top 10 Χ: μία λίστα, όλοι οι αγώνες (σήμα ή όχι), από το πιο πιθανό Χ ----------
+const TOP_X = 10;
+const cardId = (code, home, away) => `m-${code}-${slug(home)}-${slug(away)}`;
+function renderTop10() {
+  const pool = (state.pickable || []).filter((m) => state.league === 'ALL' || m.league === state.league)
+    .map((m) => ({ ...m, odds: stakeOdds(m) }));
+  const top = topX(pool, state.criteria?.leagues?.ALL?.crit, Date.now(), TOP_X);
+  const where = state.league === 'ALL' ? 'όλα τα πρωταθλήματα που βλέπεις' : (state.data.leagues.find((l) => l.code === state.league)?.name || '');
+  const tag = (m) => (m.signal === 'FULL' || m.signal === 'STRONG' ? `<span class="badge ${m.signal}">${SIGNAL_LABEL[m.signal]}</span>` : m.near ? '<span class="badge NEAR">ΠΑΡΑ ΛΙΓΟ</span>' : '');
+  const pct1 = (x) => `${(x * 100).toFixed(1).replace('.', ',')}%`;
+  const row = (m) => `<li><a href="#${cardId(m.league, m.home, m.away)}" data-top="${esc(m.league)}">
+      <span class="top-no">${m.rank}</span>
+      <span class="top-main"><span class="teams">${esc(m.home)} – ${esc(m.away)}</span>
+        <span class="muted small">${esc(m.flag || '')} ${esc(m.leagueName || '')} · ${esc(fmtKick(m.kickoff, m.hasTime))}${m.odds > 1 ? ` · @${esc(fmtNum(m.odds))}` : ''} ${tag(m)}</span></span>
+      <span class="top-pct">${pct1(m.prio.score)}</span></a></li>`;
+  $('#top10').innerHTML = `<h2>🏆 Top ${TOP_X} Χ <span class="muted small">${esc(state.range === 'week' ? '7 ημέρες' : 'Σαββατοκύριακο')}</span></h2>
+    ${top.length ? `<ol class="top-list">${top.map(row).join('')}</ol>
+    <p class="muted small">Από το πιο πιθανό Χ στο λιγότερο, ανάμεσα σε όλους τους αγώνες (${esc(where)}) που δεν έχουν ξεκινήσει, είτε είναι σήμα είτε όχι. Το ποσοστό λέει πόσο συχνά ήρθε Χ σε παρόμοιους αγώνες των τελευταίων σεζόν. Αγώνες χωρίς απόδοση Χ δεν μπαίνουν ακόμη.</p>`
+    : '<p class="muted small">Κανένας αγώνας με απόδοση Χ που δεν έχει ξεκινήσει σε αυτή την περίοδο.</p>'}`;
+}
+$('#top10').addEventListener('click', (e) => {
+  const a = e.target.closest('[data-top]'); if (!a) return;
+  const id = a.getAttribute('href').slice(1);
+  if (!document.getElementById(id) && state.onlySignals) { state.onlySignals = false; store.set('ds.onlySignals', false); render(); }
+  const el = document.getElementById(id);
+  if (el) { e.preventDefault(); el.scrollIntoView({ block: 'start', behavior: 'smooth' }); if (el.tagName === 'DETAILS') el.open = true; }
+});
 
 const nearLine = (x) => `<li><a href="#${x.id}"><span class="badge NEAR">ΠΑΡΑ ΛΙΓΟ · κόπηκε: ${esc(CRIT_LABEL[x.ev.near])}</span><span class="teams">${esc(x.f.home)} – ${esc(x.f.away)}</span><span class="muted small">${esc(x.league.name)} · ${esc(fmtKick(x.f.kickoff, x.f.hasTime))}</span></a></li>`;
 const SIG_SORTS = [['x', 'Πιο πιθανό Χ'], ['tier', 'FULL πρώτα'], ['time', 'Ώρα αγώνα']];

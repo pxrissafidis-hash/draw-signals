@@ -397,3 +397,16 @@ code { font-size: 12px; background: var(--surface-2); padding: 1px 4px; border-r
 /* Παρά λίγο μέσα στο «Πόσα Χ ήρθαν» */
 .near-wk { color: var(--near); }
 .near-h { font-size: 13px; margin: 10px 0 4px; color: var(--near); }
+
+/* Top 10 Χ */
+.top10 { margin-bottom: 12px; border-color: var(--top3); }
+.top-list { list-style: none; margin: 8px 0 0; padding: 0; }
+.top-list li { margin: 0; border-top: 1px solid var(--border); }
+.top-list li:first-child { border-top: 0; }
+.top-list a { display: flex; align-items: center; gap: 10px; padding: 9px 2px; min-height: 44px; flex-wrap: nowrap; }
+.top-no { flex: 0 0 28px; height: 28px; border-radius: 50%; display: grid; place-items: center; font-weight: 700; font-size: 14px; background: var(--surface-2); color: var(--text); }
+.top-list li:nth-child(-n+3) .top-no { background: var(--rank-bg); color: var(--rank); }
+.top-main { flex: 1; min-width: 0; display: flex; flex-direction: column; gap: 2px; }
+.top-main .teams { font-weight: 600; overflow-wrap: anywhere; }
+.top-main .badge { font-size: 10px; padding: 1px 6px; vertical-align: middle; }
+.top-pct { flex: 0 0 auto; font-weight: 700; font-variant-numeric: tabular-nums; color: var(--accent); }

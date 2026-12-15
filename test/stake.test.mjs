@@ -109,3 +109,18 @@ test('χωρίς πιθανότητα (null) δεν βγαίνουν πιθαν�
   const s = summary([{ odds: 3, p: 0.3 }, { odds: 3.2, p: null }], [10, 10]);
   assert.equal(s.pProfit, null); assert.equal(s.expected, null);
 });
+
+test('topX: 10 πιθανότερα Χ από όλους τους αγώνες, όχι όσοι ξεκίνησαν ή δεν έχουν απόδοση', async () => {
+  const { topX } = await import('../public/stake.js');
+  const now = Date.parse('2026-12-19T10:00:00Z');
+  const ms = Array.from({ length: 14 }, (_, i) => ({ key: `k${i}`, kickoff: '2026-12-20T15:00:00Z', signal: i % 3 ? 'NONE' : 'FULL', crit: { px: 0.2 + i * 0.01 }, odds: 3 }));
+  ms.push({ key: 'started', kickoff: '2026-12-19T09:00:00Z', crit: { px: 0.5 }, odds: 2 });
+  ms.push({ key: 'noodds', kickoff: '2026-12-20T15:00:00Z', crit: null, pMkt: null });
+  const top = topX(ms, null, now);
+  assert.equal(top.length, 10);
+  assert.deepEqual(top.map((m) => m.key).slice(0, 3), ['k13', 'k12', 'k11']);
+  assert.equal(top[0].rank, 1);
+  assert.ok(top.every((m) => m.key !== 'started' && m.key !== 'noodds'));
+  assert.ok(top.some((m) => m.signal === 'NONE')); // και αγώνες χωρίς σήμα
+  assert.equal(topX(ms, null, now, 3).length, 3);
+});
