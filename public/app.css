@@ -409,4 +409,8 @@ code { font-size: 12px; background: var(--surface-2); padding: 1px 4px; border-r
 .top-main { flex: 1; min-width: 0; display: flex; flex-direction: column; gap: 2px; }
 .top-main .teams { font-weight: 600; overflow-wrap: anywhere; }
 .top-main .badge { font-size: 10px; padding: 1px 6px; vertical-align: middle; }
+.top-move { font-size: 12px; color: var(--text-muted); font-variant-numeric: tabular-nums; }
+.top-move.notable { font-weight: 700; }
+.top-move.notable.down { color: var(--move-down); }
+.top-move.notable.up { color: var(--move-up); }
 .top-pct { flex: 0 0 auto; font-weight: 700; font-variant-numeric: tabular-nums; color: var(--accent); }

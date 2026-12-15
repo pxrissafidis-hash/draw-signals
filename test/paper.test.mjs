@@ -230,3 +230,19 @@ test('Top 10: όλοι οι αγώνες (σήμα ή όχι), κλειδώνε�
   const st = hitStats(p.weeks, { list: 'top' });
   assert.equal(st.hits, 1); assert.equal(st.settled, 1);
 });
+
+import { oddsMove } from '../public/paper.js';
+test('oddsMove: Παρασκευή → τώρα', () => {
+  const paper = { weeks: [
+    { week: 'a', frozenAt: '2026-12-04T15:00:00Z', picks: [], top: [{ key: 'K1', odds: 3.4 }] },
+    { week: 'b', frozenAt: '2026-12-11T15:00:00Z', picks: [{ key: 'K1', odds: 3.0 }], top: [{ key: 'K2', odds: 3.2 }] },
+  ] };
+  const a = oddsMove(paper, 'K1', 2.85);
+  assert.equal(a.from, 3.0); assert.equal(a.dir, 'down'); assert.equal(a.notable, true); assert.equal(a.frozenAt, '2026-12-11T15:00:00Z');
+  const b = oddsMove(paper, 'K2', 3.25);
+  assert.equal(b.dir, 'up'); assert.equal(b.notable, false);
+  assert.equal(oddsMove(paper, 'K2', 3.2).dir, 'same');
+  assert.equal(oddsMove(paper, 'K9', 3), null);
+  assert.equal(oddsMove(paper, 'K1', null), null);
+  assert.equal(oddsMove(null, 'K1', 3), null);
+});

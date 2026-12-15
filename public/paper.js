@@ -72,6 +72,26 @@ export function topCandidates(data, critTable, now, win = weekendWindow(now), n 
   return paperCandidates(data, critTable, now, win, { all: true }).filter((m) => m.score != null).slice(0, n);
 }
 
+/** Αλλαγή μεγαλύτερη από αυτή (σε %) θεωρείται «αισθητή» και τονίζεται. */
+export const MOVE_NOTABLE = 0.05;
+
+/**
+ * Πόσο άλλαξε η απόδοση Χ από το κλείδωμα της Παρασκευής ως τώρα, για έναν αγώνα (key).
+ * Ψάχνει στις κλειδωμένες λίστες (Top 10, σήματα, «Παρά λίγο»), από την πιο πρόσφατη εβδομάδα.
+ * Επιστρέφει { from, to, pct, dir: 'up'|'down'|'same', notable, frozenAt } ή null.
+ */
+export function oddsMove(paper, key, nowOdds, notable = MOVE_NOTABLE) {
+  if (!(nowOdds > 1) || !key) return null;
+  for (const w of [...(paper?.weeks || [])].reverse()) {
+    const p = weekItems(w).find((x) => x.key === key && x.odds > 1);
+    if (!p) continue;
+    const pct = nowOdds / p.odds - 1;
+    const dir = Math.abs(nowOdds - p.odds) < 0.005 ? 'same' : pct > 0 ? 'up' : 'down';
+    return { from: p.odds, to: nowOdds, pct, dir, notable: dir !== 'same' && Math.abs(pct) >= notable - 1e-9, frozenAt: w.frozenAt };
+  }
+  return null;
+}
+
 /** Όλα τα ματς μιας εβδομάδας που παρακολουθούμε: σήματα + «Παρ' ολίγον» + Top 10. */
 export const weekItems = (w) => [...(w?.picks || []), ...(w?.near || []), ...(w?.top || [])];
 

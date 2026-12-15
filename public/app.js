@@ -1,5 +1,5 @@
 import { migrateBet, outcomeOf, betProfit, journalStats, groupStats, weekOf, weekLabel, validateBet, mergeBets, newId, parseNum, PICKS, STATUS_LABEL, betClv, clvStats } from './journal.js';
-import { paperStats, weekendWindow, freezeTime, hitStats, weeklyHistory } from './paper.js';
+import { paperStats, weekendWindow, freezeTime, hitStats, weeklyHistory, oddsMove, MOVE_NOTABLE } from './paper.js';
 import { kellyGate, kellyStakes, betEdge, KELLY_DEFAULTS } from './kelly.js';
 import { weekendDist, lossProb, longestStreak, simulate } from './variance.js';
 import { allocate, summary as stakeSummary, rankMatches, compareN, rateAt, topX } from './stake.js';
@@ -313,9 +313,17 @@ function renderChips() {
 // ---------- Top 10 Χ: μία λίστα, όλοι οι αγώνες (σήμα ή όχι), από το πιο πιθανό Χ ----------
 const TOP_X = 10;
 const cardId = (code, home, away) => `m-${code}-${slug(home)}-${slug(away)}`;
+const MOVE_ICON = { up: '▲', down: '▼', same: '=' };
+/** «Παρασκευή @3,00 → τώρα @2,85 ▼5%»: η απόδοση Χ (μέσος όρος αγοράς) από το κλείδωμα της Παρασκευής ως την τελευταία ενημέρωση. */
+function moveLine(m) {
+  const mv = oddsMove(state.paper, m.key, m.mkt);
+  if (!mv) return '';
+  const pc = mv.dir === 'same' ? 'ίδια' : `${MOVE_ICON[mv.dir]}${Math.round(Math.abs(mv.pct) * 100)}%`;
+  return `<span class="top-move ${mv.dir}${mv.notable ? ' notable' : ''}">Παρ. @${esc(fmtNum(mv.from))} → τώρα @${esc(fmtNum(mv.to))} · ${pc}</span>`;
+}
 function renderTop10() {
   const pool = (state.pickable || []).filter((m) => state.league === 'ALL' || m.league === state.league)
-    .map((m) => ({ ...m, odds: stakeOdds(m) }));
+    .map((m) => ({ ...m, mkt: m.odds, odds: stakeOdds(m) }));
   const top = topX(pool, state.criteria?.leagues?.ALL?.crit, Date.now(), TOP_X);
   const where = state.league === 'ALL' ? 'όλα τα πρωταθλήματα που βλέπεις' : (state.data.leagues.find((l) => l.code === state.league)?.name || '');
   const tag = (m) => (m.signal === 'FULL' || m.signal === 'STRONG' ? `<span class="badge ${m.signal}">${SIGNAL_LABEL[m.signal]}</span>` : m.near ? '<span class="badge NEAR">ΠΑΡΑ ΛΙΓΟ</span>' : '');
@@ -323,11 +331,13 @@ function renderTop10() {
   const row = (m) => `<li><a href="#${cardId(m.league, m.home, m.away)}" data-top="${esc(m.league)}">
       <span class="top-no">${m.rank}</span>
       <span class="top-main"><span class="teams">${esc(m.home)} – ${esc(m.away)}</span>
-        <span class="muted small">${esc(m.flag || '')} ${esc(m.leagueName || '')} · ${esc(fmtKick(m.kickoff, m.hasTime))}${m.odds > 1 ? ` · @${esc(fmtNum(m.odds))}` : ''} ${tag(m)}</span></span>
+        <span class="muted small">${esc(m.flag || '')} ${esc(m.leagueName || '')} · ${esc(fmtKick(m.kickoff, m.hasTime))}${m.odds > 1 ? ` · @${esc(fmtNum(m.odds))}` : ''} ${tag(m)}</span>
+        ${moveLine(m)}</span>
       <span class="top-pct">${pct1(m.prio.score)}</span></a></li>`;
   $('#top10').innerHTML = `<h2>🏆 Top ${TOP_X} Χ <span class="muted small">${esc(state.range === 'week' ? '7 ημέρες' : 'Σαββατοκύριακο')}</span></h2>
     ${top.length ? `<ol class="top-list">${top.map(row).join('')}</ol>
-    <p class="muted small">Από το πιο πιθανό Χ στο λιγότερο, ανάμεσα σε όλους τους αγώνες (${esc(where)}) που δεν έχουν ξεκινήσει, είτε είναι σήμα είτε όχι. Το ποσοστό λέει πόσο συχνά ήρθε Χ σε παρόμοιους αγώνες των τελευταίων σεζόν. Αγώνες χωρίς απόδοση Χ δεν μπαίνουν ακόμη.</p>`
+    <p class="muted small">Από το πιο πιθανό Χ στο λιγότερο, ανάμεσα σε όλους τους αγώνες (${esc(where)}) που δεν έχουν ξεκινήσει, είτε είναι σήμα είτε όχι. Το ποσοστό λέει πόσο συχνά ήρθε Χ σε παρόμοιους αγώνες των τελευταίων σεζόν. Αγώνες χωρίς απόδοση Χ δεν μπαίνουν ακόμη.</p>
+    ${top.some((m) => oddsMove(state.paper, m.key, m.mkt)) ? `<p class="muted small">«Παρ. → τώρα»: η απόδοση Χ (μέσος όρος αγοράς) όταν κλείδωσε η λίστα την Παρασκευή και στην τελευταία ενημέρωση (${esc(fmtStamp(state.data.generatedAt))}). ▼ = η απόδοση έπεσε, η αγορά βλέπει το Χ πιο πιθανό. ▲ = ανέβηκε, το βλέπει λιγότερο πιθανό. Με έντονο όσα άλλαξαν ${Math.round(MOVE_NOTABLE * 100)}% ή περισσότερο. Σάββατο και Κυριακή οι αποδόσεις ενημερώνονται περίπου ανά 2 ώρες· άνοιξε το app ή πάτα «Ανανέωση» λίγο πριν τη σέντρα.</p>` : ''}`
     : '<p class="muted small">Κανένας αγώνας με απόδοση Χ που δεν έχει ξεκινήσει σε αυτή την περίοδο.</p>'}`;
 }
 $('#top10').addEventListener('click', (e) => {
