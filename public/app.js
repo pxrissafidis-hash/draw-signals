@@ -1247,7 +1247,9 @@ function renderHits() {
   const played = new Set(state.bets.filter((b) => b.key).map((b) => b.key));
   const st = hitStats(pp.weeks, { manual: state.manual, played });
   const nst = hitStats(pp.weeks, { manual: state.manual, played, list: 'near' });
+  const tst = hitStats(pp.weeks, { manual: state.manual, played, list: 'top' });
   const nearOf = new Map(nst.weeks.map((w) => [w.week, w]));
+  const topOf = new Map(tst.weeks.map((w) => [w.week, w]));
   const vs = (t) => (t.settled ? `<span class="muted">αγορά ${fmtPct(t.expRate)}</span>` : '');
   const bandRows = st.bands.map((b) => `<tr><td>${esc(b.label)}</td><td><b>${esc(rateTxt(b))}</b></td><td>${vs(b)}</td></tr>`).join('');
   const lgRows = st.leagues.map((l) => `<tr><td>${esc(l.flag || '')} ${esc(l.leagueName || l.league)}</td><td><b>${esc(rateTxt(l))}</b></td><td>${vs(l)}</td></tr>`).join('');
@@ -1264,11 +1266,14 @@ function renderHits() {
   const weekRow = (w, i) => {
     const nw = nearOf.get(w.week);
     const head = (w.picks.length ? (w.settled ? `<b>${w.hits}/${w.settled} Χ</b>${w.pending ? ` · ${w.pending} εκκρεμούν` : ''}` : `${w.pending} ματς, εκκρεμούν`) : 'κανένα σήμα')
-      + (nw?.picks.length ? ` · <span class="near-wk">παρά λίγο ${nw.settled ? `${nw.hits}/${nw.settled}` : `${nw.pending} εκκρεμούν`}</span>` : '');
+      + (nw?.picks.length ? ` · <span class="near-wk">παρά λίγο ${nw.settled ? `${nw.hits}/${nw.settled}` : `${nw.pending} εκκρεμούν`}</span>` : '')
+      + (topOf.get(w.week)?.settled ? ` · 🏆 ${topOf.get(w.week).hits}/${topOf.get(w.week).settled}` : '');
     const drawsLine = w.draws.length ? `<p class="small hits-line">✓ Ήρθαν Χ: ${w.draws.map((p) => `<b>#${p.rank}</b> ${esc(p.home)} – ${esc(p.away)}`).join(' · ')}</p>` : w.settled ? '<p class="small muted hits-line">Κανένα Χ ακόμη.</p>' : '';
+    const tw = topOf.get(w.week);
+    const topBlock = tw?.picks.length ? `<h4 class="near-h">🏆 Top 10 της Παρασκευής <span class="muted small">${tw.settled ? `${tw.hits}/${tw.settled} Χ` : `${tw.pending} εκκρεμούν`} · σήματα και μη</span></h4><ul class="paper-picks">${tw.picks.map(pickLi).join('')}</ul>` : '';
     const nearBlock = nw?.picks.length ? `<h4 class="near-h">Παρά λίγο <span class="muted small">(δεν ήταν σήματα: κόπηκαν σε ένα μόνο κριτήριο)</span></h4><ul class="paper-picks">${nw.picks.map(pickLi).join('')}</ul>` : '';
     return `<details class="jgroup paper-week" ${i === 0 ? 'open' : ''}><summary><h3>${esc(weekLabel(w.week))}</h3><span class="small pw-sum">${head}</span></summary>
-      ${drawsLine}<ul class="paper-picks">${w.picks.map(pickLi).join('') || '<li class="muted small">Δεν υπήρχε κανένα σήμα τη στιγμή του κλειδώματος.</li>'}</ul>${nearBlock}</details>`;
+      ${drawsLine}<ul class="paper-picks">${w.picks.map(pickLi).join('') || '<li class="muted small">Δεν υπήρχε κανένα σήμα τη στιγμή του κλειδώματος.</li>'}</ul>${nearBlock}${topBlock}</details>`;
   };
   // Σήματα vs Παρά λίγο: ίδιος τρόπος μέτρησης, για να φαίνεται αν τα κριτήρια κόβουν Χ που έρχονται
   const cmpRow = (label, t) => `<tr><td>${label}</td><td><b>${esc(rateTxt(t))}</b></td><td>${vs(t)}</td><td class="num">${t.settled ? `<b class="${t.net > 0 ? 'lv-pass' : t.net < 0 ? 'lv-fail' : ''}">${eurS(t.net)}</b>` : '—'}</td></tr>`;
@@ -1278,9 +1283,21 @@ function renderHits() {
       <table class="hits-tbl"><thead><tr><th></th><th>Χ ήρθαν</th><th></th><th class="num">1€ σε όλα</th></tr></thead><tbody>
       ${cmpRow('Σήματα', st)}${cmpRow('Παρά λίγο', nst)}${critRows}</tbody></table>
       ${nst.settled && nst.settled < 100 ? `<p class="muted small">Με ${nst.settled} «παρά λίγο» ματς η σύγκριση είναι ακόμη κυρίως τύχη.</p>` : ''}` : '';
-  const local = [...st.weeks, ...nst.weeks].some((w) => w.picks.some((p) => p.local));
+  const local = [...st.weeks, ...nst.weeks, ...tst.weeks].some((w) => w.picks.some((p) => p.local));
+  // Με μια ματιά: 3 γραμμές (όσα έπαιξες, Top 10 Παρασκευής, όλα όσα προτάθηκαν)
+  const mine = journalRows().filter((r) => r.bet.pick === 'X' && (r.status === 'won' || r.status === 'lost'));
+  const mineT = { hits: mine.filter((r) => r.status === 'won').length, settled: mine.length };
+  mineT.rate = mineT.settled ? mineT.hits / mineT.settled : null;
+  const sum = (a, b) => { const hits = a.hits + b.hits, settled = a.settled + b.settled; return { hits, settled, rate: settled ? hits / settled : null }; };
+  const glRow = (label, note, t) => `<tr><td>${label}<div class="muted small">${note}</div></td><td class="num"><b>${esc(rateTxt(t))}</b></td></tr>`;
+  const glance = `<table class="hits-tbl glance"><thead><tr><th></th><th class="num">Χ ήρθαν</th></tr></thead><tbody>
+      ${glRow('🎟 Όσα έπαιξες', 'Χ στο Ημερολόγιο', mineT)}
+      ${glRow('🏆 Top 10', 'τα 10 πιθανότερα Χ της Παρασκευής', tst)}
+      ${glRow('Σήματα + Παρά λίγο', 'όλα όσα προτάθηκαν', sum(st, nst))}</tbody></table>`;
   return `<section class="summary hits"><h2>Πόσα Χ ήρθαν</h2>
       <p class="muted small">Όλα τα σήματα που κλείδωσαν την Παρασκευή, με τη σειρά κατάταξης, είτε τα έπαιξες είτε όχι (🎟 = το έπαιξες). Τα σκορ έρχονται μόνα τους από το ESPN λίγο μετά τη λήξη και επιβεβαιώνονται από το football-data.co.uk. Όταν κλείσει το Σ/Κ έρχεται και σύνοψη στο κινητό.</p>
+      ${glance}
+      <h3 class="wk-title">Σήματα</h3>
       <div class="kpis">
         ${kpi('Χ ήρθαν', st.settled ? `${st.hits}/${st.settled}` : '—')}
         ${kpi('Ποσοστό', st.settled ? fmtPct(st.rate) : '—', st.settled ? (st.rate >= st.expRate ? 'lv-pass' : 'lv-fail') : '')}

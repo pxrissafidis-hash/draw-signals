@@ -39,7 +39,7 @@ export const freezeTime = (fri) => Date.parse(`${fri}T${String(FREEZE_HOUR_UTC).
  * Υποψήφιοι όπως στην «Κατανομή»: FULL/STRONG με προεπιλεγμένα όρια, απόδοση Χ, μέσα στο παράθυρο,
  * που δεν έχουν ξεκινήσει. Ταξινομημένοι με την ίδια σειρά προτεραιότητας (rankMatches).
  */
-export function paperCandidates(data, critTable, now, win = weekendWindow(now), { near = false } = {}) {
+export function paperCandidates(data, critTable, now, win = weekendWindow(now), { near = false, all = false } = {}) {
   const nowMs = +new Date(now);
   const list = [];
   for (const L of data?.leagues || []) {
@@ -53,7 +53,8 @@ export function paperCandidates(data, critTable, now, win = weekendWindow(now), 
       const prior = (L.results || []).filter((r) => !r.kickoff || r.kickoff < f.kickoff);
       const ev = evaluateMatch(f, prior, leagueSettings(DEFAULT_SETTINGS, L.drawBase), L.prior);
       // near: «Παρ' ολίγον» = όχι σήμα, κόβεται σε ΕΝΑ μόνο κριτήριο (ίδιος ορισμός με το «ΠΑΡΑ ΛΙΓΟ» του app)
-      if (near ? !(ev.signal === 'NONE' && ev.near) : ev.signal !== 'FULL' && ev.signal !== 'STRONG') continue;
+      // all: όλοι οι αγώνες (για το «Top 10 Χ»)
+      if (!all && (near ? !(ev.signal === 'NONE' && ev.near) : ev.signal !== 'FULL' && ev.signal !== 'STRONG')) continue;
       list.push({
         key: matchKey(L.code, f.home, f.away, f.kickoff), league: L.code, leagueName: L.name, flag: L.flag,
         home: f.home, away: f.away, kickoff: f.kickoff, signal: ev.signal, ...(near ? { near: ev.near } : {}),
@@ -65,8 +66,14 @@ export function paperCandidates(data, critTable, now, win = weekendWindow(now), 
   return rankMatches(list, critTable).map(({ prio, crit, ...m }) => ({ ...m, score: prio?.score ?? null }));
 }
 
-/** Όλα τα ματς μιας εβδομάδας που παρακολουθούμε: σήματα + «Παρ' ολίγον». */
-export const weekItems = (w) => [...(w?.picks || []), ...(w?.near || [])];
+/** Τα TOP_N πιθανότερα Χ από ΟΛΟΥΣ τους αγώνες του Σ/Κ (σήμα ή όχι), όπως το «🏆 Top 10 Χ» του app. */
+export const TOP_N = 10;
+export function topCandidates(data, critTable, now, win = weekendWindow(now), n = TOP_N) {
+  return paperCandidates(data, critTable, now, win, { all: true }).filter((m) => m.score != null).slice(0, n);
+}
+
+/** Όλα τα ματς μιας εβδομάδας που παρακολουθούμε: σήματα + «Παρ' ολίγον» + Top 10. */
+export const weekItems = (w) => [...(w?.picks || []), ...(w?.near || []), ...(w?.top || [])];
 
 const sameDay = (a, b) => String(a || '').slice(0, 10) === String(b || '').slice(0, 10);
 
@@ -78,13 +85,14 @@ const sameDay = (a, b) => String(a || '').slice(0, 10) === String(b || '').slice
 export function updatePaper(prev, data, critTable, closing, now) {
   const nowMs = +new Date(now);
   const out = { rules: 'Προεπιλεγμένα όρια, όλα τα πρωταθλήματα, σειρά της «Κατανομής»', weeks: [], ...(prev || {}) };
-  out.weeks = (out.weeks || []).map((w) => ({ ...w, picks: w.picks.map((p) => ({ ...p })), ...(w.near ? { near: w.near.map((p) => ({ ...p })) } : {}) }));
+  out.weeks = (out.weeks || []).map((w) => ({ ...w, picks: w.picks.map((p) => ({ ...p })), ...(w.near ? { near: w.near.map((p) => ({ ...p })) } : {}), ...(w.top ? { top: w.top.map((p) => ({ ...p })) } : {}) }));
   const win = weekendWindow(now);
   let frozen = null;
   if (nowMs >= freezeTime(win.from) && !out.weeks.some((w) => w.week === win.week)) {
     const picks = paperCandidates(data, critTable, now, win);
     const near = paperCandidates(data, critTable, now, win, { near: true });
-    frozen = { week: win.week, from: win.from, to: win.to, frozenAt: new Date(nowMs).toISOString(), budget: PAPER_BUDGET, method: PAPER_METHOD, picks, near };
+    const top = topCandidates(data, critTable, now, win);
+    frozen = { week: win.week, from: win.from, to: win.to, frozenAt: new Date(nowMs).toISOString(), budget: PAPER_BUDGET, method: PAPER_METHOD, picks, near, top };
     out.weeks.push(frozen);
   }
   const resultsOf = new Map((data?.leagues || []).map((L) => [L.code, L.results || []]));
@@ -272,6 +280,8 @@ export function weekSummaryText(w, allWeeks = null) {
     const cut = (p) => ` (${CRIT_LABEL[p.near] || p.near})`;
     lines.push(`Παρ' ολίγον (όχι σήματα, κόπηκαν σε 1 κριτήριο): ${nr.hits}/${nr.settled} Χ (${Math.round(nr.rate * 100)}%).${nr.draws.length ? ` ✓ ${nr.draws.map((p) => `${p.home} – ${p.away}${sc(p)}${cut(p)}`).join(' · ')}` : ''}`);
   }
+  const [tp] = w.top?.length ? hitStats([w], { list: 'top' }).weeks : [];
+  if (tp?.settled) lines.push(`🏆 Top 10 της Παρασκευής: ${tp.hits}/${tp.settled} Χ (${Math.round(tp.rate * 100)}%).${tp.draws.length ? ` ✓ ${tp.draws.map((p) => `#${p.rank} ${p.home} – ${p.away}${sc(p)}`).join(' · ')}` : ''}`);
   if (allWeeks?.length > 1) {
     const upto = allWeeks.filter((x) => x.week <= w.week);
     const hist = weeklyHistory(hitStats(upto));
