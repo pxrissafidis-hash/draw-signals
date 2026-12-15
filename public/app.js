@@ -1247,7 +1247,7 @@ function renderWeekly(st, nst = null, tst = null) {
   const ci = h.ci && st.settled ? `<p class="muted small">Με ${st.settled} ματς, το πραγματικό ποσοστό του μοντέλου είναι πιθανότατα (95%) κάπου ανάμεσα σε ${fmtPct(h.ci.lo)} και ${fmtPct(h.ci.hi)}. Το διάστημα στενεύει όσο μαζεύονται εβδομάδες.</p>` : '';
   const tally = h.closedWeeks ? `<p class="small">Κλειστές εβδομάδες: <b>${h.closedWeeks}</b> · με κέρδος: <b>${h.aboveBreakEven}/${h.closedWeeks}</b>${h.closedWeeks > 1 ? ` · ποσοστό από ${fmtPct(h.minRate)} έως ${fmtPct(h.maxRate)}` : ''}</p>` : '';
   return `<h3 class="wk-title">Ιστορικό ανά εβδομάδα</h3>
-    <table class="hits-tbl wk-tbl"><thead><tr><th>Εβδομάδα</th><th>Χ ήρθαν <span class="muted small">(σήματα)</span></th><th class="num">1€ σε όλα</th><th class="num">Σύνολο ως τότε</th></tr></thead><tbody>${rows}</tbody></table>
+    <table class="hits-tbl wk-tbl"><thead><tr><th>Εβδομάδα</th><th>Χ ήρθαν</th><th class="num">1€ σε όλα</th><th class="num">Σύνολο</th></tr></thead><tbody>${rows}</tbody></table>
     <details class="fold-sec"><summary>Τι σημαίνει ο πίνακας</summary>
     <p class="muted small">Κάθε εβδομάδα (Παρασκευή–Δευτέρα) μένει ξεχωριστή. Η πρώτη γραμμή είναι τα σήματα, από κάτω τα «παρά λίγο» και το 🏆 Top 10 της Παρασκευής. «1€ σε όλα» = 1€ στο Χ σε κάθε σήμα με την απόδοση του κλειδώματος. Η κάθετη γραμμή στη μπάρα είναι το νεκρό σημείο: πάνω από αυτήν η εβδομάδα βγαίνει κερδισμένη.</p>
     ${tally}${ci}
