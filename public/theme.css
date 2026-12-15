@@ -26,6 +26,8 @@
   --rank: #ffffff;        /* αριθμός κατάταξης #1, #2… */
   --rank-bg: #0f766e;
   --top3: #0f766e;        /* περίγραμμα στα 3 πρώτα σήματα */
+  --move-down: #15803d;   /* απόδοση Χ έπεσε από την Παρασκευή (η αγορά βλέπει Χ πιο πιθανό) */
+  --move-up: #b91c1c;     /* απόδοση Χ ανέβηκε */
   --shadow: 0 1px 2px rgba(0,0,0,.06);
 }
 @media (prefers-color-scheme: dark) {
@@ -56,6 +58,8 @@
     --rank: #04201d;
     --rank-bg: #2dd4bf;
     --top3: #2dd4bf;
+    --move-down: #4ade80;
+    --move-up: #f87171;
     --shadow: none;
   }
 }
@@ -64,5 +68,5 @@
   --text: #e6edf3; --text-muted: #94a3b8; --accent: #2dd4bf; --accent-text: #04201d;
   --full: #4ade80; --full-bg: #11331f; --strong: #fbbf24; --strong-bg: #3a2a07;
   --none: #94a3b8; --none-bg: #1e293b; --pass: #4ade80; --fail: #f87171; --pending: #facc15;
-  --warn-bg: #2a1b0a; --warn-border: #9a5a16; --relaxed: #c4b5fd; --relaxed-bg: #2a1d47; --near: #7dd3fc; --near-bg: #0c2a3d; --rank: #04201d; --rank-bg: #2dd4bf; --top3: #2dd4bf; --shadow: none;
+  --warn-bg: #2a1b0a; --warn-border: #9a5a16; --relaxed: #c4b5fd; --relaxed-bg: #2a1d47; --near: #7dd3fc; --near-bg: #0c2a3d; --rank: #04201d; --rank-bg: #2dd4bf; --top3: #2dd4bf; --move-down: #4ade80; --move-up: #f87171; --shadow: none;
 }
