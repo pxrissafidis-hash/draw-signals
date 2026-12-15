@@ -182,3 +182,12 @@ export function compareN(picks, budget, method = 'return', maxN = 5) {
   }
   return out;
 }
+
+/**
+ * Τα n πιθανότερα Χ από ΟΛΟΥΣ τους αγώνες (σήμα ή όχι) που δεν έχουν ξεκινήσει,
+ * με το ίδιο σκορ της κατάταξης. Χωρίς απόδοση Χ (άγνωστη P(Χ) αγοράς) δεν μπαίνουν.
+ */
+export function topX(matches, table, now, n = 10) {
+  const pool = (matches || []).filter((m) => !(Date.parse(m.kickoff) < now) && (m.crit?.px ?? m.pMkt) != null);
+  return rankMatches(pool, table).filter((m) => m.prio.score != null).slice(0, n);
+}
