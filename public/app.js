@@ -48,6 +48,7 @@ const state = {
   league: store.get('ds.league', 'ALL'),
   range: store.get('ds.range', 'weekend'),
   onlySignals: store.get('ds.onlySignals', false),
+  folds: store.get('ds.folds', {}), // ποιες ενότητες της Σύνοψης είναι ανοιχτές (κλειστές από προεπιλογή)
   sigSort: store.get('ds.sigSort', 'x'), // σειρά σημάτων στη Σύνοψη: x = πιο πιθανό Χ, tier = FULL πρώτα, time = ώρα
   theme: store.get('ds.theme', 'auto'),
   criteria: null,
@@ -330,6 +331,10 @@ function renderTop10() {
     <p class="muted small">Από το πιο πιθανό Χ στο λιγότερο, ανάμεσα σε όλους τους αγώνες (${esc(where)}) που δεν έχουν ξεκινήσει, είτε είναι σήμα είτε όχι. Το ποσοστό λέει πόσο συχνά ήρθε Χ σε παρόμοιους αγώνες των τελευταίων σεζόν. Αγώνες χωρίς απόδοση Χ δεν μπαίνουν ακόμη.</p>`
     : '<p class="muted small">Κανένας αγώνας με απόδοση Χ που δεν έχει ξεκινήσει σε αυτή την περίοδο.</p>'}`;
 }
+$('#summary').addEventListener('toggle', (e) => {
+  const d = e.target.closest?.('[data-fold]'); if (!d) return;
+  state.folds = { ...state.folds, [d.dataset.fold]: d.open }; store.set('ds.folds', state.folds);
+}, true);
 $('#top10').addEventListener('click', (e) => {
   const a = e.target.closest('[data-top]'); if (!a) return;
   const id = a.getAttribute('href').slice(1);
@@ -361,17 +366,18 @@ function renderSummary(all) {
   const sortRow = sorted.length > 1 ? `<div class="sort-row" role="group" aria-label="Σειρά σημάτων"><span class="muted small">Σειρά:</span>${SIG_SORTS.map(([k, l]) => `<button type="button" class="chip ${mode === k ? 'on' : ''}" data-sigsort="${k}" aria-pressed="${mode === k}">${l}</button>`).join('')}</div>` : '';
   const hasScore = sorted.some((x) => x.prio?.score != null);
   const note = sorted.length ? `<p class="muted small">#1 = το πιο ισχυρό σήμα, δηλαδή το πιο πιθανό Χ${hasScore && state.criteria ? ' (σε παρόμοιους αγώνες των τελευταίων σεζόν ήρθε Χ τόσο συχνά)' : ' (πιθανότητα Χ της αγοράς)'}. Τα ${TOP_N} πρώτα έχουν χρωματιστή γραμμή. Η αρίθμηση μετράει όλα τα πρωταθλήματα που βλέπεις και είναι ίδια με την «Κατανομή».</p>` : '';
+  const fold = (k) => (state.folds[k] ? ' open' : '');
   $('#summary').innerHTML = `
-    <h2>Σύνοψη</h2>
-    <div class="counts">
-      <span class="badge FULL">FULL: ${full.length}</span>
-      <span class="badge STRONG">STRONG: ${strong.length}</span>
-      <span class="badge NONE">NO SIGNAL: ${none}</span>
-      <span class="badge NEAR">ΠΑΡΑ ΛΙΓΟ: ${near.length}</span>
-    </div>
+    <details class="fold" data-fold="sig"${fold('sig')}><summary><span class="fold-title">Σήματα</span>
+      <span class="badge FULL">FULL: ${full.length}</span><span class="badge STRONG">STRONG: ${strong.length}</span></summary>
+    <div class="fold-body">
+    <p class="muted small">NO SIGNAL: ${none} αγώνες.</p>
     ${sortRow}
     ${sorted.length ? `<ul>${sorted.map(line).join('')}</ul>${note}<button type="button" class="btn wide stake-go" data-goto="stake">💶 Κατανομή ποσού στα σήματα →</button>` : `<p class="muted small">${all.length ? 'Κανένα FULL ή STRONG σήμα σε αυτή την περίοδο.' : 'Δεν υπάρχουν αγώνες με πρόγραμμα σε αυτή την περίοδο.'}</p>`}
-    ${near.length ? `<h3 class="sub">Παρά λίγο <span class="muted small">(κόβονται σε ένα μόνο κριτήριο, δεν είναι σήμα)</span></h3><ul>${near.map(nearLine).join('')}</ul>` : ''}
+    </div></details>
+    <details class="fold" data-fold="near"${fold('near')}><summary><span class="fold-title">Παρά λίγο</span><span class="badge NEAR">${near.length}</span></summary>
+    <div class="fold-body"><p class="muted small">Κόβονται σε ένα μόνο κριτήριο, δεν είναι σήμα.</p>
+    ${near.length ? `<ul>${near.map(nearLine).join('')}</ul>` : '<p class="muted small">Κανένας σε αυτή την περίοδο.</p>'}</div></details>
     ${alertsHtml()}
     <p class="muted small">Ενημέρωση δεδομένων: ${esc(fmtStamp(state.data.generatedAt))}</p>`;
 }
