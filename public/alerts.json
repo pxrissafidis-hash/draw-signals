@@ -1,6 +1,6 @@
 {
- "updatedAt": "2026-12-15T01:02:37.196Z",
- "push": "quiet",
+ "updatedAt": "2026-12-15T07:07:45.087Z",
+ "push": "sent",
  "topicSet": true,
  "state": {
   "SP1|Sevilla|Santander|2026-12-19": {
@@ -86,7 +86,7 @@
   },
   "SP1|Ath Bilbao|Betis|2026-12-21": {
    "signal": "NONE",
-   "best": 3.6,
+   "best": 3.75,
    "book": "DraftKings",
    "kickoff": "2026-12-21T20:00:00.000Z",
    "score": null,
@@ -176,7 +176,7 @@
   },
   "I1|Atalanta|Napoli|2026-12-20": {
    "signal": "NONE",
-   "best": 3.65,
+   "best": 3.7,
    "book": "DraftKings",
    "kickoff": "2026-12-20T19:45:00.000Z",
    "score": null,
@@ -252,12 +252,12 @@
    "book": "DraftKings",
    "kickoff": "2026-12-20T14:00:00.000Z",
    "score": 0.2951269173108579,
-   "sentSignal": null,
-   "sentBest": null
+   "sentSignal": "STRONG",
+   "sentBest": 3.35
   },
   "E0|Arsenal|Man United|2026-12-20": {
    "signal": "NONE",
-   "best": 5.25,
+   "best": 5.5,
    "book": "DraftKings",
    "kickoff": "2026-12-20T16:30:00.000Z",
    "score": null,
@@ -275,7 +275,7 @@
   },
   "G1|Atromitos|AEK|2026-12-16": {
    "signal": "NONE",
-   "best": 4.3,
+   "best": 4.4,
    "book": "DraftKings",
    "kickoff": "2026-12-16T17:00:00.000Z",
    "score": null,
@@ -396,8 +396,8 @@
    "book": "DraftKings",
    "kickoff": "2026-12-19T14:00:00.000Z",
    "score": 0.3078254769320249,
-   "sentSignal": null,
-   "sentBest": null
+   "sentSignal": "STRONG",
+   "sentBest": 3.15
   },
   "I2|Empoli|Sampdoria|2026-12-19": {
    "signal": "NONE",
@@ -500,8 +500,8 @@
   },
   "SP2|Andorra|Cadiz|2026-12-20": {
    "signal": "NONE",
-   "best": null,
-   "book": null,
+   "best": 3.9,
+   "book": "DraftKings",
    "kickoff": "2026-12-20T17:30:00.000Z",
    "score": null,
    "sentSignal": null,
@@ -590,6 +590,40 @@
   }
  },
  "log": [
+  {
+   "key": "E0|Sunderland|Crystal Palace|2026-12-20",
+   "league": "E0",
+   "leagueName": "Premier League",
+   "flag": "🏴",
+   "home": "Sunderland",
+   "away": "Crystal Palace",
+   "kickoff": "2026-12-20T14:00:00.000Z",
+   "signal": "STRONG",
+   "odds": 3.35,
+   "book": "DraftKings",
+   "score": 0.2951269173108579,
+   "type": "new",
+   "rank": 8,
+   "at": "2026-12-15T07:07:45.087Z",
+   "push": "sent"
+  },
+  {
+   "key": "I2|Vicenza|Sudtirol|2026-12-19",
+   "league": "I2",
+   "leagueName": "Serie B",
+   "flag": "🇮🇹",
+   "home": "Vicenza",
+   "away": "Sudtirol",
+   "kickoff": "2026-12-19T14:00:00.000Z",
+   "signal": "STRONG",
+   "odds": 3.15,
+   "book": "DraftKings",
+   "score": 0.3078254769320249,
+   "type": "new",
+   "rank": 4,
+   "at": "2026-12-15T07:07:45.087Z",
+   "push": "sent"
+  },
   {
    "key": "G1|Volos NFC|Levadeiakos|2026-12-19",
    "league": "G1",
@@ -1563,40 +1597,11 @@
    "type": "new",
    "at": "2026-12-01T14:19:11.281Z",
    "push": "off"
-  },
-  {
-   "key": "G1|Asteras Tripolis|Kifisia|2026-12-06",
-   "league": "G1",
-   "leagueName": "Super League 1",
-   "flag": "🇬🇷",
-   "home": "Asteras Tripolis",
-   "away": "Kifisia",
-   "kickoff": "2026-12-06T14:00:00.000Z",
-   "signal": "STRONG",
-   "odds": 3.1,
-   "book": "DraftKings",
-   "type": "new",
-   "at": "2026-12-01T14:19:11.281Z",
-   "push": "off"
-  },
-  {
-   "key": "G1|Panetolikos|Atromitos|2026-12-07",
-   "league": "G1",
-   "leagueName": "Super League 1",
-   "flag": "🇬🇷",
-   "home": "Panetolikos",
-   "away": "Atromitos",
-   "kickoff": "2026-12-07T17:00:00.000Z",
-   "signal": "STRONG",
-   "odds": 3.15,
-   "book": "DraftKings",
-   "type": "new",
-   "at": "2026-12-01T14:19:11.281Z",
-   "push": "off"
   }
  ],
  "season": "2627",
  "paperSent": [
-  "2026-11-30"
+  "2026-11-30",
+  "2026-12-07"
  ]
 }
