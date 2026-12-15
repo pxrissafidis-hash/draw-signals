@@ -805,6 +805,268 @@
       "final": true
      }
     }
+   ],
+   "top": [
+    {
+     "key": "SP2|Sabadell|Eibar|2026-12-05",
+     "league": "SP2",
+     "leagueName": "La Liga 2",
+     "flag": "🇪🇸",
+     "home": "Sabadell",
+     "away": "Eibar",
+     "kickoff": "2026-12-05T15:15:00.000Z",
+     "signal": "STRONG",
+     "odds": 3.15,
+     "dMax": null,
+     "src": "DraftKings μέσω ESPN",
+     "pMkt": 0.2960893854748603,
+     "rank": 1,
+     "score": 0.31375060111039677,
+     "result": {
+      "hg": 0,
+      "ag": 0,
+      "source": "auto"
+     },
+     "close": {
+      "d": 3.01,
+      "src": "Κλείσιμο · μέσος όρος αγοράς",
+      "final": true
+     }
+    },
+    {
+     "key": "F2|Boulogne|Pau FC|2026-12-04",
+     "league": "F2",
+     "leagueName": "Ligue 2",
+     "flag": "🇫🇷",
+     "home": "Boulogne",
+     "away": "Pau FC",
+     "kickoff": "2026-12-04T19:00:00.000Z",
+     "signal": "STRONG",
+     "odds": 3.15,
+     "dMax": null,
+     "src": "DraftKings μέσω ESPN",
+     "pMkt": 0.3007699230076992,
+     "rank": 2,
+     "score": 0.3138419299204343,
+     "result": {
+      "hg": 4,
+      "ag": 3,
+      "source": "auto"
+     },
+     "close": {
+      "d": 3.02,
+      "src": "Κλείσιμο · μέσος όρος αγοράς",
+      "final": true
+     }
+    },
+    {
+     "key": "G1|Asteras Tripolis|Kifisia|2026-12-06",
+     "league": "G1",
+     "leagueName": "Super League 1",
+     "flag": "🇬🇷",
+     "home": "Asteras Tripolis",
+     "away": "Kifisia",
+     "kickoff": "2026-12-06T14:00:00.000Z",
+     "signal": "STRONG",
+     "odds": 3.15,
+     "dMax": null,
+     "src": "DraftKings μέσω ESPN",
+     "pMkt": 0.296774193548387,
+     "rank": 3,
+     "score": 0.3130395617902279,
+     "result": {
+      "hg": 1,
+      "ag": 4,
+      "source": "auto"
+     },
+     "close": {
+      "d": 2.94,
+      "src": "Κλείσιμο · μέσος όρος αγοράς",
+      "final": true
+     }
+    },
+    {
+     "key": "SP1|Getafe|Valencia|2026-12-06",
+     "league": "SP1",
+     "leagueName": "La Liga",
+     "flag": "🇪🇸",
+     "home": "Getafe",
+     "away": "Valencia",
+     "kickoff": "2026-12-06T17:30:00.000Z",
+     "signal": "STRONG",
+     "odds": 2.9,
+     "dMax": null,
+     "src": "DraftKings μέσω ESPN",
+     "pMkt": 0.33008065319127755,
+     "rank": 4,
+     "score": 0.3132660277296392,
+     "result": {
+      "hg": 0,
+      "ag": 3,
+      "source": "auto"
+     },
+     "close": {
+      "d": 2.87,
+      "src": "Κλείσιμο · μέσος όρος αγοράς",
+      "final": true
+     }
+    },
+    {
+     "key": "G1|Kalamata|Levadeiakos|2026-12-06",
+     "league": "G1",
+     "leagueName": "Super League 1",
+     "flag": "🇬🇷",
+     "home": "Kalamata",
+     "away": "Levadeiakos",
+     "kickoff": "2026-12-06T13:00:00.000Z",
+     "signal": "STRONG",
+     "odds": 3.15,
+     "dMax": null,
+     "src": "DraftKings μέσω ESPN",
+     "pMkt": 0.2958320275775619,
+     "rank": 5,
+     "score": 0.31200728074815876,
+     "result": {
+      "hg": 3,
+      "ag": 1,
+      "source": "auto"
+     },
+     "close": {
+      "d": 2.98,
+      "src": "Κλείσιμο · μέσος όρος αγοράς",
+      "final": true
+     }
+    },
+    {
+     "key": "SC1|Queens Park|Arbroath|2026-12-05",
+     "league": "SC1",
+     "leagueName": "Σκωτία Championship",
+     "flag": "🏴",
+     "home": "Queens Park",
+     "away": "Arbroath",
+     "kickoff": "2026-12-05T15:00:00.000Z",
+     "signal": "NONE",
+     "odds": 2.95,
+     "dMax": null,
+     "src": "DraftKings μέσω ESPN",
+     "pMkt": 0.3144654088050315,
+     "rank": 6,
+     "score": 0.31097285588525053,
+     "result": {
+      "hg": 1,
+      "ag": 3,
+      "source": "auto"
+     },
+     "close": {
+      "d": 2.98,
+      "src": "Κλείσιμο · μέσος όρος αγοράς",
+      "final": true
+     }
+    },
+    {
+     "key": "I1|Genoa|Torino|2026-12-06",
+     "league": "I1",
+     "leagueName": "Serie A",
+     "flag": "🇮🇹",
+     "home": "Genoa",
+     "away": "Torino",
+     "kickoff": "2026-12-06T11:30:00.000Z",
+     "signal": "NONE",
+     "odds": 3.05,
+     "dMax": null,
+     "src": "DraftKings μέσω ESPN",
+     "pMkt": 0.30205949656750575,
+     "rank": 7,
+     "score": 0.30799417393438083,
+     "result": {
+      "hg": 2,
+      "ag": 2,
+      "source": "auto"
+     },
+     "close": {
+      "d": 2.99,
+      "src": "Κλείσιμο · μέσος όρος αγοράς",
+      "final": true
+     }
+    },
+    {
+     "key": "SP2|Tenerife|Eldense|2026-12-05",
+     "league": "SP2",
+     "leagueName": "La Liga 2",
+     "flag": "🇪🇸",
+     "home": "Tenerife",
+     "away": "Eldense",
+     "kickoff": "2026-12-05T20:00:00.000Z",
+     "signal": "STRONG",
+     "odds": 3,
+     "dMax": null,
+     "src": "DraftKings μέσω ESPN",
+     "pMkt": 0.30973451327433627,
+     "rank": 8,
+     "score": 0.3062937059695032,
+     "result": {
+      "hg": 1,
+      "ag": 1,
+      "source": "auto"
+     },
+     "close": {
+      "d": 3.01,
+      "src": "Κλείσιμο · μέσος όρος αγοράς",
+      "final": true
+     }
+    },
+    {
+     "key": "I2|Cesena|Carrarese|2026-12-05",
+     "league": "I2",
+     "leagueName": "Serie B",
+     "flag": "🇮🇹",
+     "home": "Cesena",
+     "away": "Carrarese",
+     "kickoff": "2026-12-05T14:00:00.000Z",
+     "signal": "STRONG",
+     "odds": 3.05,
+     "dMax": null,
+     "src": "DraftKings μέσω ESPN",
+     "pMkt": 0.30872894333843803,
+     "rank": 9,
+     "score": 0.30526232544558835,
+     "result": {
+      "hg": 0,
+      "ag": 2,
+      "source": "auto"
+     },
+     "close": {
+      "d": 2.96,
+      "src": "Κλείσιμο · μέσος όρος αγοράς",
+      "final": true
+     }
+    },
+    {
+     "key": "SC1|Stenhousemuir|Ayr|2026-12-05",
+     "league": "SC1",
+     "leagueName": "Σκωτία Championship",
+     "flag": "🏴",
+     "home": "Stenhousemuir",
+     "away": "Ayr",
+     "kickoff": "2026-12-05T15:00:00.000Z",
+     "signal": "NONE",
+     "odds": 3.15,
+     "dMax": null,
+     "src": "DraftKings μέσω ESPN",
+     "pMkt": 0.2960893854748603,
+     "rank": 10,
+     "score": 0.3045854657927428,
+     "result": {
+      "hg": 1,
+      "ag": 0,
+      "source": "auto"
+     },
+     "close": {
+      "d": 3.11,
+      "src": "Κλείσιμο · μέσος όρος αγοράς",
+      "final": true
+     }
+    }
    ]
   },
   {
@@ -1057,6 +1319,268 @@
       "hg": 1,
       "ag": 0,
       "source": "auto"
+     }
+    }
+   ],
+   "top": [
+    {
+     "key": "SP2|Cadiz|Sabadell|2026-12-12",
+     "league": "SP2",
+     "leagueName": "La Liga 2",
+     "flag": "🇪🇸",
+     "home": "Cadiz",
+     "away": "Sabadell",
+     "kickoff": "2026-12-12T15:15:00.000Z",
+     "signal": "NONE",
+     "odds": 3,
+     "dMax": 3.1,
+     "src": "Μέσος όρος αγοράς",
+     "pMkt": 0.3046007403490217,
+     "rank": 1,
+     "score": 0.31438641929710087,
+     "result": {
+      "hg": 2,
+      "ag": 2,
+      "source": "auto"
+     },
+     "close": {
+      "d": 2.93,
+      "src": "Κλείσιμο · μέσος όρος αγοράς",
+      "final": true
+     }
+    },
+    {
+     "key": "F1|Lorient|Lille|2026-12-13",
+     "league": "F1",
+     "leagueName": "Ligue 1",
+     "flag": "🇫🇷",
+     "home": "Lorient",
+     "away": "Lille",
+     "kickoff": "2026-12-13T14:00:00.000Z",
+     "signal": "NONE",
+     "odds": 3.11,
+     "dMax": 3.2,
+     "src": "Μέσος όρος αγοράς",
+     "pMkt": 0.30087629831609186,
+     "rank": 2,
+     "score": 0.31351048451986463,
+     "result": {
+      "hg": 2,
+      "ag": 0,
+      "source": "auto"
+     },
+     "close": {
+      "d": 3.09,
+      "src": "Κλείσιμο · μέσος όρος αγοράς",
+      "final": true
+     }
+    },
+    {
+     "key": "G1|Levadeiakos|Asteras Tripolis|2026-12-12",
+     "league": "G1",
+     "leagueName": "Super League 1",
+     "flag": "🇬🇷",
+     "home": "Levadeiakos",
+     "away": "Asteras Tripolis",
+     "kickoff": "2026-12-12T16:30:00.000Z",
+     "signal": "NONE",
+     "odds": 2.97,
+     "dMax": 3.1,
+     "src": "Μέσος όρος αγοράς",
+     "pMkt": 0.30719788369626305,
+     "rank": 3,
+     "score": 0.3122791467494962,
+     "result": {
+      "hg": 1,
+      "ag": 1,
+      "source": "auto"
+     },
+     "close": {
+      "d": 3.05,
+      "src": "Κλείσιμο · μέσος όρος αγοράς",
+      "final": true
+     }
+    },
+    {
+     "key": "SP1|Espanol|Celta|2026-12-14",
+     "league": "SP1",
+     "leagueName": "La Liga",
+     "flag": "🇪🇸",
+     "home": "Espanol",
+     "away": "Celta",
+     "kickoff": "2026-12-14T20:00:00.000Z",
+     "signal": "NONE",
+     "odds": 3.15,
+     "dMax": 3.25,
+     "src": "Μέσος όρος αγοράς",
+     "pMkt": 0.2975929978118162,
+     "rank": 4,
+     "score": 0.3089815453674449,
+     "result": {
+      "hg": 1,
+      "ag": 1,
+      "source": "auto"
+     },
+     "close": {
+      "d": 3.2,
+      "src": "Κλείσιμο · μέσος όρος αγοράς",
+      "final": true
+     }
+    },
+    {
+     "key": "E0|Sunderland|Nott'm Forest|2026-12-13",
+     "league": "E0",
+     "leagueName": "Premier League",
+     "flag": "🏴",
+     "home": "Sunderland",
+     "away": "Nott'm Forest",
+     "kickoff": "2026-12-13T14:00:00.000Z",
+     "signal": "NONE",
+     "odds": 3.11,
+     "dMax": 3.25,
+     "src": "Μέσος όρος αγοράς",
+     "pMkt": 0.3019241783928544,
+     "rank": 5,
+     "score": 0.30633438525257844,
+     "result": {
+      "hg": 2,
+      "ag": 2,
+      "source": "auto"
+     },
+     "close": {
+      "d": 3.11,
+      "src": "Κλείσιμο · μέσος όρος αγοράς",
+      "final": true
+     }
+    },
+    {
+     "key": "I1|Cagliari|Venezia|2026-12-12",
+     "league": "I1",
+     "leagueName": "Serie A",
+     "flag": "🇮🇹",
+     "home": "Cagliari",
+     "away": "Venezia",
+     "kickoff": "2026-12-12T14:00:00.000Z",
+     "signal": "NONE",
+     "odds": 3.19,
+     "dMax": 3.25,
+     "src": "Μέσος όρος αγοράς",
+     "pMkt": 0.294473283456366,
+     "rank": 6,
+     "score": 0.3025757693054419,
+     "result": {
+      "hg": 0,
+      "ag": 0,
+      "source": "auto"
+     },
+     "close": {
+      "d": 3.12,
+      "src": "Κλείσιμο · μέσος όρος αγοράς",
+      "final": true
+     }
+    },
+    {
+     "key": "G1|Iraklis|Aris|2026-12-12",
+     "league": "G1",
+     "leagueName": "Super League 1",
+     "flag": "🇬🇷",
+     "home": "Iraklis",
+     "away": "Aris",
+     "kickoff": "2026-12-12T15:30:00.000Z",
+     "signal": "NONE",
+     "odds": 3.2,
+     "dMax": 3.3,
+     "src": "Μέσος όρος αγοράς",
+     "pMkt": 0.2846844526066055,
+     "rank": 7,
+     "score": 0.3005955407786128,
+     "result": {
+      "hg": 1,
+      "ag": 2,
+      "source": "auto"
+     },
+     "close": {
+      "d": 2.97,
+      "src": "Κλείσιμο · μέσος όρος αγοράς",
+      "final": true
+     }
+    },
+    {
+     "key": "SP2|Granada|Girona|2026-12-13",
+     "league": "SP2",
+     "leagueName": "La Liga 2",
+     "flag": "🇪🇸",
+     "home": "Granada",
+     "away": "Girona",
+     "kickoff": "2026-12-13T15:15:00.000Z",
+     "signal": "NONE",
+     "odds": 3.16,
+     "dMax": 3.25,
+     "src": "Μέσος όρος αγοράς",
+     "pMkt": 0.2886429401942528,
+     "rank": 8,
+     "score": 0.301067957944747,
+     "result": {
+      "hg": 0,
+      "ag": 0,
+      "source": "auto"
+     },
+     "close": {
+      "d": 3.16,
+      "src": "Κλείσιμο · μέσος όρος αγοράς",
+      "final": true
+     }
+    },
+    {
+     "key": "I2|Virtus Entella|Arezzo|2026-12-13",
+     "league": "I2",
+     "leagueName": "Serie B",
+     "flag": "🇮🇹",
+     "home": "Virtus Entella",
+     "away": "Arezzo",
+     "kickoff": "2026-12-13T14:00:00.000Z",
+     "signal": "NONE",
+     "odds": 3.18,
+     "dMax": 3.25,
+     "src": "Μέσος όρος αγοράς",
+     "pMkt": 0.2877953116415359,
+     "rank": 9,
+     "score": 0.29723776690499065,
+     "result": {
+      "hg": 0,
+      "ag": 1,
+      "source": "auto"
+     },
+     "close": {
+      "d": 3.21,
+      "src": "Κλείσιμο · μέσος όρος αγοράς",
+      "final": true
+     }
+    },
+    {
+     "key": "I2|Cremonese|Carrarese|2026-12-13",
+     "league": "I2",
+     "leagueName": "Serie B",
+     "flag": "🇮🇹",
+     "home": "Cremonese",
+     "away": "Carrarese",
+     "kickoff": "2026-12-13T14:00:00.000Z",
+     "signal": "NONE",
+     "odds": 3.09,
+     "dMax": 3.25,
+     "src": "Μέσος όρος αγοράς",
+     "pMkt": 0.2971851741774096,
+     "rank": 10,
+     "score": 0.2975584663904203,
+     "result": {
+      "hg": 2,
+      "ag": 2,
+      "source": "auto"
+     },
+     "close": {
+      "d": 3.08,
+      "src": "Κλείσιμο · μέσος όρος αγοράς",
+      "final": true
      }
     }
    ]

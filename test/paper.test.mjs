@@ -1,6 +1,6 @@
 import test from 'node:test';
 import assert from 'node:assert/strict';
-import { weekendWindow, freezeTime, paperCandidates, updatePaper, weekOutcome, paperStats, pickStatus, clvOf, athensDay } from '../public/paper.js';
+import { weekendWindow, freezeTime, paperCandidates, topCandidates, updatePaper, weekOutcome, paperStats, pickStatus, clvOf, athensDay } from '../public/paper.js';
 import { allocate } from '../public/stake.js';
 
 // Ισορροπημένο ματς με Under → STRONG (χωρίς καλύτερη απόδοση το EV μένει «άγνωστο», όχι «κόβεται»)
@@ -214,4 +214,19 @@ test('παρά λίγο: εβδομάδα χωρίς σήματα κλείνει
   assert.match(t.title, /παρ' ολίγον 1\/2/);
   assert.match(t.message, /Κανένα σήμα/);
   assert.match(t.message, /X – Y 1-1 \(EV\)/);
+});
+
+test('Top 10: όλοι οι αγώνες (σήμα ή όχι), κλειδώνει την Παρασκευή και μετράει χωριστά', () => {
+  const t = topCandidates(data(FIX), null, new Date('2026-12-04T15:00:00Z'), undefined, 3);
+  assert.equal(t.length, 3);
+  assert.deepEqual(t.map((m) => m.rank), [1, 2, 3]);
+  const all = topCandidates(data(FIX), null, new Date('2026-12-04T15:00:00Z'));
+  assert.ok(all.some((m) => m.signal === 'NONE')); // και αγώνες χωρίς σήμα
+  let p = updatePaper(null, data(FIX), null, null, new Date('2026-12-04T15:05:00Z')).paper;
+  assert.equal(p.weeks[0].top.length, all.length);
+  const res = [{ kickoff: '2026-12-06T19:45:00.000Z', home: 'E', away: 'F', hg: 0, ag: 0 }];
+  p = updatePaper(p, data(FIX, res), null, null, new Date('2026-12-07T08:00:00Z')).paper;
+  assert.deepEqual(p.weeks[0].top.find((m) => m.home === 'E').result, { hg: 0, ag: 0, source: 'auto' });
+  const st = hitStats(p.weeks, { list: 'top' });
+  assert.equal(st.hits, 1); assert.equal(st.settled, 1);
 });
