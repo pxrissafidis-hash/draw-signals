@@ -1,5 +1,5 @@
 {
- "updatedAt": "2026-12-15T00:21:00.593Z",
+ "updatedAt": "2026-12-15T01:02:37.196Z",
  "push": "quiet",
  "topicSet": true,
  "state": {
@@ -17,7 +17,7 @@
    "best": 3.35,
    "book": "DraftKings",
    "kickoff": "2026-12-19T15:15:00.000Z",
-   "score": 0.2940840844780362,
+   "score": 0.29492626556082013,
    "sentSignal": "STRONG",
    "sentBest": 3.3
   },
@@ -71,7 +71,7 @@
    "best": 3.2,
    "book": "DraftKings",
    "kickoff": "2026-12-20T17:30:00.000Z",
-   "score": 0.31178411867473943,
+   "score": 0.3124860619381077,
    "sentSignal": "STRONG",
    "sentBest": 3.35
   },
@@ -242,7 +242,7 @@
    "best": 3.35,
    "book": "DraftKings",
    "kickoff": "2026-12-20T14:00:00.000Z",
-   "score": 0.2962720123606744,
+   "score": 0.2971553787865329,
    "sentSignal": "STRONG",
    "sentBest": 3.4
   },
@@ -251,7 +251,7 @@
    "best": 3.35,
    "book": "DraftKings",
    "kickoff": "2026-12-20T14:00:00.000Z",
-   "score": 0.2942824422233923,
+   "score": 0.2951269173108579,
    "sentSignal": null,
    "sentBest": null
   },
@@ -287,7 +287,7 @@
    "best": 3.15,
    "book": "DraftKings",
    "kickoff": "2026-12-19T15:00:00.000Z",
-   "score": 0.3135204797310869,
+   "score": 0.3140869032715682,
    "sentSignal": "STRONG",
    "sentBest": 3.15
   },
@@ -395,7 +395,7 @@
    "best": 3.15,
    "book": "DraftKings",
    "kickoff": "2026-12-19T14:00:00.000Z",
-   "score": 0.3068779009985071,
+   "score": 0.3078254769320249,
    "sentSignal": null,
    "sentBest": null
   },
@@ -485,7 +485,7 @@
    "best": 3.15,
    "book": "DraftKings",
    "kickoff": "2026-12-20T13:00:00.000Z",
-   "score": 0.305098410721033,
+   "score": 0.3059476353283074,
    "sentSignal": "STRONG",
    "sentBest": 3.15
   },
@@ -494,7 +494,7 @@
    "best": 3.1,
    "book": "DraftKings",
    "kickoff": "2026-12-20T15:15:00.000Z",
-   "score": 0.3079157222876286,
+   "score": 0.30862842646403765,
    "sentSignal": "STRONG",
    "sentBest": 3.1
   },
