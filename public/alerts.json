@@ -1,6 +1,6 @@
 {
- "updatedAt": "2026-12-16T16:39:01.129Z",
- "push": "none",
+ "updatedAt": "2026-12-16T22:28:03.471Z",
+ "push": "quiet",
  "topicSet": true,
  "state": {
   "SP1|Sevilla|Santander|2026-12-19": {
@@ -23,7 +23,7 @@
   },
   "SP1|Osasuna|Villarreal|2026-12-19": {
    "signal": "NONE",
-   "best": 3.55,
+   "best": 3.6,
    "book": "DraftKings",
    "kickoff": "2026-12-19T17:30:00.000Z",
    "score": null,
@@ -32,7 +32,7 @@
   },
   "SP1|Barcelona|Sociedad|2026-12-19": {
    "signal": "NONE",
-   "best": 10,
+   "best": 10.5,
    "book": "DraftKings",
    "kickoff": "2026-12-19T20:00:00.000Z",
    "score": null,
@@ -122,7 +122,7 @@
   },
   "I1|Milan|Como|2026-12-19": {
    "signal": "NONE",
-   "best": 3.4,
+   "best": 3.45,
    "book": "DraftKings",
    "kickoff": "2026-12-19T17:00:00.000Z",
    "score": null,
@@ -131,7 +131,7 @@
   },
   "I1|Roma|Juventus|2026-12-19": {
    "signal": "NONE",
-   "best": 3.4,
+   "best": 3.45,
    "book": "DraftKings",
    "kickoff": "2026-12-19T19:45:00.000Z",
    "score": null,
@@ -212,7 +212,7 @@
   },
   "E0|Man City|Hull|2026-12-19": {
    "signal": "NONE",
-   "best": 7,
+   "best": 6.5,
    "book": "DraftKings",
    "kickoff": "2026-12-19T15:00:00.000Z",
    "score": null,
@@ -221,7 +221,7 @@
   },
   "E0|Liverpool|Tottenham|2026-12-19": {
    "signal": "NONE",
-   "best": 3.8,
+   "best": 3.95,
    "book": "DraftKings",
    "kickoff": "2026-12-19T17:30:00.000Z",
    "score": null,
@@ -273,15 +273,6 @@
    "sentSignal": null,
    "sentBest": null
   },
-  "G1|Atromitos|AEK|2026-12-16": {
-   "signal": "NONE",
-   "best": 4.8,
-   "book": "DraftKings",
-   "kickoff": "2026-12-16T17:00:00.000Z",
-   "score": null,
-   "sentSignal": null,
-   "sentBest": null
-  },
   "G1|Volos NFC|Levadeiakos|2026-12-19": {
    "signal": "STRONG",
    "best": 3.15,
@@ -293,7 +284,7 @@
   },
   "G1|Asteras Tripolis|PAOK|2026-12-19": {
    "signal": "NONE",
-   "best": 3.95,
+   "best": 4,
    "book": "DraftKings",
    "kickoff": "2026-12-19T17:30:00.000Z",
    "score": null,
@@ -301,11 +292,11 @@
    "sentBest": null
   },
   "G1|Kifisia|Atromitos|2026-12-19": {
-   "signal": "NONE",
-   "best": null,
-   "book": null,
+   "signal": "STRONG",
+   "best": 3.3,
+   "book": "DraftKings",
    "kickoff": "2026-12-19T18:00:00.000Z",
-   "score": null,
+   "score": 0.29366021018027805,
    "sentSignal": null,
    "sentBest": null
   },
@@ -338,8 +329,8 @@
   },
   "G1|Aris|AEK|2026-12-20": {
    "signal": "NONE",
-   "best": null,
-   "book": null,
+   "best": 3.6,
+   "book": "DraftKings",
    "kickoff": "2026-12-20T17:30:00.000Z",
    "score": null,
    "sentSignal": null,
@@ -419,7 +410,7 @@
   },
   "I2|Ascoli|Modena|2026-12-19": {
    "signal": "NONE",
-   "best": 3.25,
+   "best": 3.3,
    "book": "DraftKings",
    "kickoff": "2026-12-19T18:30:00.000Z",
    "score": null,
@@ -437,7 +428,7 @@
   },
   "I2|Palermo|Virtus Entella|2026-12-20": {
    "signal": "NONE",
-   "best": 4.4,
+   "best": 4.3,
    "book": "DraftKings",
    "kickoff": "2026-12-20T16:15:00.000Z",
    "score": null,
@@ -455,7 +446,7 @@
   },
   "SP2|Ceuta|Eibar|2026-12-19": {
    "signal": "NONE",
-   "best": 3.55,
+   "best": 3.5,
    "book": "DraftKings",
    "kickoff": "2026-12-19T15:15:00.000Z",
    "score": null,
@@ -473,7 +464,7 @@
   },
   "SP2|Sociedad B|Cordoba|2026-12-19": {
    "signal": "NONE",
-   "best": 3.7,
+   "best": 3.8,
    "book": "DraftKings",
    "kickoff": "2026-12-19T17:30:00.000Z",
    "score": null,
@@ -494,7 +485,7 @@
    "best": 3.15,
    "book": "DraftKings",
    "kickoff": "2026-12-20T13:00:00.000Z",
-   "score": 0.3059476353283074,
+   "score": 0.3036917631026341,
    "sentSignal": "STRONG",
    "sentBest": 3.15
   },
@@ -503,7 +494,7 @@
    "best": 3.1,
    "book": "DraftKings",
    "kickoff": "2026-12-20T15:15:00.000Z",
-   "score": 0.30862842646403765,
+   "score": 0.3105416600114099,
    "sentSignal": "STRONG",
    "sentBest": 3.1
   },
@@ -527,7 +518,7 @@
   },
   "SP2|Castellon|Granada|2026-12-20": {
    "signal": "NONE",
-   "best": 4.6,
+   "best": 4.7,
    "book": "DraftKings",
    "kickoff": "2026-12-20T20:00:00.000Z",
    "score": null,

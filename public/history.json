@@ -1,5 +1,5 @@
 {
- "updatedAt": "2026-12-16T16:38:47.956Z",
+ "updatedAt": "2026-12-16T22:27:47.551Z",
  "rules": "προεπιλεγμένα όρια",
  "entries": [
   {
@@ -23,7 +23,7 @@
    },
    "pX": 0.25240054869684503,
    "ev": null,
-   "recordedAt": "2026-12-16T16:38:47.956Z",
+   "recordedAt": "2026-12-16T22:27:47.551Z",
    "result": null
   },
   {
@@ -47,7 +47,7 @@
    },
    "pX": 0.2581805805416444,
    "ev": null,
-   "recordedAt": "2026-12-16T16:38:47.956Z",
+   "recordedAt": "2026-12-16T22:27:47.551Z",
    "result": null
   },
   {
@@ -71,7 +71,7 @@
    },
    "pX": 0.3004239854633555,
    "ev": null,
-   "recordedAt": "2026-12-16T16:38:47.956Z",
+   "recordedAt": "2026-12-16T22:27:47.551Z",
    "result": null
   },
   {
@@ -95,7 +95,7 @@
    },
    "pX": 0.27993109388458226,
    "ev": null,
-   "recordedAt": "2026-12-16T16:38:47.956Z",
+   "recordedAt": "2026-12-16T22:27:47.551Z",
    "result": null
   },
   {
@@ -119,7 +119,7 @@
    },
    "pX": 0.3055555555555556,
    "ev": null,
-   "recordedAt": "2026-12-16T16:38:47.956Z",
+   "recordedAt": "2026-12-16T22:27:47.551Z",
    "result": null
   },
   {
@@ -133,17 +133,17 @@
    "kind": "STRONG",
    "near": null,
    "odds": {
-    "h": 2.1,
+    "h": 2.15,
     "d": 3.1,
-    "a": 3.55,
+    "a": 3.4,
     "over": 2.2,
     "under": 1.57,
     "dMax": null,
     "src": "DraftKings μέσω ESPN"
    },
-   "pX": 0.29855826992390866,
+   "pX": 0.298184784825617,
    "ev": null,
-   "recordedAt": "2026-12-16T16:38:47.956Z",
+   "recordedAt": "2026-12-16T22:27:47.551Z",
    "result": null
   },
   {
@@ -167,7 +167,7 @@
    },
    "pX": 0.30051403716884145,
    "ev": null,
-   "recordedAt": "2026-12-16T16:38:47.956Z",
+   "recordedAt": "2026-12-16T22:27:47.551Z",
    "result": null
   },
   {
@@ -191,7 +191,7 @@
    },
    "pX": 0.28335402540349536,
    "ev": null,
-   "recordedAt": "2026-12-16T16:38:47.956Z",
+   "recordedAt": "2026-12-16T22:27:47.551Z",
    "result": null
   },
   {
@@ -215,7 +215,7 @@
    },
    "pX": 0.28085106382978725,
    "ev": null,
-   "recordedAt": "2026-12-16T16:38:47.956Z",
+   "recordedAt": "2026-12-16T22:27:47.551Z",
    "result": null
   },
   {
@@ -232,14 +232,14 @@
     "h": 2.45,
     "d": 3.15,
     "a": 2.8,
-    "over": 2,
-    "under": 1.69,
+    "over": 1.95,
+    "under": 1.71,
     "dMax": null,
     "src": "DraftKings μέσω ESPN"
    },
    "pX": 0.2931937172774869,
    "ev": null,
-   "recordedAt": "2026-12-16T16:38:47.956Z",
+   "recordedAt": "2026-12-16T22:27:47.551Z",
    "result": null
   },
   {
@@ -263,7 +263,7 @@
    },
    "pX": 0.28679562657695545,
    "ev": null,
-   "recordedAt": "2026-12-16T16:38:47.956Z",
+   "recordedAt": "2026-12-16T22:27:47.551Z",
    "result": null
   },
   {
@@ -277,17 +277,41 @@
    "kind": "NEAR",
    "near": "under",
    "odds": {
-    "h": 3.05,
-    "d": 3.25,
+    "h": 3.1,
+    "d": 3.3,
     "a": 2.25,
     "over": 1.69,
-    "under": 2,
+    "under": 2.05,
     "dMax": null,
     "src": "DraftKings μέσω ESPN"
    },
-   "pX": 0.2848988064348729,
+   "pX": 0.28319123020706455,
    "ev": null,
-   "recordedAt": "2026-12-16T16:38:47.956Z",
+   "recordedAt": "2026-12-16T22:27:47.551Z",
+   "result": null
+  },
+  {
+   "key": "G1|Kifisia|Atromitos|2026-12-19",
+   "league": "G1",
+   "leagueName": "Super League 1",
+   "flag": "🇬🇷",
+   "home": "Kifisia",
+   "away": "Atromitos",
+   "kickoff": "2026-12-19T18:00:00.000Z",
+   "kind": "STRONG",
+   "near": null,
+   "odds": {
+    "h": 2.15,
+    "d": 3.3,
+    "a": 3.2,
+    "over": 1.95,
+    "under": 1.71,
+    "dMax": null,
+    "src": "DraftKings μέσω ESPN"
+   },
+   "pX": 0.2804157326268596,
+   "ev": null,
+   "recordedAt": "2026-12-16T22:27:47.551Z",
    "result": null
   },
   {
@@ -303,39 +327,15 @@
    "odds": {
     "h": 2.8,
     "d": 3.2,
-    "a": 2.4,
+    "a": 2.5,
     "over": 2,
-    "under": 1.69,
+    "under": 1.71,
     "dMax": null,
     "src": "DraftKings μέσω ESPN"
    },
-   "pX": 0.2876712328767123,
+   "pX": 0.2921535893155259,
    "ev": null,
-   "recordedAt": "2026-12-16T16:38:47.956Z",
-   "result": null
-  },
-  {
-   "key": "SP2|Sociedad B|Cordoba|2026-12-19",
-   "league": "SP2",
-   "leagueName": "La Liga 2",
-   "flag": "🇪🇸",
-   "home": "Sociedad B",
-   "away": "Cordoba",
-   "kickoff": "2026-12-19T17:30:00.000Z",
-   "kind": "NEAR",
-   "near": "propensity",
-   "odds": {
-    "h": 2.75,
-    "d": 3.7,
-    "a": 2.25,
-    "over": null,
-    "under": null,
-    "dMax": null,
-    "src": "DraftKings μέσω ESPN"
-   },
-   "pX": 0.250632911392405,
-   "ev": null,
-   "recordedAt": "2026-12-16T16:38:47.956Z",
+   "recordedAt": "2026-12-16T22:27:47.551Z",
    "result": null
   },
   {
@@ -359,7 +359,7 @@
    },
    "pX": 0.2977707006369426,
    "ev": null,
-   "recordedAt": "2026-12-16T16:38:47.956Z",
+   "recordedAt": "2026-12-16T22:27:47.551Z",
    "result": null
   },
   {
@@ -383,7 +383,7 @@
    },
    "pX": 0.2795799737483593,
    "ev": null,
-   "recordedAt": "2026-12-16T16:38:47.956Z",
+   "recordedAt": "2026-12-16T22:27:47.551Z",
    "result": null
   },
   {
@@ -407,7 +407,7 @@
    },
    "pX": 0.25409047160731474,
    "ev": null,
-   "recordedAt": "2026-12-16T16:38:47.956Z",
+   "recordedAt": "2026-12-16T22:27:47.551Z",
    "result": null
   },
   {
@@ -431,7 +431,7 @@
    },
    "pX": 0.2942295497780596,
    "ev": null,
-   "recordedAt": "2026-12-16T16:38:47.956Z",
+   "recordedAt": "2026-12-16T22:27:47.551Z",
    "result": null
   },
   {
@@ -455,7 +455,7 @@
    },
    "pX": 0.2702536194681179,
    "ev": null,
-   "recordedAt": "2026-12-16T16:38:47.956Z",
+   "recordedAt": "2026-12-16T22:27:47.551Z",
    "result": null
   },
   {
@@ -479,7 +479,7 @@
    },
    "pX": 0.2783761391880695,
    "ev": null,
-   "recordedAt": "2026-12-16T16:38:47.956Z",
+   "recordedAt": "2026-12-16T22:27:47.551Z",
    "result": null
   },
   {
@@ -503,7 +503,7 @@
    },
    "pX": 0.2920353982300885,
    "ev": null,
-   "recordedAt": "2026-12-16T16:38:47.956Z",
+   "recordedAt": "2026-12-16T22:27:47.551Z",
    "result": null
   },
   {
@@ -527,7 +527,7 @@
    },
    "pX": 0.2700640830027464,
    "ev": null,
-   "recordedAt": "2026-12-16T16:38:47.956Z",
+   "recordedAt": "2026-12-16T22:27:47.551Z",
    "result": null
   },
   {
@@ -551,7 +551,7 @@
    },
    "pX": 0.2921535893155259,
    "ev": null,
-   "recordedAt": "2026-12-16T16:38:47.956Z",
+   "recordedAt": "2026-12-16T22:27:47.551Z",
    "result": null
   },
   {
@@ -575,7 +575,7 @@
    },
    "pX": 0.2754741472560756,
    "ev": null,
-   "recordedAt": "2026-12-16T16:38:47.956Z",
+   "recordedAt": "2026-12-16T22:27:47.551Z",
    "result": null
   },
   {
