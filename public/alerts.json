@@ -1,6 +1,6 @@
 {
- "updatedAt": "2026-12-16T22:28:03.471Z",
- "push": "quiet",
+ "updatedAt": "2026-12-17T12:16:59.801Z",
+ "push": "sent",
  "topicSet": true,
  "state": {
   "SP1|Sevilla|Santander|2026-12-19": {
@@ -17,7 +17,7 @@
    "best": 3.4,
    "book": "DraftKings",
    "kickoff": "2026-12-19T15:15:00.000Z",
-   "score": 0.2941681832447407,
+   "score": 0.294114422367106,
    "sentSignal": "STRONG",
    "sentBest": 3.3
   },
@@ -50,7 +50,7 @@
   },
   "SP1|Celta|Ath Madrid|2026-12-20": {
    "signal": "NONE",
-   "best": 3.6,
+   "best": 3.55,
    "book": "DraftKings",
    "kickoff": "2026-12-20T15:15:00.000Z",
    "score": null,
@@ -71,7 +71,7 @@
    "best": 3.15,
    "book": "DraftKings",
    "kickoff": "2026-12-20T17:30:00.000Z",
-   "score": 0.31252734785131986,
+   "score": 0.3125772963719277,
    "sentSignal": "STRONG",
    "sentBest": 3.35
   },
@@ -131,7 +131,7 @@
   },
   "I1|Roma|Juventus|2026-12-19": {
    "signal": "NONE",
-   "best": 3.45,
+   "best": 3.4,
    "book": "DraftKings",
    "kickoff": "2026-12-19T19:45:00.000Z",
    "score": null,
@@ -140,7 +140,7 @@
   },
   "I1|Fiorentina|Bologna|2026-12-20": {
    "signal": "NONE",
-   "best": 3.2,
+   "best": 3.25,
    "book": "DraftKings",
    "kickoff": "2026-12-20T11:30:00.000Z",
    "score": null,
@@ -242,7 +242,7 @@
    "best": 3.35,
    "book": "DraftKings",
    "kickoff": "2026-12-20T14:00:00.000Z",
-   "score": 0.2971553787865329,
+   "score": 0.29713617664653796,
    "sentSignal": "STRONG",
    "sentBest": 3.4
   },
@@ -278,7 +278,7 @@
    "best": 3.15,
    "book": "DraftKings",
    "kickoff": "2026-12-19T15:00:00.000Z",
-   "score": 0.31379004622813655,
+   "score": 0.31385109785346704,
    "sentSignal": "STRONG",
    "sentBest": 3.15
   },
@@ -296,13 +296,13 @@
    "best": 3.3,
    "book": "DraftKings",
    "kickoff": "2026-12-19T18:00:00.000Z",
-   "score": 0.29366021018027805,
-   "sentSignal": null,
-   "sentBest": null
+   "score": 0.2936003943031749,
+   "sentSignal": "STRONG",
+   "sentBest": 3.3
   },
   "G1|Olympiakos|Panetolikos|2026-12-20": {
    "signal": "NONE",
-   "best": 9.5,
+   "best": 10,
    "book": "DraftKings",
    "kickoff": "2026-12-20T15:00:00.000Z",
    "score": null,
@@ -320,7 +320,7 @@
   },
   "G1|OFI Crete|Kalamata|2026-12-20": {
    "signal": "NONE",
-   "best": 3.6,
+   "best": 3.65,
    "book": "DraftKings",
    "kickoff": "2026-12-20T16:30:00.000Z",
    "score": null,
@@ -395,7 +395,7 @@
    "best": 3.2,
    "book": "DraftKings",
    "kickoff": "2026-12-19T14:00:00.000Z",
-   "score": 0.30937476208264464,
+   "score": 0.30944928467193805,
    "sentSignal": "STRONG",
    "sentBest": 3.15
   },
@@ -485,7 +485,7 @@
    "best": 3.15,
    "book": "DraftKings",
    "kickoff": "2026-12-20T13:00:00.000Z",
-   "score": 0.3036917631026341,
+   "score": 0.3037603703773234,
    "sentSignal": "STRONG",
    "sentBest": 3.15
   },
@@ -494,7 +494,7 @@
    "best": 3.1,
    "book": "DraftKings",
    "kickoff": "2026-12-20T15:15:00.000Z",
-   "score": 0.3105416600114099,
+   "score": 0.31059202013102255,
    "sentSignal": "STRONG",
    "sentBest": 3.1
   },
@@ -557,7 +557,7 @@
    "best": 3.35,
    "book": "DraftKings",
    "kickoff": "2026-12-19T15:00:00.000Z",
-   "score": 0.2943220344415812,
+   "score": 0.29426092723313657,
    "sentSignal": "STRONG",
    "sentBest": 3.2
   },
@@ -599,6 +599,23 @@
   }
  },
  "log": [
+  {
+   "key": "G1|Kifisia|Atromitos|2026-12-19",
+   "league": "G1",
+   "leagueName": "Super League 1",
+   "flag": "🇬🇷",
+   "home": "Kifisia",
+   "away": "Atromitos",
+   "kickoff": "2026-12-19T18:00:00.000Z",
+   "signal": "STRONG",
+   "odds": 3.3,
+   "book": "DraftKings",
+   "score": 0.2936003943031749,
+   "type": "new",
+   "rank": 9,
+   "at": "2026-12-17T12:16:59.801Z",
+   "push": "sent"
+  },
   {
    "key": "SC1|Livingston|Dunfermline|2026-12-19",
    "league": "SC1",
@@ -1591,21 +1608,6 @@
    "kickoff": "2026-12-06T17:30:00.000Z",
    "signal": "STRONG",
    "odds": 2.95,
-   "book": "DraftKings",
-   "type": "new",
-   "at": "2026-12-01T14:19:11.281Z",
-   "push": "off"
-  },
-  {
-   "key": "E0|Everton|Fulham|2026-12-06",
-   "league": "E0",
-   "leagueName": "Premier League",
-   "flag": "🏴",
-   "home": "Everton",
-   "away": "Fulham",
-   "kickoff": "2026-12-06T14:00:00.000Z",
-   "signal": "STRONG",
-   "odds": 3.4,
    "book": "DraftKings",
    "type": "new",
    "at": "2026-12-01T14:19:11.281Z",
