@@ -1,5 +1,5 @@
 {
- "updatedAt": "2026-12-17T19:29:44.623Z",
+ "updatedAt": "2026-12-18T11:55:45.305Z",
  "push": "sent",
  "topicSet": true,
  "state": {
@@ -68,10 +68,10 @@
   },
   "SP1|Getafe|Levante|2026-12-20": {
    "signal": "STRONG",
-   "best": 3.15,
+   "best": 3.1,
    "book": "DraftKings",
    "kickoff": "2026-12-20T17:30:00.000Z",
-   "score": 0.31368644096302184,
+   "score": 0.31396660626168343,
    "sentSignal": "STRONG",
    "sentBest": 3.35
   },
@@ -95,7 +95,7 @@
   },
   "I1|Frosinone|Lazio|2026-12-18": {
    "signal": "NONE",
-   "best": 3.9,
+   "best": 3.8,
    "book": "DraftKings",
    "kickoff": "2026-12-18T17:30:00.000Z",
    "score": null,
@@ -122,7 +122,7 @@
   },
   "I1|Milan|Como|2026-12-19": {
    "signal": "NONE",
-   "best": 3.45,
+   "best": 3.4,
    "book": "DraftKings",
    "kickoff": "2026-12-19T17:00:00.000Z",
    "score": null,
@@ -149,7 +149,7 @@
   },
   "I1|Torino|Cagliari|2026-12-20": {
    "signal": "NONE",
-   "best": 3.1,
+   "best": 3.15,
    "book": "DraftKings",
    "kickoff": "2026-12-20T14:00:00.000Z",
    "score": null,
@@ -176,7 +176,7 @@
   },
   "I1|Atalanta|Napoli|2026-12-20": {
    "signal": "NONE",
-   "best": 3.7,
+   "best": 3.75,
    "book": "DraftKings",
    "kickoff": "2026-12-20T19:45:00.000Z",
    "score": null,
@@ -239,21 +239,21 @@
   },
   "E0|Nott'm Forest|Everton|2026-12-20": {
    "signal": "STRONG",
-   "best": 3.4,
+   "best": 3.35,
    "book": "DraftKings",
    "kickoff": "2026-12-20T14:00:00.000Z",
-   "score": 0.2942550223703279,
+   "score": 0.2941450869331641,
    "sentSignal": "STRONG",
    "sentBest": 3.4
   },
   "E0|Sunderland|Crystal Palace|2026-12-20": {
-   "signal": "STRONG",
-   "best": 3.4,
+   "signal": "NONE",
+   "best": 3.35,
    "book": "DraftKings",
    "kickoff": "2026-12-20T14:00:00.000Z",
-   "score": 0.2920387952549076,
-   "sentSignal": "STRONG",
-   "sentBest": 3.4
+   "score": null,
+   "sentSignal": null,
+   "sentBest": null
   },
   "E0|Arsenal|Man United|2026-12-20": {
    "signal": "NONE",
@@ -365,7 +365,7 @@
   },
   "I2|Carrarese|Avellino|2026-12-19": {
    "signal": "NONE",
-   "best": 3.2,
+   "best": 3.1,
    "book": "DraftKings",
    "kickoff": "2026-12-19T14:00:00.000Z",
    "score": null,
@@ -374,7 +374,7 @@
   },
   "I2|Juve Stabia|Mantova|2026-12-19": {
    "signal": "NONE",
-   "best": 3.45,
+   "best": 3.3,
    "book": "DraftKings",
    "kickoff": "2026-12-19T14:00:00.000Z",
    "score": null,
@@ -383,7 +383,7 @@
   },
   "I2|Padova|Cesena|2026-12-19": {
    "signal": "NONE",
-   "best": 3.35,
+   "best": 3.25,
    "book": "DraftKings",
    "kickoff": "2026-12-19T14:00:00.000Z",
    "score": null,
@@ -401,7 +401,7 @@
   },
   "I2|Empoli|Sampdoria|2026-12-19": {
    "signal": "NONE",
-   "best": 3.15,
+   "best": 3.1,
    "book": "DraftKings",
    "kickoff": "2026-12-19T16:15:00.000Z",
    "score": null,
@@ -419,7 +419,7 @@
   },
   "I2|Catanzaro|Arezzo|2026-12-20": {
    "signal": "NONE",
-   "best": 3.7,
+   "best": 3.55,
    "book": "DraftKings",
    "kickoff": "2026-12-20T14:00:00.000Z",
    "score": null,
@@ -491,10 +491,10 @@
   },
   "SP2|Tenerife|Oviedo|2026-12-20": {
    "signal": "STRONG",
-   "best": 3.15,
+   "best": 3.1,
    "book": "DraftKings",
    "kickoff": "2026-12-20T15:15:00.000Z",
-   "score": 0.3101344758674555,
+   "score": 0.3118405650970578,
    "sentSignal": "STRONG",
    "sentBest": 3.1
   },
@@ -518,7 +518,7 @@
   },
   "SP2|Castellon|Granada|2026-12-20": {
    "signal": "NONE",
-   "best": 4.7,
+   "best": 4.8,
    "book": "DraftKings",
    "kickoff": "2026-12-20T20:00:00.000Z",
    "score": null,
@@ -554,10 +554,10 @@
   },
   "SC1|Livingston|Dunfermline|2026-12-19": {
    "signal": "STRONG",
-   "best": 3.35,
+   "best": 3.3,
    "book": "DraftKings",
    "kickoff": "2026-12-19T15:00:00.000Z",
-   "score": 0.29426092723313657,
+   "score": 0.2964756121512749,
    "sentSignal": "STRONG",
    "sentBest": 3.2
   },
@@ -572,7 +572,7 @@
   },
   "SC1|Stenhousemuir|Inverness C|2026-12-19": {
    "signal": "NONE",
-   "best": 3.8,
+   "best": 3.95,
    "book": "DraftKings",
    "kickoff": "2026-12-19T15:00:00.000Z",
    "score": null,
@@ -599,6 +599,23 @@
   }
  },
  "log": [
+  {
+   "key": "E0|Sunderland|Crystal Palace|2026-12-20",
+   "league": "E0",
+   "leagueName": "Premier League",
+   "flag": "🏴",
+   "home": "Sunderland",
+   "away": "Crystal Palace",
+   "kickoff": "2026-12-20T14:00:00.000Z",
+   "signal": "NONE",
+   "odds": 3.35,
+   "book": "DraftKings",
+   "score": null,
+   "type": "lost",
+   "prevSignal": "STRONG",
+   "at": "2026-12-18T11:55:45.305Z",
+   "push": "sent"
+  },
   {
    "key": "E0|Sunderland|Crystal Palace|2026-12-20",
    "league": "E0",
@@ -1595,21 +1612,6 @@
    "kickoff": "2026-12-04T20:00:00.000Z",
    "signal": "STRONG",
    "odds": 3.4,
-   "book": "DraftKings",
-   "type": "new",
-   "at": "2026-12-01T14:19:11.281Z",
-   "push": "off"
-  },
-  {
-   "key": "SP1|Osasuna|Elche|2026-12-06",
-   "league": "SP1",
-   "leagueName": "La Liga",
-   "flag": "🇪🇸",
-   "home": "Osasuna",
-   "away": "Elche",
-   "kickoff": "2026-12-06T13:00:00.000Z",
-   "signal": "STRONG",
-   "odds": 3.55,
    "book": "DraftKings",
    "type": "new",
    "at": "2026-12-01T14:19:11.281Z",
