@@ -1,5 +1,5 @@
 {
- "updatedAt": "2026-12-20T21:45:55.176Z",
+ "updatedAt": "2026-12-21T01:21:40.823Z",
  "push": "quiet",
  "topicSet": true,
  "state": {
@@ -32,7 +32,7 @@
   },
   "E0|Everton|Sunderland|2026-12-26": {
    "signal": "NONE",
-   "best": 3.55,
+   "best": 3.45,
    "book": "DraftKings",
    "kickoff": "2026-12-26T15:00:00.000Z",
    "score": null,
@@ -41,7 +41,7 @@
   },
   "E0|Fulham|Brighton|2026-12-26": {
    "signal": "NONE",
-   "best": 3.55,
+   "best": 3.65,
    "book": "DraftKings",
    "kickoff": "2026-12-26T15:00:00.000Z",
    "score": null,
@@ -50,7 +50,7 @@
   },
   "E0|Ipswich|Brentford|2026-12-26": {
    "signal": "NONE",
-   "best": 4,
+   "best": 4.2,
    "book": "DraftKings",
    "kickoff": "2026-12-26T15:00:00.000Z",
    "score": null,
@@ -77,7 +77,7 @@
   },
   "E0|Newcastle|Man City|2026-12-26": {
    "signal": "NONE",
-   "best": 4.1,
+   "best": 4,
    "book": "DraftKings",
    "kickoff": "2026-12-26T20:00:00.000Z",
    "score": null,
@@ -95,7 +95,7 @@
   },
   "E0|Man United|Nott'm Forest|2026-12-27": {
    "signal": "NONE",
-   "best": 3.65,
+   "best": 3.7,
    "book": "DraftKings",
    "kickoff": "2026-12-27T16:30:00.000Z",
    "score": null,
@@ -113,7 +113,7 @@
   },
   "G1|Olympiakos|AEK|2026-12-23": {
    "signal": "NONE",
-   "best": 3.6,
+   "best": 3.65,
    "book": "DraftKings",
    "kickoff": "2026-12-23T18:00:00.000Z",
    "score": null,
@@ -221,7 +221,7 @@
   },
   "SC1|Arbroath|Inverness C|2026-12-23": {
    "signal": "NONE",
-   "best": 4,
+   "best": 3.85,
    "book": "DraftKings",
    "kickoff": "2026-12-23T19:30:00.000Z",
    "score": null,

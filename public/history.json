@@ -1,5 +1,5 @@
 {
- "updatedAt": "2026-12-20T21:45:18.817Z",
+ "updatedAt": "2026-12-21T01:21:27.524Z",
  "rules": "προεπιλεγμένα όρια",
  "entries": [
   {
@@ -23,7 +23,7 @@
    },
    "pX": 0.28994082840236685,
    "ev": null,
-   "recordedAt": "2026-12-20T21:45:18.817Z",
+   "recordedAt": "2026-12-21T01:21:27.524Z",
    "result": null
   },
   {
@@ -38,16 +38,16 @@
    "near": "under",
    "odds": {
     "h": 2.1,
-    "d": 3.65,
-    "a": 3.3,
-    "over": 1.74,
+    "d": 3.7,
+    "a": 3.2,
+    "over": 1.71,
     "under": 2.05,
     "dMax": null,
     "src": "DraftKings μέσω ESPN"
    },
-   "pX": 0.26013513513513514,
+   "pX": 0.2552221800227877,
    "ev": null,
-   "recordedAt": "2026-12-20T21:45:18.817Z",
+   "recordedAt": "2026-12-21T01:21:27.524Z",
    "result": null
   },
   {
@@ -71,7 +71,7 @@
    },
    "pX": 0.26874625074985004,
    "ev": null,
-   "recordedAt": "2026-12-20T21:45:18.817Z",
+   "recordedAt": "2026-12-21T01:21:27.524Z",
    "result": null
   },
   {
@@ -95,7 +95,7 @@
    },
    "pX": 0.29402693533463553,
    "ev": null,
-   "recordedAt": "2026-12-20T21:45:18.817Z",
+   "recordedAt": "2026-12-21T01:21:27.524Z",
    "result": null
   },
   {
@@ -119,7 +119,7 @@
    },
    "pX": 0.2560834298957126,
    "ev": null,
-   "recordedAt": "2026-12-20T21:45:18.817Z",
+   "recordedAt": "2026-12-21T01:21:27.524Z",
    "result": null
   },
   {
@@ -143,7 +143,7 @@
    },
    "pX": 0.33727810650887574,
    "ev": null,
-   "recordedAt": "2026-12-20T21:45:18.817Z",
+   "recordedAt": "2026-12-21T01:21:27.524Z",
    "result": null
   },
   {
@@ -167,7 +167,7 @@
    },
    "pX": 0.29391431863412587,
    "ev": null,
-   "recordedAt": "2026-12-20T21:45:18.817Z",
+   "recordedAt": "2026-12-21T01:21:27.524Z",
    "result": null
   },
   {
@@ -191,7 +191,7 @@
    },
    "pX": 0.29076860512403413,
    "ev": null,
-   "recordedAt": "2026-12-20T21:45:18.817Z",
+   "recordedAt": "2026-12-21T01:21:27.524Z",
    "result": null
   },
   {
@@ -205,41 +205,17 @@
    "kind": "NEAR",
    "near": "closeness",
    "odds": {
-    "h": 1.8,
-    "d": 3.55,
-    "a": 4.5,
+    "h": 1.87,
+    "d": 3.45,
+    "a": 4.4,
     "over": 2.1,
     "under": 1.71,
     "dMax": null,
     "src": "DraftKings μέσω ESPN"
    },
-   "pX": 0.2658788774002954,
+   "pX": 0.27555719285319585,
    "ev": null,
-   "recordedAt": "2026-12-20T21:45:18.817Z",
-   "result": null
-  },
-  {
-   "key": "E0|Fulham|Brighton|2026-12-26",
-   "league": "E0",
-   "leagueName": "Premier League",
-   "flag": "🏴",
-   "home": "Fulham",
-   "away": "Brighton",
-   "kickoff": "2026-12-26T15:00:00.000Z",
-   "kind": "NEAR",
-   "near": "under",
-   "odds": {
-    "h": 3.6,
-    "d": 3.55,
-    "a": 2,
-    "over": 1.74,
-    "under": 2.05,
-    "dMax": null,
-    "src": "DraftKings μέσω ESPN"
-   },
-   "pX": 0.2658788774002954,
-   "ev": null,
-   "recordedAt": "2026-12-20T21:45:18.817Z",
+   "recordedAt": "2026-12-21T01:21:27.524Z",
    "result": null
   },
   {
@@ -263,7 +239,7 @@
    },
    "pX": 0.2673353264538529,
    "ev": null,
-   "recordedAt": "2026-12-20T21:45:18.817Z",
+   "recordedAt": "2026-12-21T01:21:27.524Z",
    "result": null
   },
   {
@@ -287,7 +263,7 @@
    },
    "pX": 0.26833324392468216,
    "ev": null,
-   "recordedAt": "2026-12-20T21:45:18.817Z",
+   "recordedAt": "2026-12-21T01:21:27.524Z",
    "result": null
   },
   {
@@ -311,31 +287,7 @@
    },
    "pX": 0.27288994929913507,
    "ev": null,
-   "recordedAt": "2026-12-20T21:45:18.817Z",
-   "result": null
-  },
-  {
-   "key": "G1|Olympiakos|AEK|2026-12-23",
-   "league": "G1",
-   "leagueName": "Super League 1",
-   "flag": "🇬🇷",
-   "home": "Olympiakos",
-   "away": "AEK",
-   "kickoff": "2026-12-23T18:00:00.000Z",
-   "kind": "NEAR",
-   "near": "propensity",
-   "odds": {
-    "h": 1.91,
-    "d": 3.6,
-    "a": 3.6,
-    "over": 1.77,
-    "under": 1.91,
-    "dMax": null,
-    "src": "DraftKings μέσω ESPN"
-   },
-   "pX": 0.2574123989218329,
-   "ev": null,
-   "recordedAt": "2026-12-20T21:45:18.817Z",
+   "recordedAt": "2026-12-21T01:21:27.524Z",
    "result": null
   },
   {
