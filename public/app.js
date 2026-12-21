@@ -1225,25 +1225,27 @@ function shortPending(kickoff) {
   return now - t < 2.2 * 3600e3 ? '⚽ παίζεται' : '⌛ αναμονή';
 }
 /** Ιστορικό ανά εβδομάδα: κάθε Παρ–Δευ με το δικό της ποσοστό, για να φαίνεται αν το ~40% επαναλαμβάνεται. */
-function renderWeekly(st, nst = null) {
+function renderWeekly(st, nst = null, tst = null) {
   const h = weeklyHistory(st);
   const nearOf = new Map((nst?.weeks || []).map((w) => [w.week, w]));
-  if (!h.rows.some((r) => r.settled || r.pending) && !nst?.settled) return '';
+  const topOf = new Map((tst?.weeks || []).map((w) => [w.week, w]));
+  if (!h.rows.some((r) => r.settled || r.pending) && !nst?.settled && !tst?.settled) return '';
   const dm = (d) => (d ? `${d.slice(8, 10)}/${d.slice(5, 7)}` : '');
   const rows = h.rows.map((r) => {
     const w = r.rate == null ? 0 : Math.min(100, r.rate * 100 / 0.6);
     const be = r.breakEven == null ? null : Math.min(100, r.breakEven * 100 / 0.6);
     const live = r.done ? '' : ' <span class="muted">· σε εξέλιξη</span>';
     return `<tr><td>${esc(dm(r.from))}–${esc(dm(r.to))}${live}</td>
-      <td><b>${r.settled ? `${r.hits}/${r.settled}` : '—'}</b> ${r.settled ? `<b class="${r.net > 0 ? 'lv-pass' : 'lv-fail'}">${fmtPct(r.rate)}</b>` : ''}
-        <div class="wk-bar" aria-hidden="true"><span style="width:${w.toFixed(0)}%"></span>${be == null ? '' : `<i style="left:${be.toFixed(0)}%"></i>`}</div>
+      <td><b>${r.settled ? `${r.hits}/${r.settled}` : r.empty ? '<span class="muted">κανένα σήμα</span>' : '—'}</b> ${r.settled ? `<b class="${r.net > 0 ? 'lv-pass' : 'lv-fail'}">${fmtPct(r.rate)}</b>` : ''}
+        ${r.empty ? '' : `<div class="wk-bar" aria-hidden="true"><span style="width:${w.toFixed(0)}%"></span>${be == null ? '' : `<i style="left:${be.toFixed(0)}%"></i>`}</div>`}
         ${r.settled ? `<span class="muted small">αγορά ${fmtPct(r.expRate)}</span>` : ''}
+        ${topOf.get(r.week)?.settled ? `<div class="small">🏆 Top 10 <b>${topOf.get(r.week).hits}/${topOf.get(r.week).settled}</b> ${fmtPct(topOf.get(r.week).rate)}</div>` : ''}
         ${nearOf.get(r.week)?.settled ? `<div class="small near-wk">παρά λίγο <b>${nearOf.get(r.week).hits}/${nearOf.get(r.week).settled}</b> ${fmtPct(nearOf.get(r.week).rate)}</div>` : ''}</td>
       <td class="num">${r.settled ? `<b class="${r.net > 0 ? 'lv-pass' : r.net < 0 ? 'lv-fail' : ''}">${eurS(r.net)}</b>` : '—'}</td>
       <td class="num">${r.cumSettled ? `${fmtPct(r.cumRate)}<br><span class="muted small">${eurS(r.cumNet)}</span>` : '—'}</td></tr>`;
   }).join('');
   const ci = h.ci && st.settled ? `<p class="muted small">Με ${st.settled} ματς, το πραγματικό ποσοστό του μοντέλου είναι πιθανότατα (95%) κάπου ανάμεσα σε ${fmtPct(h.ci.lo)} και ${fmtPct(h.ci.hi)}. Το διάστημα στενεύει όσο μαζεύονται εβδομάδες.</p>` : '';
-  const tally = h.closedWeeks ? `<p class="small">Κλειστές εβδομάδες: <b>${h.closedWeeks}</b> · με κέρδος: <b>${h.aboveBreakEven}/${h.closedWeeks}</b>${h.closedWeeks > 1 ? ` · ποσοστό από ${fmtPct(h.minRate)} έως ${fmtPct(h.maxRate)}` : ''}</p>` : '';
+  const tally = h.closedWeeks ? `<p class="small">Κλειστές εβδομάδες: <b>${h.closedWeeks}</b> · με κέρδος: <b>${h.aboveBreakEven}/${h.closedWeeks}</b>${h.closedWeeks > 1 ? ` · ποσοστό από ${fmtPct(h.minRate)} έως ${fmtPct(h.maxRate)}` : ''}${h.emptyWeeks ? ` · χωρίς κανένα σήμα: <b>${h.emptyWeeks}</b>` : ''}</p>` : '';
   return `<h3 class="wk-title">Ιστορικό ανά εβδομάδα</h3>
     <p class="muted small">Κάθε εβδομάδα (Παρασκευή–Δευτέρα) μένει ξεχωριστή με το δικό της ποσοστό. «1€ σε όλα» = 1€ στο Χ σε κάθε σήμα με την απόδοση του κλειδώματος. Η κάθετη γραμμή στη μπάρα είναι το νεκρό σημείο (1 / μέση απόδοση): πάνω από αυτήν η εβδομάδα βγαίνει κερδισμένη.</p>
     <table class="hits-tbl wk-tbl"><thead><tr><th>Εβδομάδα</th><th>Χ ήρθαν</th><th class="num">1€ σε όλα</th><th class="num">Σύνολο ως τότε</th></tr></thead><tbody>${rows}</tbody></table>
@@ -1314,7 +1316,7 @@ function renderHits() {
         ${kpi('Η αγορά περίμενε', st.settled ? fmtPct(st.expRate) : '—')}
         ${kpi('Εκκρεμούν', `${st.pending}`)}
       </div>
-      ${renderWeekly(st, nst)}
+      ${renderWeekly(st, nst, tst)}
       ${nearCmp}
       ${st.settled ? `<div class="hits-tables"><table class="hits-tbl"><caption class="small muted">Ανά θέση κατάταξης</caption>${bandRows}</table>
         <table class="hits-tbl"><caption class="small muted">Ανά πρωτάθλημα</caption>${lgRows}</table></div>
