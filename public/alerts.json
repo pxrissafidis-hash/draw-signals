@@ -1,32 +1,14 @@
 {
- "updatedAt": "2026-12-21T14:05:19.191Z",
+ "updatedAt": "2026-12-21T22:20:27.608Z",
  "push": "none",
  "topicSet": true,
  "state": {
-  "SP1|Ath Bilbao|Betis|2026-12-21": {
-   "signal": "NONE",
-   "best": 3.85,
-   "book": "DraftKings",
-   "kickoff": "2026-12-21T20:00:00.000Z",
-   "score": null,
-   "sentSignal": null,
-   "sentBest": null
-  },
-  "E0|Chelsea|Aston Villa|2026-12-21": {
-   "signal": "NONE",
-   "best": 3.9,
-   "book": "bwin",
-   "kickoff": "2026-12-21T20:00:00.000Z",
-   "score": null,
-   "sentSignal": null,
-   "sentBest": null
-  },
   "E0|Aston Villa|Leeds|2026-12-26": {
    "signal": "STRONG",
-   "best": 3.45,
+   "best": 3.4,
    "book": "DraftKings",
    "kickoff": "2026-12-26T12:30:00.000Z",
-   "score": 0.2859206902219644,
+   "score": 0.28939222645126095,
    "sentSignal": "STRONG",
    "sentBest": 3.45
   },
@@ -68,7 +50,7 @@
   },
   "E0|Hull|Liverpool|2026-12-26": {
    "signal": "NONE",
-   "best": 4.4,
+   "best": 4.5,
    "book": "DraftKings",
    "kickoff": "2026-12-26T17:30:00.000Z",
    "score": null,
@@ -113,7 +95,7 @@
   },
   "G1|Olympiakos|AEK|2026-12-23": {
    "signal": "NONE",
-   "best": 3.55,
+   "best": 3.65,
    "book": "DraftKings",
    "kickoff": "2026-12-23T18:00:00.000Z",
    "score": null,
@@ -188,7 +170,7 @@
    "best": 3.2,
    "book": "DraftKings",
    "kickoff": "2026-12-27T14:00:00.000Z",
-   "score": 0.305425338648409,
+   "score": 0.3016704859232381,
    "sentSignal": "STRONG",
    "sentBest": 3.2
   },
@@ -209,15 +191,6 @@
    "score": 0.3044555889764083,
    "sentSignal": "STRONG",
    "sentBest": 3.2
-  },
-  "SP2|Celta B|Eldense|2026-12-21": {
-   "signal": "NONE",
-   "best": 3.4,
-   "book": "καλύτερη αγοράς",
-   "kickoff": "2026-12-21T19:30:00.000Z",
-   "score": null,
-   "sentSignal": null,
-   "sentBest": null
   },
   "SC1|Arbroath|Inverness C|2026-12-23": {
    "signal": "NONE",
