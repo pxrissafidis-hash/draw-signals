@@ -1,6 +1,6 @@
 {
- "updatedAt": "2026-12-21T01:29:20.823Z",
- "push": "quiet",
+ "updatedAt": "2026-12-21T13:20:37.728Z",
+ "push": "sent",
  "topicSet": true,
  "state": {
   "SP1|Ath Bilbao|Betis|2026-12-21": {
@@ -15,7 +15,7 @@
   "E0|Chelsea|Aston Villa|2026-12-21": {
    "signal": "NONE",
    "best": 3.9,
-   "book": "DraftKings",
+   "book": "bwin",
    "kickoff": "2026-12-21T20:00:00.000Z",
    "score": null,
    "sentSignal": null,
@@ -86,7 +86,7 @@
   },
   "E0|Coventry|Chelsea|2026-12-27": {
    "signal": "NONE",
-   "best": 4.2,
+   "best": 4.3,
    "book": "DraftKings",
    "kickoff": "2026-12-27T14:00:00.000Z",
    "score": null,
@@ -113,7 +113,7 @@
   },
   "G1|Olympiakos|AEK|2026-12-23": {
    "signal": "NONE",
-   "best": 3.65,
+   "best": 3.55,
    "book": "DraftKings",
    "kickoff": "2026-12-23T18:00:00.000Z",
    "score": null,
@@ -158,7 +158,7 @@
   },
   "I2|Cremonese|Ascoli|2026-12-27": {
    "signal": "NONE",
-   "best": 3.6,
+   "best": 3.55,
    "book": "DraftKings",
    "kickoff": "2026-12-27T14:00:00.000Z",
    "score": null,
@@ -167,7 +167,7 @@
   },
   "I2|Mantova|Padova|2026-12-27": {
    "signal": "NONE",
-   "best": 4.3,
+   "best": 4.4,
    "book": "DraftKings",
    "kickoff": "2026-12-27T14:00:00.000Z",
    "score": null,
@@ -185,12 +185,12 @@
   },
   "I2|Virtus Entella|Benevento|2026-12-27": {
    "signal": "STRONG",
-   "best": 3.15,
+   "best": 3.2,
    "book": "DraftKings",
    "kickoff": "2026-12-27T14:00:00.000Z",
-   "score": 0.30832791150472677,
-   "sentSignal": null,
-   "sentBest": null
+   "score": 0.305425338648409,
+   "sentSignal": "STRONG",
+   "sentBest": 3.2
   },
   "I2|Cesena|Pisa|2026-12-27": {
    "signal": "NONE",
@@ -207,8 +207,8 @@
    "book": "DraftKings",
    "kickoff": "2026-12-27T18:30:00.000Z",
    "score": 0.3044555889764083,
-   "sentSignal": null,
-   "sentBest": null
+   "sentSignal": "STRONG",
+   "sentBest": 3.2
   },
   "SP2|Celta B|Eldense|2026-12-21": {
    "signal": "NONE",
@@ -230,7 +230,7 @@
   },
   "SC1|Ayr|Morton|2026-12-23": {
    "signal": "NONE",
-   "best": 3.9,
+   "best": 3.95,
    "book": "DraftKings",
    "kickoff": "2026-12-23T19:45:00.000Z",
    "score": null,
@@ -239,7 +239,7 @@
   },
   "SC1|Dunfermline|Raith Rvs|2026-12-26": {
    "signal": "NONE",
-   "best": 3.45,
+   "best": 3.6,
    "book": "DraftKings",
    "kickoff": "2026-12-26T15:00:00.000Z",
    "score": null,
@@ -266,6 +266,40 @@
   }
  },
  "log": [
+  {
+   "key": "I2|Virtus Entella|Benevento|2026-12-27",
+   "league": "I2",
+   "leagueName": "Serie B",
+   "flag": "🇮🇹",
+   "home": "Virtus Entella",
+   "away": "Benevento",
+   "kickoff": "2026-12-27T14:00:00.000Z",
+   "signal": "STRONG",
+   "odds": 3.2,
+   "book": "DraftKings",
+   "score": 0.305425338648409,
+   "type": "new",
+   "rank": 2,
+   "at": "2026-12-21T13:20:37.728Z",
+   "push": "sent"
+  },
+  {
+   "key": "I2|Sampdoria|Verona|2026-12-27",
+   "league": "I2",
+   "leagueName": "Serie B",
+   "flag": "🇮🇹",
+   "home": "Sampdoria",
+   "away": "Verona",
+   "kickoff": "2026-12-27T18:30:00.000Z",
+   "signal": "STRONG",
+   "odds": 3.2,
+   "book": "DraftKings",
+   "score": 0.3044555889764083,
+   "type": "new",
+   "rank": 3,
+   "at": "2026-12-21T13:20:37.728Z",
+   "push": "sent"
+  },
   {
    "key": "I2|Sudtirol|Carrarese|2026-12-27",
    "league": "I2",
@@ -1251,45 +1285,12 @@
    "prevSignal": "STRONG",
    "at": "2026-12-05T15:08:18.048Z",
    "push": "sent"
-  },
-  {
-   "key": "G1|Asteras Tripolis|Kifisia|2026-12-06",
-   "league": "G1",
-   "leagueName": "Super League 1",
-   "flag": "🇬🇷",
-   "home": "Asteras Tripolis",
-   "away": "Kifisia",
-   "kickoff": "2026-12-06T14:00:00.000Z",
-   "signal": "NONE",
-   "odds": 3.2,
-   "book": "bwin",
-   "score": null,
-   "type": "lost",
-   "prevSignal": "STRONG",
-   "at": "2026-12-05T15:08:18.048Z",
-   "push": "sent"
-  },
-  {
-   "key": "G1|OFI Crete|Iraklis|2026-12-06",
-   "league": "G1",
-   "leagueName": "Super League 1",
-   "flag": "🇬🇷",
-   "home": "OFI Crete",
-   "away": "Iraklis",
-   "kickoff": "2026-12-06T16:00:00.000Z",
-   "signal": "NONE",
-   "odds": 3.45,
-   "book": "DraftKings",
-   "score": null,
-   "type": "lost",
-   "prevSignal": "STRONG",
-   "at": "2026-12-05T15:08:18.048Z",
-   "push": "sent"
   }
  ],
  "season": "2627",
  "paperSent": [
   "2026-11-30",
-  "2026-12-07"
+  "2026-12-07",
+  "2026-12-14"
  ]
 }
