@@ -246,3 +246,17 @@ test('oddsMove: Παρασκευή → τώρα', () => {
   assert.equal(oddsMove(paper, 'K1', null), null);
   assert.equal(oddsMove(null, 'K1', 3), null);
 });
+
+test('εβδομάδα χωρίς σήματα κλείνει όταν έχουν σκορ τα Top 10 / παρά λίγο', () => {
+  const mk = (key, result) => ({ key, rank: 1, home: 'A', away: 'B', league: 'G1', odds: 3, pMkt: 0.3, result });
+  const open = { week: '2026-12-14', from: '2026-12-18', to: '2026-12-21', picks: [],
+    near: [mk('n1', { hg: 1, ag: 1 })], top: [mk('t1', { hg: 2, ag: 0 }), mk('t2', null)] };
+  assert.equal(hitStats([open]).weeks[0].done, false);
+  assert.equal(hitStats([open], { manual: { t2: { draw: false } } }).weeks[0].done, true);
+  const shut = { ...open, top: [mk('t1', { hg: 2, ag: 0 }), mk('t2', { void: true })] };
+  const w = hitStats([shut]).weeks[0];
+  assert.equal(w.done, true); assert.equal(w.empty, true);
+  const h = weeklyHistory(hitStats([shut]));
+  assert.equal(h.emptyWeeks, 1); assert.equal(h.closedWeeks, 0);
+  assert.equal(hitStats([{ ...open, near: [], top: [] }]).weeks[0].done, false);
+});

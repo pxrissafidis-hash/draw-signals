@@ -227,7 +227,12 @@ export function hitStats(weeks, { manual = {}, played = new Set(), list = 'picks
       } else if (status === 'pending') { wp++; pending++; } else voids++;
       return { ...p, status, result, local, played: played.has(p.key) };
     });
-    return { week: w.week, from: w.from, to: w.to, frozenAt: w.frozenAt, picks, ...fin(wt), pending: wp, done: picks.length > 0 && wp === 0, draws: picks.filter((p) => p.status === 'won') };
+    // Εβδομάδα χωρίς κανένα σήμα: κλείνει όταν έχουν σκορ και τα υπόλοιπα ματς της (Top 10, παρά λίγο),
+    // αλλιώς θα έμενε για πάντα «σε εξέλιξη».
+    const isOpen = (p) => pickStatus(p) === 'pending' && !(manual[p.key] && (typeof manual[p.key].hg === 'number' || typeof manual[p.key].draw === 'boolean'));
+    const others = weekItems(w);
+    const done = picks.length > 0 ? wp === 0 : others.length > 0 && !others.some(isOpen);
+    return { week: w.week, from: w.from, to: w.to, frozenAt: w.frozenAt, picks, ...fin(wt), pending: wp, done, empty: picks.length === 0, draws: picks.filter((p) => p.status === 'won') };
   });
   return {
     weeks: out, ...fin(total), pending, voids,
@@ -257,7 +262,7 @@ export function weeklyHistory(st) {
   let h = 0, n = 0, net = 0;
   const rows = asc.map((w) => {
     h += w.hits; n += w.settled; net += w.net;
-    return { week: w.week, from: w.from, to: w.to, hits: w.hits, settled: w.settled, pending: w.pending, done: w.done,
+    return { week: w.week, from: w.from, to: w.to, hits: w.hits, settled: w.settled, pending: w.pending, done: w.done, empty: w.empty,
       rate: w.rate, expRate: w.expRate, net: w.net, avgOdds: w.avgOdds, breakEven: w.breakEven,
       cumHits: h, cumSettled: n, cumRate: n ? h / n : null, cumNet: round2(net) };
   });
@@ -266,6 +271,7 @@ export function weeklyHistory(st) {
   return {
     rows: rows.reverse(),
     closedWeeks: closed.length,
+    emptyWeeks: rows.filter((r) => r.done && r.empty).length,
     aboveBreakEven: closed.filter((r) => r.net > 0).length,
     minRate: rates.length ? Math.min(...rates) : null,
     maxRate: rates.length ? Math.max(...rates) : null,
