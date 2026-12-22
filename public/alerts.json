@@ -1,5 +1,5 @@
 {
- "updatedAt": "2026-12-22T13:24:15.526Z",
+ "updatedAt": "2026-12-22T20:38:56.119Z",
  "push": "none",
  "topicSet": true,
  "state": {
@@ -8,7 +8,7 @@
    "best": 3.45,
    "book": "DraftKings",
    "kickoff": "2026-12-26T12:30:00.000Z",
-   "score": 0.2834821989899363,
+   "score": 0.28306936547263617,
    "sentSignal": "STRONG",
    "sentBest": 3.45
   },
@@ -122,7 +122,7 @@
   },
   "G1|Olympiakos|AEK|2026-12-23": {
    "signal": "NONE",
-   "best": 3.65,
+   "best": 3.7,
    "book": "DraftKings",
    "kickoff": "2026-12-23T18:00:00.000Z",
    "score": null,
@@ -176,7 +176,7 @@
   },
   "I2|Mantova|Padova|2026-12-27": {
    "signal": "NONE",
-   "best": 4.4,
+   "best": 4.3,
    "book": "DraftKings",
    "kickoff": "2026-12-27T14:00:00.000Z",
    "score": null,
@@ -185,10 +185,10 @@
   },
   "I2|Sudtirol|Carrarese|2026-12-27": {
    "signal": "STRONG",
-   "best": 2.75,
+   "best": 2.8,
    "book": "DraftKings",
    "kickoff": "2026-12-27T14:00:00.000Z",
-   "score": 0.31239796178394147,
+   "score": 0.31266811760224844,
    "sentSignal": "STRONG",
    "sentBest": 2.75
   },
@@ -197,7 +197,7 @@
    "best": 3.2,
    "book": "DraftKings",
    "kickoff": "2026-12-27T14:00:00.000Z",
-   "score": 0.3016704859232381,
+   "score": 0.3017347129529151,
    "sentSignal": "STRONG",
    "sentBest": 3.2
   },
@@ -212,10 +212,10 @@
   },
   "I2|Sampdoria|Verona|2026-12-27": {
    "signal": "STRONG",
-   "best": 3.2,
+   "best": 3.1,
    "book": "DraftKings",
    "kickoff": "2026-12-27T18:30:00.000Z",
-   "score": 0.3044555889764083,
+   "score": 0.30567561273719507,
    "sentSignal": "STRONG",
    "sentBest": 3.2
   },
@@ -230,7 +230,7 @@
   },
   "SC1|Ayr|Morton|2026-12-23": {
    "signal": "NONE",
-   "best": 3.95,
+   "best": 3.85,
    "book": "DraftKings",
    "kickoff": "2026-12-23T19:45:00.000Z",
    "score": null,
