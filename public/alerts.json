@@ -1,14 +1,14 @@
 {
- "updatedAt": "2026-12-22T03:27:43.051Z",
+ "updatedAt": "2026-12-22T13:24:15.526Z",
  "push": "none",
  "topicSet": true,
  "state": {
   "E0|Aston Villa|Leeds|2026-12-26": {
    "signal": "STRONG",
-   "best": 3.4,
+   "best": 3.45,
    "book": "DraftKings",
    "kickoff": "2026-12-26T12:30:00.000Z",
-   "score": 0.28939222645126095,
+   "score": 0.2834821989899363,
    "sentSignal": "STRONG",
    "sentBest": 3.45
   },
@@ -104,7 +104,7 @@
   },
   "E0|Tottenham|Brighton|2026-12-29": {
    "signal": "NONE",
-   "best": 3.6,
+   "best": 3.5,
    "book": "DraftKings",
    "kickoff": "2026-12-29T19:30:00.000Z",
    "score": null,
@@ -221,8 +221,8 @@
   },
   "SC1|Arbroath|Inverness C|2026-12-23": {
    "signal": "NONE",
-   "best": 3.85,
-   "book": "DraftKings",
+   "best": 3.75,
+   "book": "καλύτερη αγοράς",
    "kickoff": "2026-12-23T19:30:00.000Z",
    "score": null,
    "sentSignal": null,
