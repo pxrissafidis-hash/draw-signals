@@ -2127,7 +2127,318 @@
      }
     }
    ]
+  },
+  {
+   "week": "2026-12-21",
+   "from": "2026-12-25",
+   "to": "2026-12-28",
+   "frozenAt": "2026-12-25T12:59:03.754Z",
+   "budget": 50,
+   "method": "return",
+   "picks": [],
+   "near": [
+    {
+     "key": "I2|Sudtirol|Carrarese|2026-12-27",
+     "league": "I2",
+     "leagueName": "Serie B",
+     "flag": "🇮🇹",
+     "home": "Sudtirol",
+     "away": "Carrarese",
+     "kickoff": "2026-12-27T14:00:00.000Z",
+     "signal": "NONE",
+     "near": "ev",
+     "odds": 2.87,
+     "dMax": 3.1,
+     "src": "Μέσος όρος αγοράς",
+     "pMkt": 0.3190504121260766,
+     "rank": 1,
+     "score": 0.3134405695837733,
+     "close": {
+      "d": 2.87,
+      "src": "Τελευταία πριν τη σέντρα · Μέσος όρος αγοράς",
+      "final": false
+     }
+    },
+    {
+     "key": "I2|Sampdoria|Verona|2026-12-27",
+     "league": "I2",
+     "leagueName": "Serie B",
+     "flag": "🇮🇹",
+     "home": "Sampdoria",
+     "away": "Verona",
+     "kickoff": "2026-12-27T18:30:00.000Z",
+     "signal": "NONE",
+     "near": "ev",
+     "odds": 3.06,
+     "dMax": 3.2,
+     "src": "Μέσος όρος αγοράς",
+     "pMkt": 0.29898746130843085,
+     "rank": 2,
+     "score": 0.3054469152864819,
+     "close": {
+      "d": 3.06,
+      "src": "Τελευταία πριν τη σέντρα · Μέσος όρος αγοράς",
+      "final": false
+     }
+    },
+    {
+     "key": "I2|Virtus Entella|Benevento|2026-12-27",
+     "league": "I2",
+     "leagueName": "Serie B",
+     "flag": "🇮🇹",
+     "home": "Virtus Entella",
+     "away": "Benevento",
+     "kickoff": "2026-12-27T14:00:00.000Z",
+     "signal": "NONE",
+     "near": "ev",
+     "odds": 3.16,
+     "dMax": 3.25,
+     "src": "Μέσος όρος αγοράς",
+     "pMkt": 0.29025570145127855,
+     "rank": 3,
+     "score": 0.30326733636184844,
+     "close": {
+      "d": 3.16,
+      "src": "Τελευταία πριν τη σέντρα · Μέσος όρος αγοράς",
+      "final": false
+     }
+    },
+    {
+     "key": "E0|Aston Villa|Leeds|2026-12-26",
+     "league": "E0",
+     "leagueName": "Premier League",
+     "flag": "🏴",
+     "home": "Aston Villa",
+     "away": "Leeds",
+     "kickoff": "2026-12-26T12:30:00.000Z",
+     "signal": "NONE",
+     "near": "ev",
+     "odds": 3.45,
+     "dMax": 3.5,
+     "src": "Μέσος όρος αγοράς",
+     "pMkt": 0.27208313651393484,
+     "rank": 4,
+     "score": 0.28250537167831363,
+     "close": {
+      "d": 3.45,
+      "src": "Τελευταία πριν τη σέντρα · Μέσος όρος αγοράς",
+      "final": false
+     }
+    }
+   ],
+   "top": [
+    {
+     "key": "I2|Sudtirol|Carrarese|2026-12-27",
+     "league": "I2",
+     "leagueName": "Serie B",
+     "flag": "🇮🇹",
+     "home": "Sudtirol",
+     "away": "Carrarese",
+     "kickoff": "2026-12-27T14:00:00.000Z",
+     "signal": "NONE",
+     "odds": 2.87,
+     "dMax": 3.1,
+     "src": "Μέσος όρος αγοράς",
+     "pMkt": 0.3190504121260766,
+     "rank": 1,
+     "score": 0.3134405695837733,
+     "close": {
+      "d": 2.87,
+      "src": "Τελευταία πριν τη σέντρα · Μέσος όρος αγοράς",
+      "final": false
+     }
+    },
+    {
+     "key": "I2|Arezzo|Vicenza|2026-12-27",
+     "league": "I2",
+     "leagueName": "Serie B",
+     "flag": "🇮🇹",
+     "home": "Arezzo",
+     "away": "Vicenza",
+     "kickoff": "2026-12-27T14:00:00.000Z",
+     "signal": "NONE",
+     "odds": 3.1,
+     "dMax": 3.25,
+     "src": "Μέσος όρος αγοράς",
+     "pMkt": 0.29532453153047356,
+     "rank": 2,
+     "score": 0.3089756673456128,
+     "close": {
+      "d": 3.1,
+      "src": "Τελευταία πριν τη σέντρα · Μέσος όρος αγοράς",
+      "final": false
+     }
+    },
+    {
+     "key": "I2|Sampdoria|Verona|2026-12-27",
+     "league": "I2",
+     "leagueName": "Serie B",
+     "flag": "🇮🇹",
+     "home": "Sampdoria",
+     "away": "Verona",
+     "kickoff": "2026-12-27T18:30:00.000Z",
+     "signal": "NONE",
+     "odds": 3.06,
+     "dMax": 3.2,
+     "src": "Μέσος όρος αγοράς",
+     "pMkt": 0.29898746130843085,
+     "rank": 3,
+     "score": 0.3054469152864819,
+     "close": {
+      "d": 3.06,
+      "src": "Τελευταία πριν τη σέντρα · Μέσος όρος αγοράς",
+      "final": false
+     }
+    },
+    {
+     "key": "I2|Virtus Entella|Benevento|2026-12-27",
+     "league": "I2",
+     "leagueName": "Serie B",
+     "flag": "🇮🇹",
+     "home": "Virtus Entella",
+     "away": "Benevento",
+     "kickoff": "2026-12-27T14:00:00.000Z",
+     "signal": "NONE",
+     "odds": 3.16,
+     "dMax": 3.25,
+     "src": "Μέσος όρος αγοράς",
+     "pMkt": 0.29025570145127855,
+     "rank": 4,
+     "score": 0.30326733636184844,
+     "close": {
+      "d": 3.16,
+      "src": "Τελευταία πριν τη σέντρα · Μέσος όρος αγοράς",
+      "final": false
+     }
+    },
+    {
+     "key": "I2|Modena|Palermo|2026-12-27",
+     "league": "I2",
+     "leagueName": "Serie B",
+     "flag": "🇮🇹",
+     "home": "Modena",
+     "away": "Palermo",
+     "kickoff": "2026-12-27T11:30:00.000Z",
+     "signal": "NONE",
+     "odds": 3.17,
+     "dMax": 3.4,
+     "src": "Μέσος όρος αγοράς",
+     "pMkt": 0.2894724737073201,
+     "rank": 5,
+     "score": 0.29125440914163486,
+     "close": {
+      "d": 3.17,
+      "src": "Τελευταία πριν τη σέντρα · Μέσος όρος αγοράς",
+      "final": false
+     }
+    },
+    {
+     "key": "E0|Everton|Sunderland|2026-12-26",
+     "league": "E0",
+     "leagueName": "Premier League",
+     "flag": "🏴",
+     "home": "Everton",
+     "away": "Sunderland",
+     "kickoff": "2026-12-26T15:00:00.000Z",
+     "signal": "NONE",
+     "odds": 3.43,
+     "dMax": 3.55,
+     "src": "Μέσος όρος αγοράς",
+     "pMkt": 0.2738429232861151,
+     "rank": 6,
+     "score": 0.28364448853973834,
+     "close": {
+      "d": 3.43,
+      "src": "Τελευταία πριν τη σέντρα · Μέσος όρος αγοράς",
+      "final": false
+     }
+    },
+    {
+     "key": "E0|Aston Villa|Leeds|2026-12-26",
+     "league": "E0",
+     "leagueName": "Premier League",
+     "flag": "🏴",
+     "home": "Aston Villa",
+     "away": "Leeds",
+     "kickoff": "2026-12-26T12:30:00.000Z",
+     "signal": "NONE",
+     "odds": 3.45,
+     "dMax": 3.5,
+     "src": "Μέσος όρος αγοράς",
+     "pMkt": 0.27208313651393484,
+     "rank": 7,
+     "score": 0.28250537167831363,
+     "close": {
+      "d": 3.45,
+      "src": "Τελευταία πριν τη σέντρα · Μέσος όρος αγοράς",
+      "final": false
+     }
+    },
+    {
+     "key": "I2|Cesena|Pisa|2026-12-27",
+     "league": "I2",
+     "leagueName": "Serie B",
+     "flag": "🇮🇹",
+     "home": "Cesena",
+     "away": "Pisa",
+     "kickoff": "2026-12-27T16:15:00.000Z",
+     "signal": "NONE",
+     "odds": 3.35,
+     "dMax": 3.45,
+     "src": "Μέσος όρος αγοράς",
+     "pMkt": 0.2730660924300149,
+     "rank": 8,
+     "score": 0.28027761968276166,
+     "close": {
+      "d": 3.35,
+      "src": "Τελευταία πριν τη σέντρα · Μέσος όρος αγοράς",
+      "final": false
+     }
+    },
+    {
+     "key": "E0|Tottenham|Bournemouth|2026-12-26",
+     "league": "E0",
+     "leagueName": "Premier League",
+     "flag": "🏴",
+     "home": "Tottenham",
+     "away": "Bournemouth",
+     "kickoff": "2026-12-26T15:00:00.000Z",
+     "signal": "NONE",
+     "odds": 3.5,
+     "dMax": 3.6,
+     "src": "Μέσος όρος αγοράς",
+     "pMkt": 0.2677005637986935,
+     "rank": 9,
+     "score": 0.27798801744728624,
+     "close": {
+      "d": 3.5,
+      "src": "Τελευταία πριν τη σέντρα · Μέσος όρος αγοράς",
+      "final": false
+     }
+    },
+    {
+     "key": "I2|Cremonese|Ascoli|2026-12-27",
+     "league": "I2",
+     "leagueName": "Serie B",
+     "flag": "🇮🇹",
+     "home": "Cremonese",
+     "away": "Ascoli",
+     "kickoff": "2026-12-27T14:00:00.000Z",
+     "signal": "NONE",
+     "odds": 3.48,
+     "dMax": 3.6,
+     "src": "Μέσος όρος αγοράς",
+     "pMkt": 0.2636909047276218,
+     "rank": 10,
+     "score": 0.2709660860320646,
+     "close": {
+      "d": 3.48,
+      "src": "Τελευταία πριν τη σέντρα · Μέσος όρος αγοράς",
+      "final": false
+     }
+    }
+   ]
   }
  ],
- "updatedAt": "2026-12-24T20:25:55.852Z"
+ "updatedAt": "2026-12-25T12:59:03.754Z"
 }

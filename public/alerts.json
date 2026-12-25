@@ -1,6 +1,6 @@
 {
- "updatedAt": "2026-12-24T20:26:00.815Z",
- "push": "sent",
+ "updatedAt": "2026-12-25T12:59:08.801Z",
+ "push": "none",
  "topicSet": true,
  "state": {
   "E0|Aston Villa|Leeds|2026-12-26": {
@@ -183,6 +183,15 @@
    "sentSignal": null,
    "sentBest": null
   },
+  "E0|Leeds|Everton|2027-01-01": {
+   "signal": "NONE",
+   "best": null,
+   "book": null,
+   "kickoff": "2027-01-01T20:00:00.000Z",
+   "score": null,
+   "sentSignal": null,
+   "sentBest": null
+  },
   "I2|Avellino|Juve Stabia|2026-12-26": {
    "signal": "NONE",
    "best": 3.65,
@@ -213,7 +222,7 @@
   "I2|Catanzaro|Empoli|2026-12-27": {
    "signal": "NONE",
    "best": 3.8,
-   "book": "καλύτερη αγοράς",
+   "book": "DraftKings",
    "kickoff": "2026-12-27T14:00:00.000Z",
    "score": null,
    "sentSignal": null,
@@ -222,7 +231,7 @@
   "I2|Cremonese|Ascoli|2026-12-27": {
    "signal": "NONE",
    "best": 3.6,
-   "book": "DraftKings",
+   "book": "bwin",
    "kickoff": "2026-12-27T14:00:00.000Z",
    "score": null,
    "sentSignal": null,
@@ -231,7 +240,7 @@
   "I2|Mantova|Padova|2026-12-27": {
    "signal": "NONE",
    "best": 4.4,
-   "book": "DraftKings",
+   "book": "bwin",
    "kickoff": "2026-12-27T14:00:00.000Z",
    "score": null,
    "sentSignal": null,
