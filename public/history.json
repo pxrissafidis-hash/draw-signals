@@ -1,7 +1,271 @@
 {
- "updatedAt": "2026-12-25T20:22:11.200Z",
+ "updatedAt": "2026-12-26T02:31:21.269Z",
  "rules": "προεπιλεγμένα όρια",
  "entries": [
+  {
+   "key": "F1|Monaco|Nice|2027-01-02",
+   "league": "F1",
+   "leagueName": "Ligue 1",
+   "flag": "🇫🇷",
+   "home": "Monaco",
+   "away": "Nice",
+   "kickoff": "2027-01-02T20:00:00.000Z",
+   "kind": "NEAR",
+   "near": "under",
+   "odds": {
+    "h": 1.91,
+    "d": 3.65,
+    "a": 3.6,
+    "over": 1.67,
+    "under": 2.05,
+    "dMax": null,
+    "src": "DraftKings μέσω ESPN"
+   },
+   "pX": 0.2547846225104215,
+   "ev": null,
+   "recordedAt": "2026-12-26T02:31:21.269Z",
+   "result": null
+  },
+  {
+   "key": "F1|Lorient|Auxerre|2027-01-02",
+   "league": "F1",
+   "leagueName": "Ligue 1",
+   "flag": "🇫🇷",
+   "home": "Lorient",
+   "away": "Auxerre",
+   "kickoff": "2027-01-02T20:00:00.000Z",
+   "kind": "NEAR",
+   "near": "closeness",
+   "odds": {
+    "h": 1.71,
+    "d": 3.65,
+    "a": 4.7,
+    "over": 1.91,
+    "under": 1.77,
+    "dMax": null,
+    "src": "DraftKings μέσω ESPN"
+   },
+   "pX": 0.25568263158731924,
+   "ev": null,
+   "recordedAt": "2026-12-26T02:31:21.269Z",
+   "result": null
+  },
+  {
+   "key": "SP2|Granada|Almeria|2027-01-02",
+   "league": "SP2",
+   "leagueName": "La Liga 2",
+   "flag": "🇪🇸",
+   "home": "Granada",
+   "away": "Almeria",
+   "kickoff": "2027-01-02T20:00:00.000Z",
+   "kind": "NEAR",
+   "near": "propensity",
+   "odds": {
+    "h": 2.5,
+    "d": 3.25,
+    "a": 2.7,
+    "over": 1.87,
+    "under": 1.77,
+    "dMax": null,
+    "src": "DraftKings μέσω ESPN"
+   },
+   "pX": 0.2854122621564482,
+   "ev": null,
+   "recordedAt": "2026-12-26T02:31:21.269Z",
+   "result": null
+  },
+  {
+   "key": "F2|Clermont|Pau FC|2027-01-02",
+   "league": "F2",
+   "leagueName": "Ligue 2",
+   "flag": "🇫🇷",
+   "home": "Clermont",
+   "away": "Pau FC",
+   "kickoff": "2027-01-02T18:00:00.000Z",
+   "kind": "STRONG",
+   "near": null,
+   "odds": {
+    "h": 3.05,
+    "d": 3.15,
+    "a": 2.3,
+    "over": 1.95,
+    "under": 1.71,
+    "dMax": null,
+    "src": "DraftKings μέσω ESPN"
+   },
+   "pX": 0.29391431863412587,
+   "ev": null,
+   "recordedAt": "2026-12-26T02:31:21.269Z",
+   "result": null
+  },
+  {
+   "key": "F2|Grenoble|Sochaux|2027-01-02",
+   "league": "F2",
+   "leagueName": "Ligue 2",
+   "flag": "🇫🇷",
+   "home": "Grenoble",
+   "away": "Sochaux",
+   "kickoff": "2027-01-02T18:00:00.000Z",
+   "kind": "STRONG",
+   "near": null,
+   "odds": {
+    "h": 2.45,
+    "d": 3.05,
+    "a": 2.9,
+    "over": 2.25,
+    "under": 1.54,
+    "dMax": null,
+    "src": "DraftKings μέσω ESPN"
+   },
+   "pX": 0.30334080478172704,
+   "ev": null,
+   "recordedAt": "2026-12-26T02:31:21.269Z",
+   "result": null
+  },
+  {
+   "key": "F2|Montpellier|Guingamp|2027-01-02",
+   "league": "F2",
+   "leagueName": "Ligue 2",
+   "flag": "🇫🇷",
+   "home": "Montpellier",
+   "away": "Guingamp",
+   "kickoff": "2027-01-02T18:00:00.000Z",
+   "kind": "NEAR",
+   "near": "under",
+   "odds": {
+    "h": 1.95,
+    "d": 3.5,
+    "a": 3.6,
+    "over": 1.74,
+    "under": 1.91,
+    "dMax": null,
+    "src": "DraftKings μέσω ESPN"
+   },
+   "pX": 0.2654566080544526,
+   "ev": null,
+   "recordedAt": "2026-12-26T02:31:21.269Z",
+   "result": null
+  },
+  {
+   "key": "SP2|Valladolid|Burgos|2027-01-02",
+   "league": "SP2",
+   "leagueName": "La Liga 2",
+   "flag": "🇪🇸",
+   "home": "Valladolid",
+   "away": "Burgos",
+   "kickoff": "2027-01-02T17:30:00.000Z",
+   "kind": "NEAR",
+   "near": "propensity",
+   "odds": {
+    "h": 1.91,
+    "d": 3.5,
+    "a": 3.75,
+    "over": 1.95,
+    "under": 1.71,
+    "dMax": null,
+    "src": "DraftKings μέσω ESPN"
+   },
+   "pX": 0.26554824358142554,
+   "ev": null,
+   "recordedAt": "2026-12-26T02:31:21.269Z",
+   "result": null
+  },
+  {
+   "key": "SP1|Levante|Valencia|2027-01-02",
+   "league": "SP1",
+   "leagueName": "La Liga",
+   "flag": "🇪🇸",
+   "home": "Levante",
+   "away": "Valencia",
+   "kickoff": "2027-01-02T15:15:00.000Z",
+   "kind": "STRONG",
+   "near": null,
+   "odds": {
+    "h": 2.55,
+    "d": 3.3,
+    "a": 2.75,
+    "over": 1.91,
+    "under": 1.83,
+    "dMax": null,
+    "src": "DraftKings μέσω ESPN"
+   },
+   "pX": 0.2861952861952861,
+   "ev": null,
+   "recordedAt": "2026-12-26T02:31:21.269Z",
+   "result": null
+  },
+  {
+   "key": "SP2|Girona|Sabadell|2027-01-02",
+   "league": "SP2",
+   "leagueName": "La Liga 2",
+   "flag": "🇪🇸",
+   "home": "Girona",
+   "away": "Sabadell",
+   "kickoff": "2027-01-02T15:15:00.000Z",
+   "kind": "NEAR",
+   "near": "closeness",
+   "odds": {
+    "h": 1.87,
+    "d": 3.5,
+    "a": 3.8,
+    "over": 2.1,
+    "under": 1.63,
+    "dMax": null,
+    "src": "DraftKings μέσω ESPN"
+   },
+   "pX": 0.2636636859485733,
+   "ev": null,
+   "recordedAt": "2026-12-26T02:31:21.269Z",
+   "result": null
+  },
+  {
+   "key": "I1|Torino|Venezia|2027-01-02",
+   "league": "I1",
+   "leagueName": "Serie A",
+   "flag": "🇮🇹",
+   "home": "Torino",
+   "away": "Venezia",
+   "kickoff": "2027-01-02T14:00:00.000Z",
+   "kind": "NEAR",
+   "near": "propensity",
+   "odds": {
+    "h": 2.2,
+    "d": 3.15,
+    "a": 3.1,
+    "over": 1.95,
+    "under": 1.77,
+    "dMax": null,
+    "src": "DraftKings μέσω ESPN"
+   },
+   "pX": 0.29002764193068253,
+   "ev": null,
+   "recordedAt": "2026-12-26T02:31:21.269Z",
+   "result": null
+  },
+  {
+   "key": "I1|Cagliari|Genoa|2027-01-02",
+   "league": "I1",
+   "leagueName": "Serie A",
+   "flag": "🇮🇹",
+   "home": "Cagliari",
+   "away": "Genoa",
+   "kickoff": "2027-01-02T11:30:00.000Z",
+   "kind": "NEAR",
+   "near": "propensity",
+   "odds": {
+    "h": 2.65,
+    "d": 2.85,
+    "a": 2.75,
+    "over": 2.3,
+    "under": 1.56,
+    "dMax": null,
+    "src": "DraftKings μέσω ESPN"
+   },
+   "pX": 0.32135376474479105,
+   "ev": null,
+   "recordedAt": "2026-12-26T02:31:21.269Z",
+   "result": null
+  },
   {
    "key": "E0|Aston Villa|Liverpool|2026-12-30",
    "league": "E0",
@@ -23,7 +287,7 @@
    },
    "pX": 0.23537362425178604,
    "ev": null,
-   "recordedAt": "2026-12-25T20:22:11.200Z",
+   "recordedAt": "2026-12-26T02:31:21.269Z",
    "result": null
   },
   {
@@ -47,7 +311,7 @@
    },
    "pX": 0.2522231204527081,
    "ev": null,
-   "recordedAt": "2026-12-25T20:22:11.200Z",
+   "recordedAt": "2026-12-26T02:31:21.269Z",
    "result": null
   },
   {
@@ -71,7 +335,7 @@
    },
    "pX": 0.2627986348122867,
    "ev": null,
-   "recordedAt": "2026-12-25T20:22:11.200Z",
+   "recordedAt": "2026-12-26T02:31:21.269Z",
    "result": null
   },
   {
@@ -95,7 +359,7 @@
    },
    "pX": 0.2591937435992924,
    "ev": null,
-   "recordedAt": "2026-12-25T20:22:11.200Z",
+   "recordedAt": "2026-12-26T02:31:21.269Z",
    "result": null
   },
   {
@@ -119,7 +383,7 @@
    },
    "pX": 0.27076029249724526,
    "ev": null,
-   "recordedAt": "2026-12-25T20:22:11.200Z",
+   "recordedAt": "2026-12-26T02:31:21.269Z",
    "result": null
   },
   {
@@ -143,7 +407,7 @@
    },
    "pX": 0.29898746130843085,
    "ev": -0.043240123813021225,
-   "recordedAt": "2026-12-25T20:22:11.200Z",
+   "recordedAt": "2026-12-26T02:31:21.269Z",
    "result": null
   },
   {
@@ -167,7 +431,7 @@
    },
    "pX": 0.3190504121260766,
    "ev": -0.010943722409162526,
-   "recordedAt": "2026-12-25T20:22:11.200Z",
+   "recordedAt": "2026-12-26T02:31:21.269Z",
    "result": null
   },
   {
@@ -191,7 +455,7 @@
    },
    "pX": 0.29025570145127855,
    "ev": -0.05666897028334472,
-   "recordedAt": "2026-12-25T20:22:11.200Z",
+   "recordedAt": "2026-12-26T02:31:21.269Z",
    "result": null
   },
   {
@@ -215,7 +479,7 @@
    },
    "pX": 0.27208313651393484,
    "ev": -0.04770902220122808,
-   "recordedAt": "2026-12-25T20:22:11.200Z",
+   "recordedAt": "2026-12-26T02:31:21.269Z",
    "result": null
   },
   {

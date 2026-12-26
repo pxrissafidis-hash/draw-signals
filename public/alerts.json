@@ -1,8 +1,89 @@
 {
- "updatedAt": "2026-12-25T20:22:26.201Z",
- "push": "none",
+ "updatedAt": "2026-12-26T02:31:37.203Z",
+ "push": "quiet",
  "topicSet": true,
  "state": {
+  "SP1|Vallecano|Ath Madrid|2027-01-02": {
+   "signal": "NONE",
+   "best": 3.9,
+   "book": "DraftKings",
+   "kickoff": "2027-01-02T13:00:00.000Z",
+   "score": null,
+   "sentSignal": null,
+   "sentBest": null
+  },
+  "SP1|Levante|Valencia|2027-01-02": {
+   "signal": "STRONG",
+   "best": 3.3,
+   "book": "DraftKings",
+   "kickoff": "2027-01-02T15:15:00.000Z",
+   "score": 0.2978343593105766,
+   "sentSignal": null,
+   "sentBest": null
+  },
+  "SP1|Sociedad|Osasuna|2027-01-02": {
+   "signal": "NONE",
+   "best": 4.1,
+   "book": "DraftKings",
+   "kickoff": "2027-01-02T17:30:00.000Z",
+   "score": null,
+   "sentSignal": null,
+   "sentBest": null
+  },
+  "SP1|Espanol|Barcelona|2027-01-02": {
+   "signal": "NONE",
+   "best": 7,
+   "book": "DraftKings",
+   "kickoff": "2027-01-02T20:00:00.000Z",
+   "score": null,
+   "sentSignal": null,
+   "sentBest": null
+  },
+  "I1|Cagliari|Genoa|2027-01-02": {
+   "signal": "NONE",
+   "best": 2.85,
+   "book": "DraftKings",
+   "kickoff": "2027-01-02T11:30:00.000Z",
+   "score": null,
+   "sentSignal": null,
+   "sentBest": null
+  },
+  "I1|Fiorentina|Lazio|2027-01-02": {
+   "signal": "NONE",
+   "best": 3.65,
+   "book": "DraftKings",
+   "kickoff": "2027-01-02T14:00:00.000Z",
+   "score": null,
+   "sentSignal": null,
+   "sentBest": null
+  },
+  "I1|Torino|Venezia|2027-01-02": {
+   "signal": "NONE",
+   "best": 3.15,
+   "book": "DraftKings",
+   "kickoff": "2027-01-02T14:00:00.000Z",
+   "score": null,
+   "sentSignal": null,
+   "sentBest": null
+  },
+  "I1|Roma|Frosinone|2027-01-02": {
+   "signal": "NONE",
+   "best": 5.25,
+   "book": "DraftKings",
+   "kickoff": "2027-01-02T17:00:00.000Z",
+   "score": null,
+   "sentSignal": null,
+   "sentBest": null
+  },
+  "I1|Monza|Milan|2027-01-02": {
+   "signal": "NONE",
+   "best": 3.7,
+   "book": "DraftKings",
+   "kickoff": "2027-01-02T19:45:00.000Z",
+   "score": null,
+   "sentSignal": null,
+   "sentBest": null
+  },
   "E0|Aston Villa|Leeds|2026-12-26": {
    "signal": "NONE",
    "best": 3.5,
@@ -50,7 +131,7 @@
   },
   "E0|Hull|Liverpool|2026-12-26": {
    "signal": "NONE",
-   "best": 4.7,
+   "best": 4.8,
    "book": "DraftKings",
    "kickoff": "2026-12-26T17:30:00.000Z",
    "score": null,
@@ -60,7 +141,7 @@
   "E0|Newcastle|Man City|2026-12-26": {
    "signal": "NONE",
    "best": 4.1,
-   "book": "DraftKings",
+   "book": "καλύτερη αγοράς",
    "kickoff": "2026-12-26T20:00:00.000Z",
    "score": null,
    "sentSignal": null,
@@ -192,9 +273,117 @@
    "sentSignal": null,
    "sentBest": null
   },
-  "I2|Avellino|Juve Stabia|2026-12-26": {
+  "E0|Brighton|Man United|2027-01-02": {
+   "signal": "NONE",
+   "best": null,
+   "book": null,
+   "kickoff": "2027-01-02T12:30:00.000Z",
+   "score": null,
+   "sentSignal": null,
+   "sentBest": null
+  },
+  "E0|Arsenal|Ipswich|2027-01-02": {
+   "signal": "NONE",
+   "best": null,
+   "book": null,
+   "kickoff": "2027-01-02T15:00:00.000Z",
+   "score": null,
+   "sentSignal": null,
+   "sentBest": null
+  },
+  "E0|Brentford|Crystal Palace|2027-01-02": {
+   "signal": "NONE",
+   "best": null,
+   "book": null,
+   "kickoff": "2027-01-02T15:00:00.000Z",
+   "score": null,
+   "sentSignal": null,
+   "sentBest": null
+  },
+  "E0|Liverpool|Coventry|2027-01-02": {
+   "signal": "NONE",
+   "best": null,
+   "book": null,
+   "kickoff": "2027-01-02T15:00:00.000Z",
+   "score": null,
+   "sentSignal": null,
+   "sentBest": null
+  },
+  "E0|Nott'm Forest|Fulham|2027-01-02": {
+   "signal": "NONE",
+   "best": null,
+   "book": null,
+   "kickoff": "2027-01-02T15:00:00.000Z",
+   "score": null,
+   "sentSignal": null,
+   "sentBest": null
+  },
+  "E0|Sunderland|Hull|2027-01-02": {
+   "signal": "NONE",
+   "best": null,
+   "book": null,
+   "kickoff": "2027-01-02T15:00:00.000Z",
+   "score": null,
+   "sentSignal": null,
+   "sentBest": null
+  },
+  "E0|Bournemouth|Aston Villa|2027-01-02": {
+   "signal": "NONE",
+   "best": null,
+   "book": null,
+   "kickoff": "2027-01-02T17:30:00.000Z",
+   "score": null,
+   "sentSignal": null,
+   "sentBest": null
+  },
+  "F1|Brest|Marseille|2027-01-02": {
+   "signal": "NONE",
+   "best": 3.6,
+   "book": "DraftKings",
+   "kickoff": "2027-01-02T16:00:00.000Z",
+   "score": null,
+   "sentSignal": null,
+   "sentBest": null
+  },
+  "F1|Monaco|Nice|2027-01-02": {
+   "signal": "NONE",
+   "best": 3.65,
+   "book": "DraftKings",
+   "kickoff": "2027-01-02T20:00:00.000Z",
+   "score": null,
+   "sentSignal": null,
+   "sentBest": null
+  },
+  "F1|Lorient|Auxerre|2027-01-02": {
+   "signal": "NONE",
+   "best": 3.65,
+   "book": "DraftKings",
+   "kickoff": "2027-01-02T20:00:00.000Z",
+   "score": null,
+   "sentSignal": null,
+   "sentBest": null
+  },
+  "F1|Toulouse|Angers|2027-01-02": {
+   "signal": "NONE",
+   "best": 4.5,
+   "book": "DraftKings",
+   "kickoff": "2027-01-02T20:00:00.000Z",
+   "score": null,
+   "sentSignal": null,
+   "sentBest": null
+  },
+  "F1|Troyes|Rennes|2027-01-02": {
    "signal": "NONE",
    "best": 3.7,
+   "book": "DraftKings",
+   "kickoff": "2027-01-02T20:00:00.000Z",
+   "score": null,
+   "sentSignal": null,
+   "sentBest": null
+  },
+  "I2|Avellino|Juve Stabia|2026-12-26": {
+   "signal": "NONE",
+   "best": 3.75,
    "book": "DraftKings",
    "kickoff": "2026-12-26T16:15:00.000Z",
    "score": null,
@@ -282,6 +471,42 @@
    "sentSignal": null,
    "sentBest": null
   },
+  "SP2|Eibar|Sociedad B|2027-01-02": {
+   "signal": "NONE",
+   "best": 3.9,
+   "book": "DraftKings",
+   "kickoff": "2027-01-02T13:00:00.000Z",
+   "score": null,
+   "sentSignal": null,
+   "sentBest": null
+  },
+  "SP2|Girona|Sabadell|2027-01-02": {
+   "signal": "NONE",
+   "best": 3.5,
+   "book": "DraftKings",
+   "kickoff": "2027-01-02T15:15:00.000Z",
+   "score": null,
+   "sentSignal": null,
+   "sentBest": null
+  },
+  "SP2|Valladolid|Burgos|2027-01-02": {
+   "signal": "NONE",
+   "best": 3.5,
+   "book": "DraftKings",
+   "kickoff": "2027-01-02T17:30:00.000Z",
+   "score": null,
+   "sentSignal": null,
+   "sentBest": null
+  },
+  "SP2|Granada|Almeria|2027-01-02": {
+   "signal": "NONE",
+   "best": 3.25,
+   "book": "DraftKings",
+   "kickoff": "2027-01-02T20:00:00.000Z",
+   "score": null,
+   "sentSignal": null,
+   "sentBest": null
+  },
   "SC1|Dunfermline|Raith Rvs|2026-12-26": {
    "signal": "NONE",
    "best": 3.8,
@@ -305,6 +530,105 @@
    "best": 6,
    "book": "DraftKings",
    "kickoff": "2026-12-26T15:00:00.000Z",
+   "score": null,
+   "sentSignal": null,
+   "sentBest": null
+  },
+  "SC1|Morton|Livingston|2027-01-02": {
+   "signal": "NONE",
+   "best": null,
+   "book": null,
+   "kickoff": "2027-01-02T15:00:00.000Z",
+   "score": null,
+   "sentSignal": null,
+   "sentBest": null
+  },
+  "SC1|Inverness C|Dunfermline|2027-01-02": {
+   "signal": "NONE",
+   "best": null,
+   "book": null,
+   "kickoff": "2027-01-02T15:00:00.000Z",
+   "score": null,
+   "sentSignal": null,
+   "sentBest": null
+  },
+  "SC1|Queens Park|Ayr|2027-01-02": {
+   "signal": "NONE",
+   "best": null,
+   "book": null,
+   "kickoff": "2027-01-02T15:00:00.000Z",
+   "score": null,
+   "sentSignal": null,
+   "sentBest": null
+  },
+  "SC1|Raith Rvs|Arbroath|2027-01-02": {
+   "signal": "NONE",
+   "best": null,
+   "book": null,
+   "kickoff": "2027-01-02T15:00:00.000Z",
+   "score": null,
+   "sentSignal": null,
+   "sentBest": null
+  },
+  "SC1|Stenhousemuir|Partick|2027-01-02": {
+   "signal": "NONE",
+   "best": null,
+   "book": null,
+   "kickoff": "2027-01-02T15:00:00.000Z",
+   "score": null,
+   "sentSignal": null,
+   "sentBest": null
+  },
+  "F2|Clermont|Pau FC|2027-01-02": {
+   "signal": "STRONG",
+   "best": 3.15,
+   "book": "DraftKings",
+   "kickoff": "2027-01-02T18:00:00.000Z",
+   "score": 0.30475112119071046,
+   "sentSignal": null,
+   "sentBest": null
+  },
+  "F2|Dijon|Nantes|2027-01-02": {
+   "signal": "NONE",
+   "best": 3.4,
+   "book": "DraftKings",
+   "kickoff": "2027-01-02T18:00:00.000Z",
+   "score": null,
+   "sentSignal": null,
+   "sentBest": null
+  },
+  "F2|Dunkerque|Boulogne|2027-01-02": {
+   "signal": "NONE",
+   "best": 3.35,
+   "book": "DraftKings",
+   "kickoff": "2027-01-02T18:00:00.000Z",
+   "score": null,
+   "sentSignal": null,
+   "sentBest": null
+  },
+  "F2|Grenoble|Sochaux|2027-01-02": {
+   "signal": "STRONG",
+   "best": 3.05,
+   "book": "DraftKings",
+   "kickoff": "2027-01-02T18:00:00.000Z",
+   "score": 0.31405237431500627,
+   "sentSignal": null,
+   "sentBest": null
+  },
+  "F2|Montpellier|Guingamp|2027-01-02": {
+   "signal": "NONE",
+   "best": 3.5,
+   "book": "DraftKings",
+   "kickoff": "2027-01-02T18:00:00.000Z",
+   "score": null,
+   "sentSignal": null,
+   "sentBest": null
+  },
+  "F2|Rodez|Red Star|2027-01-02": {
+   "signal": "NONE",
+   "best": 3.55,
+   "book": "DraftKings",
+   "kickoff": "2027-01-02T18:00:00.000Z",
    "score": null,
    "sentSignal": null,
    "sentBest": null
