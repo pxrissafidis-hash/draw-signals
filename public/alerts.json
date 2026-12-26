@@ -1,6 +1,6 @@
 {
- "updatedAt": "2026-12-26T17:44:31.013Z",
- "push": "none",
+ "updatedAt": "2026-12-26T22:02:02.979Z",
+ "push": "quiet",
  "topicSet": true,
  "state": {
   "SP1|Vallecano|Ath Madrid|2027-01-02": {
@@ -84,15 +84,6 @@
    "sentSignal": null,
    "sentBest": null
   },
-  "E0|Newcastle|Man City|2026-12-26": {
-   "signal": "NONE",
-   "best": 4.1,
-   "book": "καλύτερη αγοράς",
-   "kickoff": "2026-12-26T20:00:00.000Z",
-   "score": null,
-   "sentSignal": null,
-   "sentBest": null
-  },
   "E0|Coventry|Chelsea|2026-12-27": {
    "signal": "NONE",
    "best": 4.5,
@@ -131,7 +122,7 @@
   },
   "E0|Tottenham|Brighton|2026-12-29": {
    "signal": "NONE",
-   "best": 3.45,
+   "best": 3.5,
    "book": "DraftKings",
    "kickoff": "2026-12-29T19:30:00.000Z",
    "score": null,
@@ -167,7 +158,7 @@
   },
   "E0|Fulham|Arsenal|2026-12-30": {
    "signal": "NONE",
-   "best": 4.4,
+   "best": 4.5,
    "book": "DraftKings",
    "kickoff": "2026-12-30T19:30:00.000Z",
    "score": null,
@@ -383,8 +374,8 @@
   },
   "I2|Virtus Entella|Benevento|2026-12-27": {
    "signal": "NONE",
-   "best": 3.3,
-   "book": "DraftKings",
+   "best": 3.25,
+   "book": "καλύτερη αγοράς",
    "kickoff": "2026-12-27T14:00:00.000Z",
    "score": null,
    "sentSignal": null,
@@ -446,26 +437,26 @@
   },
   "SC1|Morton|Livingston|2027-01-02": {
    "signal": "NONE",
-   "best": null,
-   "book": null,
+   "best": 4.2,
+   "book": "DraftKings",
    "kickoff": "2027-01-02T15:00:00.000Z",
    "score": null,
    "sentSignal": null,
    "sentBest": null
   },
   "SC1|Inverness C|Dunfermline|2027-01-02": {
-   "signal": "NONE",
-   "best": null,
-   "book": null,
+   "signal": "STRONG",
+   "best": 3.15,
+   "book": "DraftKings",
    "kickoff": "2027-01-02T15:00:00.000Z",
-   "score": null,
+   "score": 0.3050674307620304,
    "sentSignal": null,
    "sentBest": null
   },
   "SC1|Queens Park|Ayr|2027-01-02": {
    "signal": "NONE",
-   "best": null,
-   "book": null,
+   "best": 3.65,
+   "book": "DraftKings",
    "kickoff": "2027-01-02T15:00:00.000Z",
    "score": null,
    "sentSignal": null,
@@ -473,8 +464,8 @@
   },
   "SC1|Raith Rvs|Arbroath|2027-01-02": {
    "signal": "NONE",
-   "best": null,
-   "book": null,
+   "best": 3.85,
+   "book": "DraftKings",
    "kickoff": "2027-01-02T15:00:00.000Z",
    "score": null,
    "sentSignal": null,
@@ -482,8 +473,8 @@
   },
   "SC1|Stenhousemuir|Partick|2027-01-02": {
    "signal": "NONE",
-   "best": null,
-   "book": null,
+   "best": 4.2,
+   "book": "DraftKings",
    "kickoff": "2027-01-02T15:00:00.000Z",
    "score": null,
    "sentSignal": null,
