@@ -1,5 +1,5 @@
 {
- "updatedAt": "2026-12-27T18:07:52.957Z",
+ "updatedAt": "2026-12-27T22:27:36.364Z",
  "push": "none",
  "topicSet": true,
  "state": {
@@ -174,15 +174,6 @@
    "sentSignal": null,
    "sentBest": null
   },
-  "E0|Crystal Palace|Arsenal|2026-12-27": {
-   "signal": "NONE",
-   "best": 5,
-   "book": "καλύτερη αγοράς",
-   "kickoff": "2026-12-27T19:00:00.000Z",
-   "score": null,
-   "sentSignal": null,
-   "sentBest": null
-  },
   "E0|Hull|Leeds|2026-12-29": {
    "signal": "NONE",
    "best": 3.65,
@@ -212,7 +203,7 @@
   },
   "E0|Coventry|Brentford|2026-12-30": {
    "signal": "NONE",
-   "best": 4,
+   "best": 4.1,
    "book": "DraftKings",
    "kickoff": "2026-12-30T19:30:00.000Z",
    "score": null,
@@ -239,7 +230,7 @@
   },
   "E0|Man United|Sunderland|2026-12-30": {
    "signal": "NONE",
-   "best": 4.3,
+   "best": 4.4,
    "book": "DraftKings",
    "kickoff": "2026-12-30T19:30:00.000Z",
    "score": null,
@@ -248,7 +239,7 @@
   },
   "E0|Newcastle|Nott'm Forest|2026-12-30": {
    "signal": "NONE",
-   "best": 3.55,
+   "best": 3.6,
    "book": "DraftKings",
    "kickoff": "2026-12-30T19:30:00.000Z",
    "score": null,
@@ -257,7 +248,7 @@
   },
   "E0|Aston Villa|Liverpool|2026-12-30": {
    "signal": "NONE",
-   "best": 3.85,
+   "best": 3.95,
    "book": "DraftKings",
    "kickoff": "2026-12-30T20:15:00.000Z",
    "score": null,
@@ -293,7 +284,7 @@
   },
   "E0|Arsenal|Ipswich|2027-01-02": {
    "signal": "NONE",
-   "best": 7.5,
+   "best": 7,
    "book": "DraftKings",
    "kickoff": "2027-01-02T15:00:00.000Z",
    "score": null,
@@ -302,7 +293,7 @@
   },
   "E0|Brentford|Crystal Palace|2027-01-02": {
    "signal": "NONE",
-   "best": 4.4,
+   "best": 4.3,
    "book": "DraftKings",
    "kickoff": "2027-01-02T15:00:00.000Z",
    "score": null,
@@ -440,15 +431,6 @@
    "best": 4.5,
    "book": "DraftKings",
    "kickoff": "2027-01-03T19:45:00.000Z",
-   "score": null,
-   "sentSignal": null,
-   "sentBest": null
-  },
-  "I2|Sampdoria|Verona|2026-12-27": {
-   "signal": "NONE",
-   "best": 3.2,
-   "book": "BetVictor",
-   "kickoff": "2026-12-27T18:30:00.000Z",
    "score": null,
    "sentSignal": null,
    "sentBest": null
