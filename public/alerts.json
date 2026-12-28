@@ -1,5 +1,5 @@
 {
- "updatedAt": "2026-12-27T22:27:36.364Z",
+ "updatedAt": "2026-12-28T02:17:52.426Z",
  "push": "none",
  "topicSet": true,
  "state": {
@@ -32,7 +32,7 @@
   },
   "SP1|Espanol|Barcelona|2027-01-02": {
    "signal": "NONE",
-   "best": 7,
+   "best": 7.5,
    "book": "DraftKings",
    "kickoff": "2027-01-02T20:00:00.000Z",
    "score": null,
@@ -80,6 +80,15 @@
    "best": 3.55,
    "book": "DraftKings",
    "kickoff": "2027-01-03T20:00:00.000Z",
+   "score": null,
+   "sentSignal": null,
+   "sentBest": null
+  },
+  "SP1|Betis|Alaves|2027-01-04": {
+   "signal": "NONE",
+   "best": 4.1,
+   "book": "DraftKings",
+   "kickoff": "2027-01-04T20:00:00.000Z",
    "score": null,
    "sentSignal": null,
    "sentBest": null
@@ -516,6 +525,24 @@
    "sentSignal": null,
    "sentBest": null
   },
+  "SP2|Leganes|Celta B|2027-01-04": {
+   "signal": "NONE",
+   "best": null,
+   "book": null,
+   "kickoff": "2027-01-04T18:00:00.000Z",
+   "score": null,
+   "sentSignal": null,
+   "sentBest": null
+  },
+  "SP2|Eldense|Ceuta|2027-01-04": {
+   "signal": "NONE",
+   "best": 3.75,
+   "book": "DraftKings",
+   "kickoff": "2027-01-04T20:00:00.000Z",
+   "score": null,
+   "sentSignal": null,
+   "sentBest": null
+  },
   "SC1|Morton|Livingston|2027-01-02": {
    "signal": "NONE",
    "best": 4.2,
@@ -611,6 +638,33 @@
    "best": 3.55,
    "book": "DraftKings",
    "kickoff": "2027-01-02T18:00:00.000Z",
+   "score": null,
+   "sentSignal": null,
+   "sentBest": null
+  },
+  "F2|Annecy|St Etienne|2027-01-04": {
+   "signal": "NONE",
+   "best": 3.9,
+   "book": "DraftKings",
+   "kickoff": "2027-01-04T19:45:00.000Z",
+   "score": null,
+   "sentSignal": null,
+   "sentBest": null
+  },
+  "F2|Metz|Nancy|2027-01-04": {
+   "signal": "NONE",
+   "best": 3.4,
+   "book": "DraftKings",
+   "kickoff": "2027-01-04T19:45:00.000Z",
+   "score": null,
+   "sentSignal": null,
+   "sentBest": null
+  },
+  "F2|Reims|Laval|2027-01-04": {
+   "signal": "NONE",
+   "best": 4,
+   "book": "DraftKings",
+   "kickoff": "2027-01-04T19:45:00.000Z",
    "score": null,
    "sentSignal": null,
    "sentBest": null
