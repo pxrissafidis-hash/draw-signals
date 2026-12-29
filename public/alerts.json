@@ -1,5 +1,5 @@
 {
- "updatedAt": "2026-12-29T00:01:58.335Z",
+ "updatedAt": "2026-12-29T04:21:18.933Z",
  "push": "none",
  "topicSet": true,
  "state": {
@@ -266,7 +266,7 @@
   },
   "E0|Man United|Sunderland|2026-12-30": {
    "signal": "NONE",
-   "best": 4.4,
+   "best": 4.5,
    "book": "DraftKings",
    "kickoff": "2026-12-30T19:30:00.000Z",
    "score": null,
@@ -293,7 +293,7 @@
   },
   "E0|Ipswich|Chelsea|2026-12-30": {
    "signal": "NONE",
-   "best": 4.5,
+   "best": 4.4,
    "book": "DraftKings",
    "kickoff": "2026-12-30T20:15:00.000Z",
    "score": null,
