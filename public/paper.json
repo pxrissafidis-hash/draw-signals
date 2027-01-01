@@ -2508,7 +2508,340 @@
      }
     }
    ]
+  },
+  {
+   "week": "2026-12-28",
+   "from": "2027-01-01",
+   "to": "2027-01-04",
+   "frozenAt": "2027-01-01T14:26:07.330Z",
+   "budget": 50,
+   "method": "return",
+   "picks": [],
+   "near": [
+    {
+     "key": "F2|Grenoble|Sochaux|2027-01-02",
+     "league": "F2",
+     "leagueName": "Ligue 2",
+     "flag": "🇫🇷",
+     "home": "Grenoble",
+     "away": "Sochaux",
+     "kickoff": "2027-01-02T18:00:00.000Z",
+     "signal": "NONE",
+     "near": "ev",
+     "odds": 3.01,
+     "dMax": 3.1,
+     "src": "Μέσος όρος αγοράς",
+     "pMkt": 0.30309408545569355,
+     "rank": 1,
+     "score": 0.31414175227901525,
+     "close": {
+      "d": 3.01,
+      "src": "Τελευταία πριν τη σέντρα · Μέσος όρος αγοράς",
+      "final": false
+     }
+    },
+    {
+     "key": "SC1|Inverness C|Dunfermline|2027-01-02",
+     "league": "SC1",
+     "leagueName": "Σκωτία Championship",
+     "flag": "🏴",
+     "home": "Inverness C",
+     "away": "Dunfermline",
+     "kickoff": "2027-01-02T15:00:00.000Z",
+     "signal": "NONE",
+     "near": "ev",
+     "odds": 3.14,
+     "dMax": 3.3,
+     "src": "Μέσος όρος αγοράς",
+     "pMkt": 0.28916451633887724,
+     "rank": 2,
+     "score": 0.30383319565588796,
+     "close": {
+      "d": 3.14,
+      "src": "Τελευταία πριν τη σέντρα · Μέσος όρος αγοράς",
+      "final": false
+     }
+    },
+    {
+     "key": "E0|Sunderland|Hull|2027-01-02",
+     "league": "E0",
+     "leagueName": "Premier League",
+     "flag": "🏴",
+     "home": "Sunderland",
+     "away": "Hull",
+     "kickoff": "2027-01-02T15:00:00.000Z",
+     "signal": "NONE",
+     "near": "ev",
+     "odds": 3.28,
+     "dMax": 3.4,
+     "src": "Μέσος όρος αγοράς",
+     "pMkt": 0.2855178598116873,
+     "rank": 3,
+     "score": 0.30021063503789497,
+     "close": {
+      "d": 3.28,
+      "src": "Τελευταία πριν τη σέντρα · Μέσος όρος αγοράς",
+      "final": false
+     }
+    },
+    {
+     "key": "SP1|Levante|Valencia|2027-01-02",
+     "league": "SP1",
+     "leagueName": "La Liga",
+     "flag": "🇪🇸",
+     "home": "Levante",
+     "away": "Valencia",
+     "kickoff": "2027-01-02T15:15:00.000Z",
+     "signal": "NONE",
+     "near": "ev",
+     "odds": 3.28,
+     "dMax": 3.4,
+     "src": "Μέσος όρος αγοράς",
+     "pMkt": 0.28607429415586294,
+     "rank": 4,
+     "score": 0.2988674924794464,
+     "close": {
+      "d": 3.28,
+      "src": "Τελευταία πριν τη σέντρα · Μέσος όρος αγοράς",
+      "final": false
+     }
+    },
+    {
+     "key": "SP2|Las Palmas|Tenerife|2027-01-03",
+     "league": "SP2",
+     "leagueName": "La Liga 2",
+     "flag": "🇪🇸",
+     "home": "Las Palmas",
+     "away": "Tenerife",
+     "kickoff": "2027-01-03T17:30:00.000Z",
+     "signal": "NONE",
+     "near": "ev",
+     "odds": 3.21,
+     "dMax": 3.3,
+     "src": "Μέσος όρος αγοράς",
+     "pMkt": 0.28434499593165175,
+     "rank": 5,
+     "score": 0.29669078103812535,
+     "close": {
+      "d": 3.21,
+      "src": "Τελευταία πριν τη σέντρα · Μέσος όρος αγοράς",
+      "final": false
+     }
+    }
+   ],
+   "top": [
+    {
+     "key": "F2|Grenoble|Sochaux|2027-01-02",
+     "league": "F2",
+     "leagueName": "Ligue 2",
+     "flag": "🇫🇷",
+     "home": "Grenoble",
+     "away": "Sochaux",
+     "kickoff": "2027-01-02T18:00:00.000Z",
+     "signal": "NONE",
+     "odds": 3.01,
+     "dMax": 3.1,
+     "src": "Μέσος όρος αγοράς",
+     "pMkt": 0.30309408545569355,
+     "rank": 1,
+     "score": 0.31414175227901525,
+     "close": {
+      "d": 3.01,
+      "src": "Τελευταία πριν τη σέντρα · Μέσος όρος αγοράς",
+      "final": false
+     }
+    },
+    {
+     "key": "I1|Cagliari|Genoa|2027-01-02",
+     "league": "I1",
+     "leagueName": "Serie A",
+     "flag": "🇮🇹",
+     "home": "Cagliari",
+     "away": "Genoa",
+     "kickoff": "2027-01-02T11:30:00.000Z",
+     "signal": "NONE",
+     "odds": 2.95,
+     "dMax": 3.05,
+     "src": "Μέσος όρος αγοράς",
+     "pMkt": 0.3181522637370013,
+     "rank": 2,
+     "score": 0.3130436207966294,
+     "close": {
+      "d": 2.95,
+      "src": "Τελευταία πριν τη σέντρα · Μέσος όρος αγοράς",
+      "final": false
+     }
+    },
+    {
+     "key": "SP2|Granada|Almeria|2027-01-02",
+     "league": "SP2",
+     "leagueName": "La Liga 2",
+     "flag": "🇪🇸",
+     "home": "Granada",
+     "away": "Almeria",
+     "kickoff": "2027-01-02T20:00:00.000Z",
+     "signal": "NONE",
+     "odds": 3.09,
+     "dMax": 3.3,
+     "src": "Μέσος όρος αγοράς",
+     "pMkt": 0.29605046986922523,
+     "rank": 3,
+     "score": 0.30593981564318906,
+     "close": {
+      "d": 3.09,
+      "src": "Τελευταία πριν τη σέντρα · Μέσος όρος αγοράς",
+      "final": false
+     }
+    },
+    {
+     "key": "SC1|Inverness C|Dunfermline|2027-01-02",
+     "league": "SC1",
+     "leagueName": "Σκωτία Championship",
+     "flag": "🏴",
+     "home": "Inverness C",
+     "away": "Dunfermline",
+     "kickoff": "2027-01-02T15:00:00.000Z",
+     "signal": "NONE",
+     "odds": 3.14,
+     "dMax": 3.3,
+     "src": "Μέσος όρος αγοράς",
+     "pMkt": 0.28916451633887724,
+     "rank": 4,
+     "score": 0.30383319565588796,
+     "close": {
+      "d": 3.14,
+      "src": "Τελευταία πριν τη σέντρα · Μέσος όρος αγοράς",
+      "final": false
+     }
+    },
+    {
+     "key": "E0|Sunderland|Hull|2027-01-02",
+     "league": "E0",
+     "leagueName": "Premier League",
+     "flag": "🏴",
+     "home": "Sunderland",
+     "away": "Hull",
+     "kickoff": "2027-01-02T15:00:00.000Z",
+     "signal": "NONE",
+     "odds": 3.28,
+     "dMax": 3.4,
+     "src": "Μέσος όρος αγοράς",
+     "pMkt": 0.2855178598116873,
+     "rank": 5,
+     "score": 0.30021063503789497,
+     "close": {
+      "d": 3.28,
+      "src": "Τελευταία πριν τη σέντρα · Μέσος όρος αγοράς",
+      "final": false
+     }
+    },
+    {
+     "key": "SP1|Levante|Valencia|2027-01-02",
+     "league": "SP1",
+     "leagueName": "La Liga",
+     "flag": "🇪🇸",
+     "home": "Levante",
+     "away": "Valencia",
+     "kickoff": "2027-01-02T15:15:00.000Z",
+     "signal": "NONE",
+     "odds": 3.28,
+     "dMax": 3.4,
+     "src": "Μέσος όρος αγοράς",
+     "pMkt": 0.28607429415586294,
+     "rank": 6,
+     "score": 0.2988674924794464,
+     "close": {
+      "d": 3.28,
+      "src": "Τελευταία πριν τη σέντρα · Μέσος όρος αγοράς",
+      "final": false
+     }
+    },
+    {
+     "key": "I1|Torino|Venezia|2027-01-02",
+     "league": "I1",
+     "leagueName": "Serie A",
+     "flag": "🇮🇹",
+     "home": "Torino",
+     "away": "Venezia",
+     "kickoff": "2027-01-02T14:00:00.000Z",
+     "signal": "NONE",
+     "odds": 3.25,
+     "dMax": 3.3,
+     "src": "Μέσος όρος αγοράς",
+     "pMkt": 0.2892760588765395,
+     "rank": 7,
+     "score": 0.2984932032478407,
+     "close": {
+      "d": 3.25,
+      "src": "Τελευταία πριν τη σέντρα · Μέσος όρος αγοράς",
+      "final": false
+     }
+    },
+    {
+     "key": "SP2|Las Palmas|Tenerife|2027-01-03",
+     "league": "SP2",
+     "leagueName": "La Liga 2",
+     "flag": "🇪🇸",
+     "home": "Las Palmas",
+     "away": "Tenerife",
+     "kickoff": "2027-01-03T17:30:00.000Z",
+     "signal": "NONE",
+     "odds": 3.21,
+     "dMax": 3.3,
+     "src": "Μέσος όρος αγοράς",
+     "pMkt": 0.28434499593165175,
+     "rank": 8,
+     "score": 0.29669078103812535,
+     "close": {
+      "d": 3.21,
+      "src": "Τελευταία πριν τη σέντρα · Μέσος όρος αγοράς",
+      "final": false
+     }
+    },
+    {
+     "key": "F2|Clermont|Pau FC|2027-01-02",
+     "league": "F2",
+     "leagueName": "Ligue 2",
+     "flag": "🇫🇷",
+     "home": "Clermont",
+     "away": "Pau FC",
+     "kickoff": "2027-01-02T18:00:00.000Z",
+     "signal": "NONE",
+     "odds": 3.24,
+     "dMax": 3.4,
+     "src": "Μέσος όρος αγοράς",
+     "pMkt": 0.2815205913410771,
+     "rank": 9,
+     "score": 0.293861500711182,
+     "close": {
+      "d": 3.24,
+      "src": "Τελευταία πριν τη σέντρα · Μέσος όρος αγοράς",
+      "final": false
+     }
+    },
+    {
+     "key": "F2|Dijon|Nantes|2027-01-02",
+     "league": "F2",
+     "leagueName": "Ligue 2",
+     "flag": "🇫🇷",
+     "home": "Dijon",
+     "away": "Nantes",
+     "kickoff": "2027-01-02T18:00:00.000Z",
+     "signal": "NONE",
+     "odds": 3.23,
+     "dMax": 3.4,
+     "src": "Μέσος όρος αγοράς",
+     "pMkt": 0.2830188679245283,
+     "rank": 10,
+     "score": 0.29334467035510975,
+     "close": {
+      "d": 3.23,
+      "src": "Τελευταία πριν τη σέντρα · Μέσος όρος αγοράς",
+      "final": false
+     }
+    }
+   ]
   }
  ],
- "updatedAt": "2026-12-31T21:10:00.369Z"
+ "updatedAt": "2027-01-01T14:26:07.330Z"
 }

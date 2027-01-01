@@ -1,7 +1,31 @@
 {
- "updatedAt": "2026-12-31T21:09:49.351Z",
+ "updatedAt": "2027-01-01T14:26:01.169Z",
  "rules": "προεπιλεγμένα όρια",
  "entries": [
+  {
+   "key": "SP1|Elche|Getafe|2027-01-08",
+   "league": "SP1",
+   "leagueName": "La Liga",
+   "flag": "🇪🇸",
+   "home": "Elche",
+   "away": "Getafe",
+   "kickoff": "2027-01-08T20:00:00.000Z",
+   "kind": "STRONG",
+   "near": null,
+   "odds": {
+    "h": 2.4,
+    "d": 3.15,
+    "a": 3.15,
+    "over": 2.3,
+    "under": 1.61,
+    "dMax": null,
+    "src": "DraftKings μέσω ESPN"
+   },
+   "pX": 0.3018867924528302,
+   "ev": null,
+   "recordedAt": "2027-01-01T14:26:01.169Z",
+   "result": null
+  },
   {
    "key": "E0|Man United|Newcastle|2027-01-07",
    "league": "E0",
@@ -23,7 +47,7 @@
    },
    "pX": 0.2513863216266174,
    "ev": null,
-   "recordedAt": "2026-12-31T21:09:49.351Z",
+   "recordedAt": "2027-01-01T14:26:01.169Z",
    "result": null
   },
   {
@@ -47,7 +71,7 @@
    },
    "pX": 0.2763466042154567,
    "ev": null,
-   "recordedAt": "2026-12-31T21:09:49.351Z",
+   "recordedAt": "2027-01-01T14:26:01.169Z",
    "result": null
   },
   {
@@ -61,17 +85,17 @@
    "kind": "NEAR",
    "near": "under",
    "odds": {
-    "h": 3.45,
-    "d": 3.7,
-    "a": 2,
+    "h": 3.2,
+    "d": 3.6,
+    "a": 2.1,
     "over": 1.71,
-    "under": 2.1,
+    "under": 2.05,
     "dMax": null,
     "src": "DraftKings μέσω ESPN"
    },
-   "pX": 0.2549418067615001,
+   "pX": 0.26046511627906976,
    "ev": null,
-   "recordedAt": "2026-12-31T21:09:49.351Z",
+   "recordedAt": "2027-01-01T14:26:01.169Z",
    "result": null
   },
   {
@@ -86,16 +110,16 @@
    "near": "propensity",
    "odds": {
     "h": 2.6,
-    "d": 3.65,
-    "a": 2.3,
+    "d": 3.5,
+    "a": 2.4,
     "over": null,
     "under": null,
     "dMax": null,
     "src": "DraftKings μέσω ESPN"
    },
-   "pX": 0.25057615755290175,
+   "pX": 0.26284751474304974,
    "ev": null,
-   "recordedAt": "2026-12-31T21:09:49.351Z",
+   "recordedAt": "2027-01-01T14:26:01.169Z",
    "result": null
   },
   {
@@ -119,7 +143,31 @@
    },
    "pX": 0.26104722987741136,
    "ev": null,
-   "recordedAt": "2026-12-31T21:09:49.351Z",
+   "recordedAt": "2027-01-01T14:26:01.169Z",
+   "result": null
+  },
+  {
+   "key": "E0|Ipswich|Coventry|2027-01-06",
+   "league": "E0",
+   "leagueName": "Premier League",
+   "flag": "🏴",
+   "home": "Ipswich",
+   "away": "Coventry",
+   "kickoff": "2027-01-06T19:30:00.000Z",
+   "kind": "NEAR",
+   "near": "propensity",
+   "odds": {
+    "h": 2.1,
+    "d": 3.55,
+    "a": 3.25,
+    "over": 1.8,
+    "under": 1.95,
+    "dMax": null,
+    "src": "DraftKings μέσω ESPN"
+   },
+   "pX": 0.2643555727704077,
+   "ev": null,
+   "recordedAt": "2027-01-01T14:26:01.169Z",
    "result": null
   },
   {
@@ -143,7 +191,7 @@
    },
    "pX": 0.2500262081979243,
    "ev": null,
-   "recordedAt": "2026-12-31T21:09:49.351Z",
+   "recordedAt": "2027-01-01T14:26:01.169Z",
    "result": null
   },
   {
@@ -167,7 +215,7 @@
    },
    "pX": 0.2811296534017972,
    "ev": null,
-   "recordedAt": "2026-12-31T21:09:49.351Z",
+   "recordedAt": "2027-01-01T14:26:01.169Z",
    "result": null
   },
   {
@@ -191,7 +239,7 @@
    },
    "pX": 0.2696629213483146,
    "ev": null,
-   "recordedAt": "2026-12-31T21:09:49.351Z",
+   "recordedAt": "2027-01-01T14:26:01.169Z",
    "result": null
   },
   {
@@ -215,7 +263,7 @@
    },
    "pX": 0.2893709327548806,
    "ev": null,
-   "recordedAt": "2026-12-31T21:09:49.351Z",
+   "recordedAt": "2027-01-01T14:26:01.169Z",
    "result": null
   },
   {
@@ -239,7 +287,7 @@
    },
    "pX": 0.28434499593165175,
    "ev": -0.061661513425549264,
-   "recordedAt": "2026-12-31T21:09:49.351Z",
+   "recordedAt": "2027-01-01T14:26:01.169Z",
    "result": null
   },
   {
@@ -263,7 +311,7 @@
    },
    "pX": 0.30309408545569355,
    "ev": -0.060408335087349996,
-   "recordedAt": "2026-12-31T21:09:49.351Z",
+   "recordedAt": "2027-01-01T14:26:01.169Z",
    "result": null
   },
   {
@@ -287,7 +335,7 @@
    },
    "pX": 0.28607429415586294,
    "ev": -0.02734739987006607,
-   "recordedAt": "2026-12-31T21:09:49.351Z",
+   "recordedAt": "2027-01-01T14:26:01.169Z",
    "result": null
   },
   {
@@ -311,7 +359,7 @@
    },
    "pX": 0.28916451633887724,
    "ev": -0.045757096081705195,
-   "recordedAt": "2026-12-31T21:09:49.351Z",
+   "recordedAt": "2027-01-01T14:26:01.169Z",
    "result": null
   },
   {
@@ -335,7 +383,7 @@
    },
    "pX": 0.2855178598116873,
    "ev": -0.029239276640263157,
-   "recordedAt": "2026-12-31T21:09:49.351Z",
+   "recordedAt": "2027-01-01T14:26:01.169Z",
    "result": null
   },
   {
