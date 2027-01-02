@@ -1,7 +1,127 @@
 {
- "updatedAt": "2027-01-01T21:32:32.012Z",
+ "updatedAt": "2027-01-02T02:50:19.513Z",
  "rules": "προεπιλεγμένα όρια",
  "entries": [
+  {
+   "key": "I2|Juve Stabia|Sampdoria|2027-01-09",
+   "league": "I2",
+   "leagueName": "Serie B",
+   "flag": "🇮🇹",
+   "home": "Juve Stabia",
+   "away": "Sampdoria",
+   "kickoff": "2027-01-09T14:00:00.000Z",
+   "kind": "NEAR",
+   "near": "propensity",
+   "odds": {
+    "h": 2.95,
+    "d": 3.15,
+    "a": 2.35,
+    "over": 1.91,
+    "under": 1.77,
+    "dMax": null,
+    "src": "DraftKings μέσω ESPN"
+   },
+   "pX": 0.29340810496243785,
+   "ev": null,
+   "recordedAt": "2027-01-02T02:50:19.513Z",
+   "result": null
+  },
+  {
+   "key": "I2|Mantova|Carrarese|2027-01-09",
+   "league": "I2",
+   "leagueName": "Serie B",
+   "flag": "🇮🇹",
+   "home": "Mantova",
+   "away": "Carrarese",
+   "kickoff": "2027-01-09T14:00:00.000Z",
+   "kind": "NEAR",
+   "near": "propensity",
+   "odds": {
+    "h": 1.95,
+    "d": 3.35,
+    "a": 3.7,
+    "over": 1.77,
+    "under": 1.91,
+    "dMax": null,
+    "src": "DraftKings μέσω ESPN"
+   },
+   "pX": 0.27598737687673325,
+   "ev": null,
+   "recordedAt": "2027-01-02T02:50:19.513Z",
+   "result": null
+  },
+  {
+   "key": "I2|Padova|Cremonese|2027-01-09",
+   "league": "I2",
+   "leagueName": "Serie B",
+   "flag": "🇮🇹",
+   "home": "Padova",
+   "away": "Cremonese",
+   "kickoff": "2027-01-09T14:00:00.000Z",
+   "kind": "STRONG",
+   "near": null,
+   "odds": {
+    "h": 3.7,
+    "d": 2.9,
+    "a": 2.15,
+    "over": 1.95,
+    "under": 1.74,
+    "dMax": null,
+    "src": "DraftKings μέσω ESPN"
+   },
+   "pX": 0.31922150882825046,
+   "ev": null,
+   "recordedAt": "2027-01-02T02:50:19.513Z",
+   "result": null
+  },
+  {
+   "key": "I2|Sudtirol|Benevento|2027-01-09",
+   "league": "I2",
+   "leagueName": "Serie B",
+   "flag": "🇮🇹",
+   "home": "Sudtirol",
+   "away": "Benevento",
+   "kickoff": "2027-01-09T14:00:00.000Z",
+   "kind": "STRONG",
+   "near": null,
+   "odds": {
+    "h": 2.7,
+    "d": 3.3,
+    "a": 2.45,
+    "over": 1.95,
+    "under": 1.71,
+    "dMax": null,
+    "src": "DraftKings μέσω ESPN"
+   },
+   "pX": 0.28017789072426935,
+   "ev": null,
+   "recordedAt": "2027-01-02T02:50:19.513Z",
+   "result": null
+  },
+  {
+   "key": "I2|Vicenza|Virtus Entella|2027-01-09",
+   "league": "I2",
+   "leagueName": "Serie B",
+   "flag": "🇮🇹",
+   "home": "Vicenza",
+   "away": "Virtus Entella",
+   "kickoff": "2027-01-09T14:00:00.000Z",
+   "kind": "STRONG",
+   "near": null,
+   "odds": {
+    "h": 2.7,
+    "d": 3.1,
+    "a": 2.6,
+    "over": 2.15,
+    "under": 1.59,
+    "dMax": null,
+    "src": "DraftKings μέσω ESPN"
+   },
+   "pX": 0.29936034115138593,
+   "ev": null,
+   "recordedAt": "2027-01-02T02:50:19.513Z",
+   "result": null
+  },
   {
    "key": "SP1|Elche|Getafe|2027-01-08",
    "league": "SP1",
@@ -23,7 +143,7 @@
    },
    "pX": 0.31537828947368424,
    "ev": null,
-   "recordedAt": "2027-01-01T21:32:32.012Z",
+   "recordedAt": "2027-01-02T02:50:19.513Z",
    "result": null
   },
   {
@@ -47,7 +167,7 @@
    },
    "pX": 0.2513863216266174,
    "ev": null,
-   "recordedAt": "2027-01-01T21:32:32.012Z",
+   "recordedAt": "2027-01-02T02:50:19.513Z",
    "result": null
   },
   {
@@ -71,7 +191,7 @@
    },
    "pX": 0.2763466042154567,
    "ev": null,
-   "recordedAt": "2027-01-01T21:32:32.012Z",
+   "recordedAt": "2027-01-02T02:50:19.513Z",
    "result": null
   },
   {
@@ -95,7 +215,7 @@
    },
    "pX": 0.26046511627906976,
    "ev": null,
-   "recordedAt": "2027-01-01T21:32:32.012Z",
+   "recordedAt": "2027-01-02T02:50:19.513Z",
    "result": null
   },
   {
@@ -119,7 +239,7 @@
    },
    "pX": 0.26284751474304974,
    "ev": null,
-   "recordedAt": "2027-01-01T21:32:32.012Z",
+   "recordedAt": "2027-01-02T02:50:19.513Z",
    "result": null
   },
   {
@@ -143,7 +263,7 @@
    },
    "pX": 0.26104722987741136,
    "ev": null,
-   "recordedAt": "2027-01-01T21:32:32.012Z",
+   "recordedAt": "2027-01-02T02:50:19.513Z",
    "result": null
   },
   {
@@ -167,7 +287,7 @@
    },
    "pX": 0.2643555727704077,
    "ev": null,
-   "recordedAt": "2027-01-01T21:32:32.012Z",
+   "recordedAt": "2027-01-02T02:50:19.513Z",
    "result": null
   },
   {
@@ -191,7 +311,7 @@
    },
    "pX": 0.2500262081979243,
    "ev": null,
-   "recordedAt": "2027-01-01T21:32:32.012Z",
+   "recordedAt": "2027-01-02T02:50:19.513Z",
    "result": null
   },
   {
@@ -215,7 +335,7 @@
    },
    "pX": 0.2811296534017972,
    "ev": null,
-   "recordedAt": "2027-01-01T21:32:32.012Z",
+   "recordedAt": "2027-01-02T02:50:19.513Z",
    "result": null
   },
   {
@@ -229,17 +349,17 @@
    "kind": "NEAR",
    "near": "under",
    "odds": {
-    "h": 2.8,
-    "d": 3.5,
-    "a": 2.4,
+    "h": 3.05,
+    "d": 3.55,
+    "a": 2.25,
     "over": 1.74,
     "under": 2.05,
     "dMax": null,
     "src": "DraftKings μέσω ESPN"
    },
-   "pX": 0.2696629213483146,
+   "pX": 0.26725732645312045,
    "ev": null,
-   "recordedAt": "2027-01-01T21:32:32.012Z",
+   "recordedAt": "2027-01-02T02:50:19.513Z",
    "result": null
   },
   {
@@ -263,7 +383,7 @@
    },
    "pX": 0.2893709327548806,
    "ev": null,
-   "recordedAt": "2027-01-01T21:32:32.012Z",
+   "recordedAt": "2027-01-02T02:50:19.513Z",
    "result": null
   },
   {
@@ -287,7 +407,7 @@
    },
    "pX": 0.28434499593165175,
    "ev": -0.061661513425549264,
-   "recordedAt": "2027-01-01T21:32:32.012Z",
+   "recordedAt": "2027-01-02T02:50:19.513Z",
    "result": null
   },
   {
@@ -311,7 +431,7 @@
    },
    "pX": 0.30309408545569355,
    "ev": -0.060408335087349996,
-   "recordedAt": "2027-01-01T21:32:32.012Z",
+   "recordedAt": "2027-01-02T02:50:19.513Z",
    "result": null
   },
   {
@@ -335,7 +455,7 @@
    },
    "pX": 0.28607429415586294,
    "ev": -0.02734739987006607,
-   "recordedAt": "2027-01-01T21:32:32.012Z",
+   "recordedAt": "2027-01-02T02:50:19.513Z",
    "result": null
   },
   {
@@ -359,7 +479,7 @@
    },
    "pX": 0.28916451633887724,
    "ev": -0.045757096081705195,
-   "recordedAt": "2027-01-01T21:32:32.012Z",
+   "recordedAt": "2027-01-02T02:50:19.513Z",
    "result": null
   },
   {
@@ -383,7 +503,7 @@
    },
    "pX": 0.2855178598116873,
    "ev": -0.029239276640263157,
-   "recordedAt": "2027-01-01T21:32:32.012Z",
+   "recordedAt": "2027-01-02T02:50:19.513Z",
    "result": null
   },
   {
